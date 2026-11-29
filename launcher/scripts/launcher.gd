@@ -61,9 +61,9 @@ const GAMES := [
 	},
 	{
 		"key": "tollas_vegzet",
-		"name": "TOLLAS VÉGZET",
-		"label": "Tollas Végzet",
-		"sub": "Csirkés kártyacsata  ·  2–4 játékos, online is",
+		"name": "ÁLLATI BALHÉ",
+		"label": "Állati Balhé",
+		"sub": "Állatos kártyacsata  ·  2–4 játékos, online is",
 		"owner": "Parthenon2-boop",
 		"repo": "tollas-vegzet",
 		"branch": "main",
@@ -173,7 +173,7 @@ const ACC_LICENSE := "account"  # a fiókból jövő jogosultság jele a ParthLa
 # Az indító saját változata. Ha a „home” tárolóban lévő launcher/VERSION.txt ennél
 # nagyobb, az indító letölti és kicseréli önmagát, majd újraindul.
 # Ha az indítón változtatsz: növeld itt is és a launcher/VERSION.txt fájlban is!
-const LAUNCHER_BUILD := 55
+const LAUNCHER_BUILD := 56
 const VERSION_FILE := "launcher/VERSION.txt"
 
 const CFG_PATH := "user://ParthLauncher.cfg"
