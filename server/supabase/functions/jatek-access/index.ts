@@ -4,10 +4,11 @@
 // admin fiók láthatja / töltheti le őket. A launcher ezzel kérdezi meg, mely titkos játékok érhetők el,
 // és ettől kap néhány percig érvényes letöltési linket.
 //
-// Kérés (POST, a fiók tokenjével):  { "game"?: "antiquitas" }
+// Kérés (POST, a fiók tokenjével):  { "game"?: "antiquitas", "platform"?: "windows" | "macos" }
+//   (platform nélkül Windows – a régi, 55 előtti launcherek így kérik)
 // Válasz:
 //   games: { kulcs: címke } – a fiók számára elérhető titkos játékok legújabb kiadása ("" ha még nincs kiadás)
-//   url, tag, size: ha "game" meg volt adva és van kiadás: a <Név>-windows.zip letöltési linkje
+//   url, tag, size: ha "game" meg volt adva és van kiadás: a <Név>-windows.zip / <Név>-macos.zip letöltési linkje
 // Nem adminnak: { games: {} } (200) – a launcher ilyenkor egyszerűen nem mutatja őket; nem árulunk el semmit.
 //
 // Titkok: GITHUB_TOKEN (ugyanaz, mint a dlc-access-nél; a tokennek olvasnia kell az antiquitas és a saecula
@@ -16,11 +17,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const OWNER = "Parthenon2-boop";
-// kulcs → tároló és a Windows-csomag neve
-const GAMES: Record<string, { repo: string; asset: string }> = {
-	antiquitas: { repo: "antiquitas", asset: "Antiquitas-windows.zip" },
-	saecula: { repo: "saecula", asset: "Saecula-windows.zip" },
+// kulcs → tároló és a csomag nevének eleje (<nev>-windows.zip, <nev>-macos.zip)
+const GAMES: Record<string, { repo: string; nev: string }> = {
+	antiquitas: { repo: "antiquitas", nev: "Antiquitas" },
+	saecula: { repo: "saecula", nev: "Saecula" },
 };
+const PLATFORMOK = ["windows", "macos"];
 
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -41,15 +43,16 @@ const gh = (repo: string, path: string, extra: Record<string, string> = {}) =>
 		redirect: "manual",
 	});
 
-// a legújabb (nem vázlat) kiadás, amelyben a Windows-csomag benne van
-async function legujabb(key: string): Promise<{ tag: string; asset: number; size: number } | null> {
+// a legújabb (nem vázlat) kiadás, amelyben az adott rendszer csomagja benne van
+async function legujabb(key: string, platform = "windows"): Promise<{ tag: string; asset: number; size: number } | null> {
 	const g = GAMES[key];
+	const nev = `${g.nev}-${platform}.zip`;
 	const res = await gh(g.repo, "/releases?per_page=20", { Accept: "application/vnd.github+json" });
 	if (!res.ok) return null;
 	for (const r of await res.json()) {
 		if (r.draft) continue;
 		for (const a of r.assets ?? []) {
-			if (String(a.name) === g.asset) return { tag: String(r.tag_name), asset: Number(a.id), size: Number(a.size) };
+			if (String(a.name) === nev) return { tag: String(r.tag_name), asset: Number(a.id), size: Number(a.size) };
 		}
 	}
 	return null;
@@ -69,11 +72,13 @@ Deno.serve(async (req: Request) => {
 	const { data: adm } = await db.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
 	if (!adm) return json({ games: {} });
 
-	let body: { game?: string } = {};
+	let body: { game?: string; platform?: string } = {};
 	try { body = await req.json(); } catch { /* üres kérés: csak a lista */ }
 
+	const platform = String(body.platform ?? "windows");
+	if (!PLATFORMOK.includes(platform)) return json({ error: "bad_request" }, 400);
 	const keys = Object.keys(GAMES);
-	const rel = await Promise.all(keys.map((k) => legujabb(k)));
+	const rel = await Promise.all(keys.map((k) => legujabb(k, platform)));
 	const games: Record<string, string> = {};
 	keys.forEach((k, i) => games[k] = rel[i]?.tag ?? "");
 	const resp: Record<string, unknown> = { games };

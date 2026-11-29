@@ -73,7 +73,7 @@ const GAMES := [
 	},
 	# ── Fejlesztés alatt álló, TITKOS játékok ──
 	# Csak admin fióknak látszanak: a listát és a letöltési linket a jatek-access szerverfüggvény adja
-	# (a tárolójuk privát, a GitHubról névtelenül nem tölthetők le). Csak Windowsra készülnek.
+	# (a tárolójuk privát, a GitHubról névtelenül nem tölthetők le). Windowsra és macOS-re is készülnek.
 	{
 		"key": "antiquitas",
 		"name": "ANTIQUITAS",
@@ -173,7 +173,7 @@ const ACC_LICENSE := "account"  # a fiókból jövő jogosultság jele a ParthLa
 # Az indító saját változata. Ha a „home” tárolóban lévő launcher/VERSION.txt ennél
 # nagyobb, az indító letölti és kicseréli önmagát, majd újraindul.
 # Ha az indítón változtatsz: növeld itt is és a launcher/VERSION.txt fájlban is!
-const LAUNCHER_BUILD := 54
+const LAUNCHER_BUILD := 55
 const VERSION_FILE := "launcher/VERSION.txt"
 
 const CFG_PATH := "user://ParthLauncher.cfg"
@@ -2411,18 +2411,14 @@ func _titkos_frissit() -> void:
 
 # A titkos játék legújabb kiadása és a néhány percig érvényes letöltési linkje a szervertől
 func _titkos_link(key: String) -> Dictionary:
-	var r := await _acc_call(HTTPClient.METHOD_POST, "/functions/v1/jatek-access", {"game": key}, acc_token)
+	var r := await _acc_call(HTTPClient.METHOD_POST, "/functions/v1/jatek-access",
+		{"game": key, "platform": "macos" if _is_mac() else "windows"}, acc_token)
 	var d: Dictionary = r[1] if r[1] is Dictionary else {}
 	d["_code"] = int(r[0])
 	return d
 
 func _check_titkos() -> void:
 	var key := str(game()["key"])
-	if _is_mac():
-		busy = false
-		_status("Ez a játék még fejlesztés alatt áll, és egyelőre csak Windowsra készül.", S.GOLD_LIGHT)
-		_refresh_labels()
-		return
 	var d := await _titkos_link(key)
 	busy = false
 	var code: int = int(d["_code"])
@@ -2432,7 +2428,7 @@ func _check_titkos() -> void:
 			"size": int(d.get("size", 0)), "notes": "", "date": ""}
 		_after_check()
 	elif code == 404:
-		_status("Ennek a fejlesztés alatt álló játéknak még nincs kiadása.", S.GOLD_LIGHT)
+		_status("Ennek a fejlesztés alatt álló játéknak még nincs kiadása%s." % (" Macre" if _is_mac() else ""), S.GOLD_LIGHT)
 	elif code == 401 or code == 403:
 		_status("A letöltéshez admin fiókkal kell belépni.", S.RED)
 	else:
