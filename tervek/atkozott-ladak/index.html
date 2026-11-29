@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Átkozott Ládák – prototípus</title>
+<style>
+	:root { --bg:#0f1a24; --panel:#18293a; --line:#2f4a63; --gold:#f2c14e; --text:#e9eef3; --muted:#9fb3c6; --red:#d9534f; }
+	* { box-sizing: border-box; }
+	body { margin:0; background: radial-gradient(ellipse at top, #1d3247, var(--bg) 70%); color:var(--text); font: 17px/1.5 Georgia, serif; min-height:100vh; }
+	.wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
+	h1 { color: var(--gold); text-align:center; margin: 6px 0 2px; letter-spacing:.04em; }
+	.sub { text-align:center; color:var(--muted); margin:0 0 14px; }
+	.panel { background: var(--panel); border:1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+	.jatekosok { display:flex; flex-wrap:wrap; gap:8px; }
+	.jatekos { flex:1 1 140px; border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+	.jatekos.soron { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(242,193,78,.25); }
+	.jatekos b { color: var(--gold); font-size: 22px; }
+	.sor { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+	.kocka { width:64px; height:64px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:28px; border:2px solid rgba(0,0,0,.4); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25); }
+	.kocka small { font-size: 11px; opacity:.85; }
+	.kocka.parti { background:#d9b77a; color:#2b1d0c; }
+	.kocka.roncs { background:#2f7fb3; color:#fff; }
+	.kocka.atkozott { background:#1b1b1f; color:#e9e9e9; border-color:#8a2be2; }
+	.kocka.gurul { animation: gurul .45s ease-out; }
+	@keyframes gurul { 0%{ transform: rotate(-200deg) scale(.4); opacity:.2 } 100%{ transform:none; opacity:1 } }
+	.cimke { color: var(--muted); font-size: 14px; min-width: 120px; }
+	button { font: 16px Georgia, serif; padding: 10px 18px; border-radius: 9px; border:1px solid var(--gold); background: linear-gradient(#f5d27a,#d39b26); color:#1b1206; cursor:pointer; }
+	button.alt { background: transparent; color: var(--gold); }
+	button:disabled { opacity:.4; cursor: default; }
+	.gombok { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top: 10px; }
+	.uzenet { text-align:center; min-height: 26px; color: var(--gold); }
+	.naplo { color: var(--muted); font-size: 14px; max-height: 140px; overflow:auto; }
+	.kassza { color: var(--muted); }
+	.valaszto { display:none; gap:8px; justify-content:center; margin-top:8px; }
+	label { color: var(--muted); }
+	select, input { font: 15px Georgia, serif; padding: 4px 6px; border-radius:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+	<h1>☠ Átkozott Ládák ☠</h1>
+	<p class="sub">Kalózos kockajáték – meddig mersz ládát nyitni? (prototípus)</p>
+
+	<div class="panel" id="beallitas">
+		<div class="sor">
+			<label>Játékosok:
+				<select id="emberek"><option>1</option><option selected>2</option><option>3</option><option>4</option></select> ember
+			</label>
+			<label>+ <select id="gepek"><option>0</option><option selected>1</option><option>2</option><option>3</option></select> gépi kalóz</label>
+			<label>Cél: <input id="cel" type="number" value="20" min="5" max="60" style="width:64px"> arany</label>
+			<button id="indit">Kihajózás!</button>
+		</div>
+	</div>
+
+	<div id="jatek" style="display:none">
+		<div class="panel"><div class="jatekosok" id="tabla"></div>
+			<p class="kassza" id="kassza"></p></div>
+
+		<div class="panel">
+			<div class="sor"><span class="cimke">Most dobott:</span><div class="sor" id="dobott"></div></div>
+			<div class="sor" style="margin-top:8px"><span class="cimke">Zsákmány (arany):</span><div class="sor" id="arany"></div></div>
+			<div class="sor" style="margin-top:8px"><span class="cimke">Átok (koponya):</span><div class="sor" id="koponya"></div></div>
+			<div class="sor" style="margin-top:8px"><span class="cimke">Térkép:</span><div class="sor" id="terkep"></div></div>
+			<p class="uzenet" id="uzenet"></p>
+			<div class="valaszto" id="valaszto"></div>
+			<div class="gombok">
+				<button id="dob">🎲 Ládanyitás</button>
+				<button id="papagaj" class="alt" style="display:none">🦜 Koponya visszadobása</button>
+				<button id="elas" class="alt">⛏ Elásom</button>
+			</div>
+			<p class="sor" style="justify-content:center;color:var(--muted);font-size:14px" id="zsak"></p>
+		</div>
+		<div class="panel naplo" id="naplo"></div>
+	</div>
+</div>
+
+<script>
+// ── kockák: [arany, dupla, térkép, üres, koponya] lapok száma ──
+const TIPUS = {
+	parti:    { nev: "Parti láda",    lapok: ["A","A","A","T","U","K"] },
+	roncs:    { nev: "Hajóroncs",     lapok: ["A","A","T","U","K","K"] },
+	atkozott: { nev: "Átkozott láda", lapok: ["D","T","U","K","K","K"] },
+};
+const IKON = { A: "💰", D: "💰💰", T: "🗺️", U: "📦", K: "☠️" };
+const NEV = { A: "arany", D: "dupla arany", T: "térkép", U: "üres", K: "koponya" };
+const $ = id => document.getElementById(id);
+
+let J = [], soron = 0, cel = 20, kassza = 0, zsak = [], kor = null, vegeKor = -1, gepIdozito = null;
+
+function ujZsak() {
+	const z = [];
+	for (let i = 0; i < 6; i++) z.push("parti");
+	for (let i = 0; i < 4; i++) z.push("roncs");
+	for (let i = 0; i < 3; i++) z.push("atkozott");
+	return z;
+}
+function huz(tipus) {
+	if (zsak.length === 0) { // a félretett aranykockák visszakerülnek
+		zsak = kor.aranyK.map(k => k.t); kor.aranyK.forEach(k => k.visszament = true);
+		naplo("A zsák kiürült – az aranyas ládák visszakerülnek.");
+		if (zsak.length === 0) return null;
+	}
+	let i = tipus ? zsak.indexOf(tipus) : Math.floor(Math.random() * zsak.length);
+	if (i < 0) i = Math.floor(Math.random() * zsak.length);
+	return zsak.splice(i, 1)[0];
+}
+function dobKocka(t) { const l = TIPUS[t].lapok; return { t, lap: l[Math.floor(Math.random() * 6)] }; }
+
+function indit() {
+	const em = +$("emberek").value, gp = +$("gepek").value;
+	cel = Math.max(5, +$("cel").value || 20);
+	J = [];
+	for (let i = 0; i < em; i++) J.push({ nev: em === 1 ? "Te" : `${i + 1}. kalóz`, gep: false, pont: 0 });
+	for (let i = 0; i < gp; i++) J.push({ nev: ["Félszemű Ferkó", "Rumos Rozi", "Kampókezű Kálmán"][i], gep: true, pont: 0 });
+	if (J.length < 1) return;
+	soron = 0; kassza = 0; vegeKor = -1;
+	$("beallitas").style.display = "none"; $("jatek").style.display = "";
+	$("naplo").innerHTML = "";
+	korKezd();
+}
+
+function korKezd() {
+	zsak = ujZsak();
+	kor = { aranyK: [], koponya: [], terkep: [], dobott: [], papagajVolt: false, papagajMost: false, elsullyedt: false, dobott1: false };
+	// kapitányi rang: a vezető kezébe egy átkozott láda kerül
+	const max = Math.max(...J.map(j => j.pont));
+	kor.kapitany = J.length > 1 && J[soron].pont === max && max > 0 && J.filter(j => j.pont === max).length === 1;
+	frissit();
+	uzen(kor.kapitany ? `${J[soron].nev} jön – kapitányként egy Átkozott láda vár rá!` : `${J[soron].nev} jön.`);
+	if (J[soron].gep) gepLep();
+}
+
+function aranyOssz() { return kor.aranyK.reduce((s, k) => s + (k.lap === "D" ? 2 : 1), 0); }
+
+function dob(valasztott) {
+	if (kor.elsullyedt) return;
+	const tobb = kor.terkep.length;
+	if (tobb > 0 && valasztott === undefined && !J[soron].gep) { terkepValaszto(); return; }
+	const kez = [];
+	if (kor.kapitany && !kor.dobott1) kez.push(huz("atkozott"));
+	if (valasztott) kez.push(huz(valasztott));
+	while (kez.length < 3 + tobb) { const k = huz(); if (!k) break; kez.push(k); }
+	kor.terkep = [];
+	kor.dobott1 = true;
+	kor.dobott = kez.filter(Boolean).map(dobKocka);
+	kor.papagajMost = false;
+	let ujKop = 0;
+	for (const k of kor.dobott) {
+		if (k.lap === "A" || k.lap === "D") kor.aranyK.push(k);
+		else if (k.lap === "K") { kor.koponya.push(k); ujKop++; }
+		else if (k.lap === "T") kor.terkep.push(k);
+		else zsak.push(k.t); // üres láda vissza
+	}
+	naplo(`${J[soron].nev}: ` + kor.dobott.map(k => IKON[k.lap]).join(" "));
+	if (kor.koponya.length >= 3) return elsullyed();
+	if (ujKop >= 2 && !kor.papagajVolt) { kor.papagajMost = true; uzen("🦜 Kár-kár! Két koponya egyszerre – egyet visszadobhatsz (de ha megint koponya, elsüllyedsz)."); }
+	else uzen(`Zsákmány: ${aranyOssz()} arany, átok: ${kor.koponya.length}/3. Tovább, vagy elásod?`);
+	frissit(true);
+	if (J[soron].gep) gepLep();
+}
+
+function papagaj() {
+	if (!kor.papagajMost) return;
+	kor.papagajVolt = true; kor.papagajMost = false;
+	const k = kor.koponya.pop();
+	const uj = dobKocka(k.t);
+	naplo(`🦜 ${J[soron].nev} visszadob egy koponyát: ${IKON[uj.lap]}`);
+	if (uj.lap === "K") { kor.koponya.push(uj); kor.koponya.push({ t: k.t, lap: "K" }); return elsullyed(true); }
+	if (uj.lap === "A" || uj.lap === "D") kor.aranyK.push(uj);
+	else if (uj.lap === "T") kor.terkep.push(uj); else zsak.push(uj.t);
+	uzen(`A papagáj szerencsét hozott! Zsákmány: ${aranyOssz()} arany, átok: ${kor.koponya.length}/3.`);
+	frissit(true);
+	if (J[soron].gep) gepLep();
+}
+
+function elsullyed(papagajMiatt) {
+	kor.elsullyedt = true;
+	const vesz = aranyOssz();
+	kassza += vesz;
+	uzen(`☠ ${J[soron].nev} elsüllyedt${papagajMiatt ? " (a papagáj rossz tanácsot adott)" : ""}! ${vesz} arany a tenger fenekére került.`);
+	naplo(`☠ ${J[soron].nev} elsüllyedt, ${vesz} arany a kasszába (kassza: ${kassza}).`);
+	frissit(true);
+	setTimeout(kovetkezo, J[soron].gep ? 1400 : 1800);
+}
+
+function elas() {
+	if (!kor.dobott1 || kor.elsullyedt) return;
+	let g = aranyOssz();
+	let extra = "";
+	if (g >= 6 && kassza > 0) { extra = ` + az elsüllyedt kincs (${kassza})`; g += kassza; kassza = 0; }
+	J[soron].pont += g;
+	naplo(`⛏ ${J[soron].nev} elás ${g} aranyat${extra}. Összesen: ${J[soron].pont}.`);
+	uzen(`${J[soron].nev} elásott ${g} aranyat${extra}.`);
+	kor.elsullyedt = true; // a kör vége
+	frissit(true);
+	setTimeout(kovetkezo, 900);
+}
+
+function kovetkezo() {
+	if (vegeKor < 0 && J[soron].pont >= cel) { vegeKor = soron; naplo(`${J[soron].nev} elérte a ${cel} aranyat – ez az utolsó kör!`); }
+	soron = (soron + 1) % J.length;
+	if (vegeKor >= 0 && soron === 0) return vege();
+	korKezd();
+}
+
+function vege() {
+	const max = Math.max(...J.map(j => j.pont));
+	const nyertes = J.filter(j => j.pont === max);
+	uzen(nyertes.length === 1 ? `🏴‍☠️ ${nyertes[0].nev} nyert ${max} arannyal!` : `Holtverseny ${max} arannyal: ${nyertes.map(j => j.nev).join(", ")}!`);
+	$("dob").disabled = true; $("elas").disabled = true; $("papagaj").style.display = "none";
+	const b = document.createElement("button"); b.textContent = "Új játék"; b.onclick = () => location.reload();
+	$("dob").parentNode.appendChild(b);
+}
+
+// ── gépi kalóz ──
+function gepLep() {
+	clearTimeout(gepIdozito);
+	gepIdozito = setTimeout(() => {
+		if (kor.elsullyedt) return;
+		if (kor.papagajMost) return papagaj();
+		const vezet = J[soron].pont === Math.max(...J.map(j => j.pont));
+		const hatar = vezet ? 4 : 6;
+		if (kor.dobott1 && (kor.koponya.length >= 2 || aranyOssz() >= hatar || J[soron].pont + aranyOssz() >= cel)) return elas();
+		dob(kor.terkep.length ? "parti" : undefined);
+	}, 1100);
+}
+
+// ── térkép: melyik ládát húzod ki? ──
+function terkepValaszto() {
+	const v = $("valaszto"); v.innerHTML = ""; v.style.display = "flex";
+	const db = { parti: 0, roncs: 0, atkozott: 0 }; zsak.forEach(t => db[t]++);
+	Object.keys(TIPUS).forEach(t => {
+		const b = document.createElement("button"); b.className = "alt";
+		b.textContent = `🗺️ ${TIPUS[t].nev} (${db[t]} a zsákban)`; b.disabled = db[t] === 0;
+		b.onclick = () => { v.style.display = "none"; dob(t); };
+		v.appendChild(b);
+	});
+	uzen("A térkép szerint melyik ládát keresed? (a többit vakon húzod)");
+}
+
+// ── megjelenítés ──
+function kockaEl(k, gurul) {
+	const d = document.createElement("div");
+	d.className = "kocka " + k.t + (gurul ? " gurul" : "");
+	d.innerHTML = `${IKON[k.lap]}<small>${NEV[k.lap]}</small>`;
+	d.title = TIPUS[k.t].nev;
+	return d;
+}
+function frissit(gurul) {
+	$("tabla").innerHTML = J.map((j, i) => `<div class="jatekos ${i === soron ? "soron" : ""}">${j.gep ? "🤖" : "🏴‍☠️"} ${j.nev}<br><b>${j.pont}</b> / ${cel}</div>`).join("");
+	$("kassza").textContent = kassza > 0 ? `Elsüllyedt kincs a tenger fenekén: ${kassza} arany (aki egy körben legalább 6-ot ás el, megkapja)` : "";
+	const tolt = (id, lista, g) => { const e = $(id); e.innerHTML = ""; lista.forEach(k => e.appendChild(kockaEl(k, g))); };
+	tolt("dobott", kor.dobott, gurul); tolt("arany", kor.aranyK.filter(k => !k.visszament)); tolt("koponya", kor.koponya); tolt("terkep", kor.terkep);
+	const db = { parti: 0, roncs: 0, atkozott: 0 }; zsak.forEach(t => db[t]++);
+	$("zsak").textContent = `Zsákban: ${db.parti} parti · ${db.roncs} roncs · ${db.atkozott} átkozott láda`;
+	const ember = !J[soron].gep && !kor.elsullyedt;
+	$("dob").disabled = !ember || kor.papagajMost;
+	$("elas").disabled = !ember || !kor.dobott1 || kor.papagajMost;
+	$("papagaj").style.display = kor.papagajMost && !J[soron].gep ? "" : "none";
+	if (kor.papagajMost && !J[soron].gep) { $("dob").disabled = false; }
+}
+function uzen(s) { $("uzenet").textContent = s; }
+function naplo(s) { const p = document.createElement("div"); p.textContent = s; $("naplo").prepend(p); }
+
+$("indit").onclick = indit;
+$("dob").onclick = () => { kor.papagajMost = false; $("valaszto").style.display = "none"; dob(); };
+$("elas").onclick = elas;
+$("papagaj").onclick = papagaj;
+</script>
+</body>
+</html>
