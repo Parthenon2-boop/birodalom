@@ -59,6 +59,18 @@ const GAMES := [
 		"marker": "kard_es_magia_launcher.marker",
 		"home": false,
 	},
+	{
+		"key": "tollas_vegzet",
+		"name": "TOLLAS VÉGZET",
+		"label": "Tollas Végzet",
+		"sub": "Csirkés kártyacsata  ·  2–4 játékos, online is",
+		"owner": "Parthenon2-boop",
+		"repo": "tollas-vegzet",
+		"branch": "main",
+		"dir": "TollasVegzet",
+		"marker": "tollas_vegzet_launcher.marker",
+		"home": false,
+	},
 	# ── Fejlesztés alatt álló, TITKOS játékok ──
 	# Csak admin fióknak látszanak: a listát és a letöltési linket a jatek-access szerverfüggvény adja
 	# (a tárolójuk privát, a GitHubról névtelenül nem tölthetők le). Csak Windowsra készülnek.
@@ -161,7 +173,7 @@ const ACC_LICENSE := "account"  # a fiókból jövő jogosultság jele a ParthLa
 # Az indító saját változata. Ha a „home” tárolóban lévő launcher/VERSION.txt ennél
 # nagyobb, az indító letölti és kicseréli önmagát, majd újraindul.
 # Ha az indítón változtatsz: növeld itt is és a launcher/VERSION.txt fájlban is!
-const LAUNCHER_BUILD := 53
+const LAUNCHER_BUILD := 54
 const VERSION_FILE := "launcher/VERSION.txt"
 
 const CFG_PATH := "user://ParthLauncher.cfg"
@@ -581,6 +593,7 @@ const COVER_FOCUS := {
 	"birodalom": Vector2(0.5, 0.35),
 	"heptarchia": Vector2(0.1, 0.12),
 	"kard_es_magia": Vector2(0.2, 0.4),
+	"tollas_vegzet": Vector2(0.5, 0.45),
 	"antiquitas": Vector2(0.15, 0.42),
 	"saecula": Vector2(0.5, 0.4),
 }
@@ -1581,7 +1594,7 @@ func _acc_store_user(user: Dictionary) -> void:
 # felhő-mentéséhez (scripts/felho_mentes.gd: a mentések a fiókhoz kötve, nem a géphez).
 # A játék adatmappájába írunk egy kis fájlt; kijelentkezéskor töröljük.
 # Kulcs: a játék azonosítója (GAMES); érték: a játék adatmappájának neve (a project.godot config/name-je).
-const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
+const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Tollas Végzet", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
 	"antiquitas": "Antiquitas", "saecula": "Saecula"}
 
 func _game_session_path(user_dir: String) -> String:
