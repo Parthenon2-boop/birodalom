@@ -71,6 +71,18 @@ const GAMES := [
 		"marker": "tollas_vegzet_launcher.marker",
 		"home": false,
 	},
+	{
+		"key": "ebenkarika",
+		"name": "ÉBENKARIKA",
+		"label": "Ébenkarika",
+		"sub": "Rejtett árulós kártyajáték  ·  4–7 játékos, online is",
+		"owner": "Parthenon2-boop",
+		"repo": "ebenkarika",
+		"branch": "main",
+		"dir": "Ebenkarika",
+		"marker": "ebenkarika_launcher.marker",
+		"home": false,
+	},
 	# ── Fejlesztés alatt álló, TITKOS játékok ──
 	# Csak admin fióknak látszanak: a listát és a letöltési linket a jatek-access szerverfüggvény adja
 	# (a tárolójuk privát, a GitHubról névtelenül nem tölthetők le). Windowsra és macOS-re is készülnek.
@@ -594,6 +606,7 @@ const COVER_FOCUS := {
 	"heptarchia": Vector2(0.1, 0.12),
 	"kard_es_magia": Vector2(0.2, 0.4),
 	"tollas_vegzet": Vector2(0.5, 0.45),
+	"ebenkarika": Vector2(0.75, 0.4),
 	"antiquitas": Vector2(0.15, 0.42),
 	"saecula": Vector2(0.5, 0.4),
 }
@@ -1594,7 +1607,7 @@ func _acc_store_user(user: Dictionary) -> void:
 # felhő-mentéséhez (scripts/felho_mentes.gd: a mentések a fiókhoz kötve, nem a géphez).
 # A játék adatmappájába írunk egy kis fájlt; kijelentkezéskor töröljük.
 # Kulcs: a játék azonosítója (GAMES); érték: a játék adatmappájának neve (a project.godot config/name-je).
-const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Tollas Végzet", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
+const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Tollas Végzet", "ebenkarika": "Ébenkarika", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
 	"antiquitas": "Antiquitas", "saecula": "Saecula"}
 
 func _game_session_path(user_dir: String) -> String:
