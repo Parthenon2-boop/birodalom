@@ -48,6 +48,9 @@
 	.stat { padding: 14px 16px; }
 	.stat b { display: block; font: 700 30px Cinzel, serif; color: var(--gold); }
 	.stat span { color: var(--muted); font-size: 15px; }
+	.stat .gname { display: block; color: var(--gold-2); font-size: 16px; margin-bottom: 2px; }
+	.stat b.small { font-size: 24px; }
+	.sub-h { font: 700 17px Cinzel, serif; color: var(--gold-2); margin: 4px 0 10px; letter-spacing: .03em; }
 	.tabs { display: flex; border-bottom: 1px solid var(--line); }
 	.tabs button { background: transparent; border: 0; border-radius: 0; color: var(--muted); padding: 12px 18px; border-bottom: 3px solid transparent; }
 	.tabs button[aria-selected="true"] { color: var(--gold-2); border-bottom-color: var(--gold); background: rgba(217,164,65,.07); }
@@ -120,8 +123,10 @@
 			<div class="box stat"><b id="stNamed">–</b><span>fióknévvel</span></div>
 			<div class="box stat"><b id="stFound">–</b><span>találat a keresésre</span></div>
 			<div class="box stat"><b id="stOnline">–</b><span><span class="dot on" aria-hidden="true"></span>most online</span></div>
-			<div class="box stat"><b id="stPlay">–</b><span>összes játékidő</span></div>
+			<div class="box stat"><b id="stPlay">–</b><span>összes játékidő (minden játék)</span></div>
 		</div>
+		<h2 class="sub-h">Játékidő játékonként</h2>
+		<div class="stats" id="gameStats"><p class="hint">–</p></div>
 		<div class="box">
 			<div class="tabs" role="tablist">
 				<button type="button" role="tab" data-tab="accounts" aria-selected="true">Fiókok</button>
@@ -293,7 +298,9 @@
 		kuka: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
 	};
 	// játékidő és jelenlét (a launcher `jelenlet` függvénye gyűjti; null = a tábla még nincs meg → „–”)
-	const GAME_NAMES = { birodalom: "Birodalom", heptarchia: "Heptarchia", kard_es_magia: "Kard és Mágia", antiquitas: "Antiquitas", saecula: "Saecula" };
+	// a launcher összes játéka (a launcher.gd GAMES-táblájának kulcsai); az ismeretlen kulcs a saját nevén jelenik meg
+	const GAME_NAMES = { birodalom: "Birodalom", heptarchia: "Heptarchia", kard_es_magia: "Kard és Mágia", tollas_vegzet: "Állati Balhé",
+		ebenkarika: "Ébenkarika", rumos_kocka: "Rumos Kocka", antiquitas: "Antiquitas", saecula: "Saecula" };
 	const gameName = k => GAME_NAMES[k] || k;
 	const fmtPlay = s => {
 		if (s == null) return "–";
@@ -380,6 +387,22 @@
 		$("stNamed").textContent = st.with_username;
 		$("stOnline").textContent = st.online_now == null ? "–" : st.online_now;
 		$("stPlay").textContent = fmtPlay(st.play_seconds);
+		showGameStats(st.games);
+	}
+
+	// játékonként külön számláló: minden launcheres játék látszik (0 perccel is), a legtöbbet játszott elöl
+	function showGameStats(games) {
+		const el = $("gameStats");
+		if (games == null) { el.innerHTML = '<p class="hint">A játékidő-mérés még nincs bekapcsolva a szerveren.</p>'; return; }
+		const keys = [...new Set([...Object.keys(GAME_NAMES), ...Object.keys(games)])];
+		const g = k => games[k] || { seconds: 0, players: 0, online: 0, last_seen: null };
+		keys.sort((a, b) => g(b).seconds - g(a).seconds || gameName(a).localeCompare(gameName(b), "hu"));
+		el.innerHTML = keys.map(k => {
+			const x = g(k);
+			return `<div class="box stat" title="${esc(x.last_seen ? "Utoljára: " + fmtDate(x.last_seen) : "Még senki nem játszott vele a launcherből")}">
+				<span class="gname">${esc(gameName(k))}</span><b class="small">${esc(fmtPlay(x.seconds))}</b>
+				<span>${x.players} játékos${x.online ? ` · <span class="dot on" aria-hidden="true"></span>${x.online} most játszik` : ""}</span></div>`;
+		}).join("");
 	}
 
 	// a fióklista (és a „most online” szám) percenként frissül, amíg a lap látszik, a Fiókok fül van elöl,

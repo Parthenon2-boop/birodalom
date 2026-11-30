@@ -3,7 +3,8 @@
 // A docs/admin.html (és a docs/fiok.html az Admin link miatt) hívja, a weboldal közös belépésével kapott
 // tokennel. Minden kérés POST, JSON-törzzsel: { "action": "…", … }
 //   whoami   {}                           – admin-e a fiók (200 = igen, 403 = nem)
-//   me       {}                           – ki vagyok, a kiegészítők listája, összesítők (fiókok, most online, összes játékidő)
+//   me       {}                           – ki vagyok, a kiegészítők listája, összesítők (fiókok, most online, összes játékidő,
+//                                           és stats.games: játékonként idő / játékosok / most online)
 //   accounts { search?, page? }           – fióklista (50/oldal), keresés fióknévre / e-mailre; soronként
 //                                           online / online_game / last_seen / play_seconds / play_games
 //                                           (null, ha a schema_jelenlet.sql még nem futott le)
@@ -121,15 +122,41 @@ type Jatekido = { online: boolean; online_game: string | null; last_seen: string
 	games: Record<string, number> };
 
 // fiókonként összesítve; null, ha a tábla még nincs meg (az admin oldal ilyenkor „–”-t mutat)
-async function jatekido(db: SupabaseClient, ids: string[] | null): Promise<Map<string, Jatekido> | null> {
-	if (ids && ids.length === 0) return new Map();
+type JatekidoSor = { user_id: string; game: string; seconds: number; last_seen: string; online: boolean };
+
+// a nyers sorok (fiók × játék); null, ha a tábla még nincs meg
+async function jatekidoSorok(db: SupabaseClient, ids: string[] | null): Promise<JatekidoSor[] | null> {
+	if (ids && ids.length === 0) return [];
 	const { data, error } = await db.rpc("admin_jatekido", { p_users: ids });
 	if (error) {
 		console.warn("admin_jatekido:", error.message);
 		return null;
 	}
+	return (data ?? []) as JatekidoSor[];
+}
+
+// játékonként, minden fiókra összesítve: összes idő, hány fiók játszott vele, hányan játszanak most
+type JatekOsszesito = { seconds: number; players: number; online: number; last_seen: string | null };
+function jatekonkent(sorok: JatekidoSor[]): Record<string, JatekOsszesito> {
+	const out: Record<string, JatekOsszesito> = {};
+	for (const r of sorok) {
+		const g = out[r.game] ??= { seconds: 0, players: 0, online: 0, last_seen: null };
+		g.seconds += Number(r.seconds) || 0;
+		g.players++;
+		if (r.online) g.online++;
+		if (!g.last_seen || String(r.last_seen) > g.last_seen) g.last_seen = String(r.last_seen);
+	}
+	return out;
+}
+
+async function jatekido(db: SupabaseClient, ids: string[] | null): Promise<Map<string, Jatekido> | null> {
+	const sorok = await jatekidoSorok(db, ids);
+	return sorok == null ? null : fiokonkent(sorok);
+}
+
+function fiokonkent(sorok: JatekidoSor[]): Map<string, Jatekido> {
 	const out = new Map<string, Jatekido>();
-	for (const r of (data ?? []) as { user_id: string; game: string; seconds: number; last_seen: string; online: boolean }[]) {
+	for (const r of sorok) {
 		const j = out.get(r.user_id) ?? { online: false, online_game: null, last_seen: null, seconds: 0, games: {} };
 		const s = Number(r.seconds) || 0;
 		j.seconds += s;
@@ -193,18 +220,18 @@ async function handle(db: SupabaseClient, admin: Admin, action: string, body: Bo
 			// a fiók oldal ezzel kérdezi meg, mutassa-e az „Admin” linket (nem adminnak 403 jön)
 			return [{ admin: true, name: admin.name }, 200];
 		case "me": {
-			const [all, { count: named }, ido] = await Promise.all([
+			const [all, { count: named }, sorok] = await Promise.all([
 				accountsPage(db, "", 0),
 				db.from("profiles").select("user_id", { count: "exact", head: true }),
-				jatekido(db, null),
+				jatekidoSorok(db, null),
 			]);
 			let online: number | null = null, playSeconds: number | null = null;
-			if (ido) {
+			if (sorok) {
 				online = 0; playSeconds = 0;
-				for (const j of ido.values()) { if (j.online) online++; playSeconds += j.seconds; }
+				for (const j of fiokonkent(sorok).values()) { if (j.online) online++; playSeconds += j.seconds; }
 			}
 			return [{ admin, dlcs: DLCS, stats: { accounts: all.total, with_username: named ?? 0,
-				online_now: online, play_seconds: playSeconds } }, 200];
+				online_now: online, play_seconds: playSeconds, games: sorok ? jatekonkent(sorok) : null } }, 200];
 		}
 		case "accounts": {
 			const search = String(body.search ?? "").trim().slice(0, 100);

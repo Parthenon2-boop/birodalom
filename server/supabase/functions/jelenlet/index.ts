@@ -20,7 +20,9 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
-const GAMES = new Set(["birodalom", "heptarchia", "kard_es_magia", "antiquitas", "saecula"]);
+// MINDEN játékot mérünk, amit a launcher indít: nem soroljuk fel őket (egy új játéknál korábban emiatt nem számolt
+// semmit), csak a kulcs alakját ellenőrizzük (a launcher GAMES-táblájának "key" mezője, pl. "rumos_kocka").
+const GAME_KEY = /^[a-z][a-z0-9_]{1,31}$/;
 const MIN_BEAT_MS = 60 * 1000;          // ennél sűrűbb jelzést nem írunk
 const MAX_GAP_MS = 15 * 60 * 1000;      // ennél nagyobb szünet = alvás: új munkamenet
 const MAX_START_PER_HOUR = 30;          // fiókonként óránként legfeljebb ennyi indítás
@@ -63,7 +65,7 @@ function check<T>(r: { data: T; error: { message: string } | null }): T {
 
 async function start(db: SupabaseClient, req: Request, body: Record<string, unknown>) {
 	const game = String(body.game ?? "");
-	if (!GAMES.has(game)) return json({ error: "bad_request" }, 400);
+	if (!GAME_KEY.test(game)) return json({ error: "bad_request" }, 400);
 	const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
 	if (!token) return json({ error: "not_logged_in" }, 401);
 	const { data: u } = await db.auth.getUser(token);

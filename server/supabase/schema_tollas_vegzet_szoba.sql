@@ -1,4 +1,4 @@
--- Tollas Végzet – online szobák (Supabase Realtime Broadcast, privát „tv-<szobakód>” csatornák)
+-- Állati Balhé – online szobák (Supabase Realtime Broadcast, privát „tv-<szobakód>” csatornák)
 -- Futtatás: Supabase → SQL Editor → New query → ezt a fájlt bemásolni → Run (többször is lefuttatható).
 --
 -- Csak bejelentkezett fiók léphet be és írhat (mint a Heptarchiában): a játék a fiók tokenjével csatlakozik –

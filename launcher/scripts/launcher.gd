@@ -67,7 +67,8 @@ const GAMES := [
 		"owner": "Parthenon2-boop",
 		"repo": "tollas-vegzet",
 		"branch": "main",
-		"dir": "TollasVegzet",
+		"dir": "AllatiBalhe",
+		"regi_dir": "TollasVegzet",       # a régi név: az ott lévő telepítést induláskor átnevezzük (_regi_mappa_atnevez)
 		"marker": "tollas_vegzet_launcher.marker",
 		"home": false,
 	},
@@ -196,7 +197,7 @@ const ACC_LICENSE := "account"  # a fiókból jövő jogosultság jele a ParthLa
 # Az indító saját változata. Ha a „home” tárolóban lévő launcher/VERSION.txt ennél
 # nagyobb, az indító letölti és kicseréli önmagát, majd újraindul.
 # Ha az indítón változtatsz: növeld itt is és a launcher/VERSION.txt fájlban is!
-const LAUNCHER_BUILD := 59
+const LAUNCHER_BUILD := 60
 const VERSION_FILE := "launcher/VERSION.txt"
 
 const CFG_PATH := "user://ParthLauncher.cfg"
@@ -470,6 +471,7 @@ func _load_game(idx: int) -> void:
 	repo = str(rr[1])
 	branch = str(rr[2])
 	install_dir = str(cfg.get_value("paths:" + key, "install_dir", _default_install_dir()))
+	_regi_mappa_atnevez(g, key)
 	installed_version = str(cfg.get_value("state:" + key, "version", ""))
 	installed_mode = str(cfg.get_value("state:" + key, "mode", ""))
 	remote = {}
@@ -566,6 +568,22 @@ func _read_repo_file() -> Dictionary:
 					"branch": at[1].strip_edges() if at.size() > 1 else "main"}
 		if not out.is_empty(): return out
 	return out
+
+# Átnevezett játék (pl. Tollas Végzet → Állati Balhé): ha a telepítés még a régi alapértelmezett mappában van,
+# átnevezzük az újra (a marker-fájl és a beállított út is vele megy). Ha a felhasználó saját mappát adott meg,
+# azt nem bántjuk. Ha az átnevezés nem sikerül (pl. épp fut a játék), a régi helyen marad, és később újra próbáljuk.
+func _regi_mappa_atnevez(g: Dictionary, key: String) -> void:
+	if not g.has("regi_dir"): return
+	var uj := _default_install_dir()
+	var regi := uj.get_base_dir().path_join(str(g["regi_dir"]))
+	if install_dir.simplify_path() != regi.simplify_path(): return
+	if DirAccess.dir_exists_absolute(regi) and not DirAccess.dir_exists_absolute(uj):
+		if DirAccess.rename_absolute(regi, uj) != OK: return
+	elif DirAccess.dir_exists_absolute(regi):
+		return     # mindkettő megvan: nem keverjük össze őket
+	install_dir = uj
+	cfg.set_value("paths:" + key, "install_dir", install_dir)
+	cfg.save(CFG_PATH)
 
 func _default_install_dir() -> String:
 	var folder := str(game()["dir"])
@@ -1634,8 +1652,22 @@ func _acc_store_user(user: Dictionary) -> void:
 # felhő-mentéséhez (scripts/felho_mentes.gd: a mentések a fiókhoz kötve, nem a géphez).
 # A játék adatmappájába írunk egy kis fájlt; kijelentkezéskor töröljük.
 # Kulcs: a játék azonosítója (GAMES); érték: a játék adatmappájának neve (a project.godot config/name-je).
-const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Tollas Végzet", "ebenkarika": "Ébenkarika", "rumos_kocka": "Rumos Kocka", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
+const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Állati Balhé", "ebenkarika": "Ébenkarika", "rumos_kocka": "Rumos Kocka", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
 	"antiquitas": "Antiquitas", "saecula": "Saecula"}
+
+# Átnevezett játék régi adatmappája: amíg megvan (a régebbi játékváltozat még ezt használja), oda is írunk.
+# Az új változat induláskor átveszi a régi mappa tartalmát, és törli azt.
+const SESSION_REGI := {"tollas_vegzet": "Tollas Végzet"}
+
+# az összes fiók.json-út: az új nevű mappák, és a régi nevűek, ha még léteznek
+func _game_session_paths() -> Array:
+	var out := []
+	for key in SESSION_GAMES:
+		out.append(_game_session_path(str(SESSION_GAMES[key])))
+	for key in SESSION_REGI:
+		var p := _game_session_path(str(SESSION_REGI[key]))
+		if DirAccess.dir_exists_absolute(p.get_base_dir()): out.append(p)
+	return out
 
 func _game_session_path(user_dir: String) -> String:
 	return OS.get_user_data_dir().get_base_dir().path_join(user_dir).path_join("fiok.json")
@@ -1650,8 +1682,7 @@ func _write_game_session() -> void:
 		"refresh_token": acc_refresh_mem if acc_refresh_mem != "" else str(cfg.get_value("account", "refresh_token", "")),
 		"mentve": int(Time.get_unix_time_from_system()),
 	}
-	for key in SESSION_GAMES:
-		var p := _game_session_path(str(SESSION_GAMES[key]))
+	for p: String in _game_session_paths():
 		DirAccess.make_dir_recursive_absolute(p.get_base_dir())
 		var f := FileAccess.open(p, FileAccess.WRITE)
 		if f != null:
@@ -1659,8 +1690,7 @@ func _write_game_session() -> void:
 			f.close()
 
 func _clear_game_session() -> void:
-	for key in SESSION_GAMES:
-		var p := _game_session_path(str(SESSION_GAMES[key]))
+	for p: String in _game_session_paths():
 		if FileAccess.file_exists(p): DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 # Induláskor: a mentett munkamenet frissítése, és a fiók kiegészítőinek betöltése.
@@ -1694,8 +1724,7 @@ func _acc_try_refresh(token: String) -> Array:
 func _game_session_refresh_token() -> String:
 	var legjobb := ""
 	var mikor := -1.0
-	for key in SESSION_GAMES:
-		var p := _game_session_path(str(SESSION_GAMES[key]))
+	for p: String in _game_session_paths():
 		if not FileAccess.file_exists(p): continue
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
 		if d is Dictionary and str(d.get("refresh_token", "")) != "" and float(d.get("mentve", 0)) > mikor:
@@ -3118,14 +3147,18 @@ func _asztali_parancsikon() -> void:
 	if OS.get_name() != "Windows" or installed_mode == "source": return
 	var g := game()
 	var kulcs := "parancsikon_" + str(g["key"])
-	if bool(cfg.get_value("state", kulcs, false)): return
-	var exe := _game_exe()
-	if exe == "": return
-	var mappa := exe.get_base_dir().replace("/", "\\")
-	exe = exe.replace("/", "\\")
+	var kesz := bool(cfg.get_value("state", kulcs, false))
+	var cel := _game_exe()
+	if cel == "": return
+	# ha már elkészült, csak akkor nyúlunk hozzá, ha a játék exe-je máshová került (átnevezett mappa vagy
+	# exe), és a parancsikon még az asztalon van – a játékos által törölt parancsikont nem tesszük vissza
+	if kesz and str(cfg.get_value("state", kulcs + "_cel", "")) == cel: return
+	var mappa := cel.get_base_dir().replace("/", "\\")
+	var exe := cel.replace("/", "\\")
 	var nev := str(g.get("label", str(g["name"]).capitalize()))
 	var q := func(s: String) -> String: return "'" + s.replace("'", "''") + "'"
 	var ps: String = "$l = Join-Path ([Environment]::GetFolderPath('Desktop')) " + q.call(nev + ".lnk") + "; " \
+		+ ("if (-not (Test-Path -LiteralPath $l)) { exit }; " if kesz else "") \
 		+ "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($l); " \
 		+ "$s.TargetPath = " + q.call(exe) + "; " \
 		+ "$s.WorkingDirectory = " + q.call(mappa) + "; " \
@@ -3134,6 +3167,7 @@ func _asztali_parancsikon() -> void:
 	var encoded := Marshalls.raw_to_base64(ps.to_utf16_buffer())
 	OS.create_process("powershell.exe", ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", encoded], false)
 	cfg.set_value("state", kulcs, true)
+	cfg.set_value("state", kulcs + "_cel", cel)
 
 # Induláskor a már korábban telepített játékok is megkapják (egyszer) az asztali parancsikont –
 # különben csak a következő játékfrissítéskor kerülne ki.
@@ -3142,7 +3176,6 @@ func _parancsikonok_a_telepitettekhez() -> void:
 	var eredeti := game_idx
 	var volt := false
 	for i in range(GAMES.size()):
-		if bool(cfg.get_value("state", "parancsikon_" + str(GAMES[i]["key"]), false)): continue
 		_load_game(i)
 		if installed_version != "" and _game_installed():
 			_asztali_parancsikon()

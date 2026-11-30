@@ -60,6 +60,11 @@ jobs:
           godot --headless --path . --import || true
           godot --headless --path launcher --import || true
 
+      - name: Füstpróba – a launcher szkriptjei hibátlanul betöltődnek
+        run: |
+          timeout 60 godot --headless --path launcher --quit-after 300 2>&1 | tee launcher_futas.txt || true
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Compile Error" launcher_futas.txt; then exit 1; fi
+
       - name: A játék exportálása (Windows)
         run: |
           mkdir -p build/windows
