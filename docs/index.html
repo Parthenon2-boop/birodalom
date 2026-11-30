@@ -291,7 +291,7 @@
 					<span class="tag" data-i18n="games.rk.tag">Kalózos kockajáték · 2–6 játékos</span>
 					<p data-i18n="games.rk.desc">Dobj a pohárból, gyűjts kincset – de három ágyúgolyótól elsüllyed a hajód. Dobsz még, vagy hazaviszed? Hat kapitány egyszeri képességgel, a győztes elnyeri a vesztes hajóját. Gép ellen, egy gépen vagy online, a böngészőben.</p>
 					<p class="kis-gombok"><a class="btn" href="jatek/rumos-kocka/" data-i18n="games.tv.play">Játék a böngészőben</a> <a class="btn alt" href="rumos-kocka.html" data-i18n="games.tv.more">Mi ez a játék?</a> <a class="btn alt" href="https://github.com/Parthenon2-boop/rumos-kocka/releases/latest/download/rumos_kocka-android.apk" data-i18n="games.tv.apk">Android (APK) letöltése</a></p>
-					<details class="elozetes"><summary data-i18n="games.trailer">Előzetes</summary><video id="rk-video" controls preload="none" playsinline poster="video/rumos-kocka-oktato.jpg?v=1" width="1280" height="720" aria-label="Rumos Kocka – oktatóvideó"><source src="video/rumos-kocka-oktato.mp4?v=1" type="video/mp4"><a href="video/rumos-kocka-oktato.mp4?v=1">rumos-kocka-oktato.mp4</a></video></details>
+					<details class="elozetes"><summary data-i18n="games.trailer">Előzetes</summary><video id="rk-video" controls preload="none" playsinline poster="video/rumos-kocka-oktato.jpg?v=2" width="1280" height="720" aria-label="Rumos Kocka – oktatóvideó"><source src="video/rumos-kocka-oktato.mp4?v=2" type="video/mp4"><a href="video/rumos-kocka-oktato.mp4?v=2">rumos-kocka-oktato.mp4</a></video></details>
 				</article>
 			</div>
 		</div>
@@ -767,9 +767,10 @@ document.querySelectorAll("details.elozetes").forEach(d => d.addEventListener("t
 			const v = document.getElementById(id);
 			if (!v) continue;
 			const ny = document.documentElement.lang, b = VIDEOK[id] + (ny === "en" || ny === "de" ? "-" + ny : ""), s = v.querySelector("source");
-			if (s.getAttribute("src") === b + ".mp4?v=1") continue;
-			v.pause(); v.setAttribute("poster", b + ".jpg?v=1"); s.setAttribute("src", b + ".mp4?v=1");
-			v.querySelector("a").setAttribute("href", b + ".mp4?v=1"); v.load();
+			const ver = id === "rk-video" ? "?v=2" : "?v=1";
+			if (s.getAttribute("src") === b + ".mp4" + ver) continue;
+			v.pause(); v.setAttribute("poster", b + ".jpg" + ver); s.setAttribute("src", b + ".mp4" + ver);
+			v.querySelector("a").setAttribute("href", b + ".mp4" + ver); v.load();
 		}
 	};
 	f();

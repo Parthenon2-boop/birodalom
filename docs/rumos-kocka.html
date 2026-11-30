@@ -151,9 +151,9 @@
 
 			<h2 data-i18n="video.title" style="margin-top:28px">Oktatóvideó</h2>
 			<figure class="video">
-				<video id="oktato-video" controls preload="none" playsinline poster="video/rumos-kocka-oktato.jpg?v=1" width="1280" height="720" aria-label="Rumos Kocka – oktatóvideó" data-i18n-label="video.label">
-					<source src="video/rumos-kocka-oktato.mp4?v=1" type="video/mp4">
-					<a href="video/rumos-kocka-oktato.mp4?v=1">rumos-kocka-oktato.mp4</a>
+				<video id="oktato-video" controls preload="none" playsinline poster="video/rumos-kocka-oktato.jpg?v=2" width="1280" height="720" aria-label="Rumos Kocka – oktatóvideó" data-i18n-label="video.label">
+					<source src="video/rumos-kocka-oktato.mp4?v=2" type="video/mp4">
+					<a href="video/rumos-kocka-oktato.mp4?v=2">rumos-kocka-oktato.mp4</a>
 				</video>
 				<figcaption data-i18n="video.cap">A szabályok menet közben, egy végigjátszott játszmán: felirattal, beszéd nélkül (kb. 4 perc).</figcaption>
 			</figure>
@@ -334,7 +334,7 @@
 	const urlLang = new URLSearchParams(location.search).get("lang");
 	if (LANGS[urlLang]) lang = urlLang;
 	if (!LANGS[lang]) { const n = (navigator.language || "hu").slice(0, 2).toLowerCase(); lang = LANGS[n] ? n : "en"; }
-	const OKTATO = { hu: "video/rumos-kocka-oktato", en: "video/rumos-kocka-oktato-en", de: "video/rumos-kocka-oktato-de" }, OKTATO_V = "?v=1";
+	const OKTATO = { hu: "video/rumos-kocka-oktato", en: "video/rumos-kocka-oktato-en", de: "video/rumos-kocka-oktato-de" }, OKTATO_V = "?v=2";
 	const HU_TEXT = new Map(), HU_LABEL = new Map();
 	document.querySelectorAll("[data-i18n]").forEach(el => HU_TEXT.set(el, el.innerHTML));
 	function applyLang() {
