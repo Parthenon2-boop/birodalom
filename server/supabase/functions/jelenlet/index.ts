@@ -12,6 +12,7 @@
 //                                          a legutolsó jelzésnél lezárul, és ugyanazzal a kulccsal újat nyitunk)
 //                                         → { ok, sid }  (sid: az aktuális munkamenet – a figyelő ezt használja tovább)
 //   { action:"stop", sid, key }         – a játék kilépett → last_seen = ended_at = most
+//   (beat/stop: max_gap – a böngészős/telefonos játék rövidebb szünethatárt kér, lásd maxGap)
 //
 // Egy kulcs = egy „lánc” (az alvás miatt több sor is lehet): a lánc mindig a legújabb, azonos key_hash-ű sor.
 // Amíg a tábla nincs létrehozva, minden kérésre 503 { error:"nincs_tabla" } jön – a launcher ettől még elindítja a játékot.
@@ -27,8 +28,23 @@ const MIN_BEAT_MS = 60 * 1000;          // ennél sűrűbb jelzést nem írunk
 const MAX_GAP_MS = 15 * 60 * 1000;      // ennél nagyobb szünet = alvás: új munkamenet
 const MAX_START_PER_HOUR = 30;          // fiókonként óránként legfeljebb ennyi indítás
 
+// A böngészős játékok (Godot web) is hívják, ezért CORS kell. Bármely oldalról jöhet: a start a fiók tokenjét
+// kéri, a beat/stop a csak a hívónál lévő véletlen kulcsot – sütit nem használunk.
+const CORS: Record<string, string> = {
+	"Access-Control-Allow-Origin": "*",
+	"Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+	"Access-Control-Allow-Methods": "POST, OPTIONS",
+	"Access-Control-Max-Age": "600",
+};
 const json = (body: unknown, status = 200) =>
-	new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+	new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+// A böngészős és a telefonos játék sűrűbben jelez (kb. percenként), és rövidebb szünethatárt kér (max_gap, mp):
+// a háttérbe tett lap / app nem jelez, ennél hosszabb csend után a munkamenet a legutolsó jelzésnél lezárul.
+function maxGap(body: Record<string, unknown>): number {
+	const g = Number(body.max_gap);
+	return Number.isFinite(g) && g > 0 ? Math.min(MAX_GAP_MS, Math.max(120 * 1000, g * 1000)) : MAX_GAP_MS;
+}
 
 function serviceKey(): string {
 	const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -105,7 +121,7 @@ async function beat(db: SupabaseClient, body: Record<string, unknown>) {
 	const now = Date.now();
 	const gap = now - new Date(r.last_seen).getTime();
 	if (gap < MIN_BEAT_MS) return json({ ok: true, sid: r.id, skipped: true });
-	if (gap <= MAX_GAP_MS) {
+	if (gap <= maxGap(body)) {
 		check(await db.from("jatek_munkamenet").update({ last_seen: new Date(now).toISOString() }).eq("id", r.id).is("ended_at", null));
 		return json({ ok: true, sid: r.id });
 	}
@@ -123,12 +139,13 @@ async function stop(db: SupabaseClient, body: Record<string, unknown>) {
 	// ha a játék alvás közben ért véget, a szünet nem számít játékidőnek
 	const now = Date.now();
 	const gap = now - new Date(r.last_seen).getTime();
-	const veg = gap <= MAX_GAP_MS ? new Date(now).toISOString() : r.last_seen;
+	const veg = gap <= maxGap(body) ? new Date(now).toISOString() : r.last_seen;
 	check(await db.from("jatek_munkamenet").update({ last_seen: veg, ended_at: veg }).eq("id", r.id).is("ended_at", null));
 	return json({ ok: true, sid: r.id });
 }
 
 Deno.serve(async (req: Request) => {
+	if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 	if (req.method !== "POST") return json({ error: "bad_method" }, 405);
 	let body: Record<string, unknown>;
 	try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
