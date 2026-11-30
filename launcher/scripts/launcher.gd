@@ -82,6 +82,17 @@ const GAMES := [
 		"dir": "Ebenkarika",
 		"marker": "ebenkarika_launcher.marker",
 		"home": false,
+	},	{
+		"key": "rumos_kocka",
+		"name": "RUMOS KOCKA",
+		"label": "Rumos Kocka",
+		"sub": "Kalózos kockajáték  ·  2–6 játékos, online is",
+		"owner": "Parthenon2-boop",
+		"repo": "rumos-kocka",
+		"branch": "main",
+		"dir": "RumosKocka",
+		"marker": "rumos_kocka_launcher.marker",
+		"home": false,
 	},
 	# ── Fejlesztés alatt álló, TITKOS játékok ──
 	# Csak admin fióknak látszanak: a listát és a letöltési linket a jatek-access szerverfüggvény adja
@@ -607,6 +618,7 @@ const COVER_FOCUS := {
 	"kard_es_magia": Vector2(0.2, 0.4),
 	"tollas_vegzet": Vector2(0.5, 0.45),
 	"ebenkarika": Vector2(0.75, 0.4),
+	"rumos_kocka": Vector2(0.5, 0.45),
 	"antiquitas": Vector2(0.15, 0.42),
 	"saecula": Vector2(0.5, 0.4),
 }
@@ -692,14 +704,23 @@ func _build_ui() -> void:
 	side.add_theme_constant_override("separation", 6)
 	body.add_child(side)
 	side.add_child(_section_label("JÁTÉKAIM"))
+	# a játékok listája görgethető: ha nem fér ki az ablakban, görgetősáv jelenik meg, és semmi nem lóg ki
+	# (a lenti gombok – Frissítés keresése, Beállítások, Kilépés – mindig látszanak)
+	var lista_gorget := ScrollContainer.new()
+	lista_gorget.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	lista_gorget.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	lista_gorget.size_flags_vertical = SIZE_EXPAND_FILL
+	lista_gorget.custom_minimum_size.y = 120
+	side.add_child(lista_gorget)
+	var lista := VBoxContainer.new()
+	lista.add_theme_constant_override("separation", 6)
+	lista.size_flags_horizontal = SIZE_EXPAND_FILL
+	lista_gorget.add_child(lista)
 	game_btns.clear()
 	for i in GAMES.size():
 		var idx := i
-		game_btns.append(_game_row(side, str(GAMES[i]["key"]), func(): _switch_game(idx)))
+		game_btns.append(_game_row(lista, str(GAMES[i]["key"]), func(): _switch_game(idx)))
 	_titkos_lathatosag()
-	var side_space := Control.new()
-	side_space.size_flags_vertical = SIZE_EXPAND_FILL
-	side.add_child(side_space)
 	btn_check = _button(side, "Frissítés keresése", check_latest)
 	_button(side, "Beállítások", func(): _open_settings())
 	_button(side, "Kilépés", func(): get_tree().quit())
@@ -1607,7 +1628,7 @@ func _acc_store_user(user: Dictionary) -> void:
 # felhő-mentéséhez (scripts/felho_mentes.gd: a mentések a fiókhoz kötve, nem a géphez).
 # A játék adatmappájába írunk egy kis fájlt; kijelentkezéskor töröljük.
 # Kulcs: a játék azonosítója (GAMES); érték: a játék adatmappájának neve (a project.godot config/name-je).
-const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Tollas Végzet", "ebenkarika": "Ébenkarika", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
+const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Tollas Végzet", "ebenkarika": "Ébenkarika", "rumos_kocka": "Rumos Kocka", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
 	"antiquitas": "Antiquitas", "saecula": "Saecula"}
 
 func _game_session_path(user_dir: String) -> String:

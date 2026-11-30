@@ -60,5 +60,15 @@
 		<changefreq>weekly</changefreq>
 		<priority>0.9</priority>
 	</url>
+	<url>
+		<loc>https://parthenon2-boop.github.io/birodalom/rumos-kocka.html</loc>
+		<lastmod>2026-11-30</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthenon2-boop.github.io/birodalom/rumos-kocka.html?lang=hu"/>
+		<xhtml:link rel="alternate" hreflang="en" href="https://parthenon2-boop.github.io/birodalom/rumos-kocka.html?lang=en"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://parthenon2-boop.github.io/birodalom/rumos-kocka.html?lang=de"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthenon2-boop.github.io/birodalom/rumos-kocka.html"/>
+		<changefreq>weekly</changefreq>
+		<priority>0.9</priority>
+	</url>
 	<url><loc>https://parthenon2-boop.github.io/birodalom/jatek/heptarchia/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

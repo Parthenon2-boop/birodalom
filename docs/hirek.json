@@ -1,5 +1,16 @@
 [
 	{
+		"cim": "Új játék: Rumos Kocka – kalózos kockajáték",
+		"cimke": "Rumos Kocka",
+		"szoveg": "Megjelent a Rumos Kocka, egy kalózos „szerencsét próbálsz?” kockajáték 2–6 játékosnak. Dobj a pohárból, gyűjts kincset – de ha a körben három ágyúgolyó talál, a hajód elsüllyed, és a kör zsákmánya elvész. Minden dobás után te döntesz: dobsz még, vagy hazaviszed? Hat kapitány egyszeri képességgel (mentőcsónak, vastag deszka, papagájsúgás…). A győztes elnyeri a második helyezett kapitányának hajóját – gyűjtsd össze a flottát! Játszható gép ellen, egy gépen többen vagy online szobakóddal – a ParthLauncherből, a böngészőben (parthenon2-boop.github.io/birodalom/rumos-kocka.html) és Androidon is.",
+		"cim_en": "New game: Rumos Kocka – a pirate dice game",
+		"szoveg_en": "Rumos Kocka is out: a pirate push-your-luck dice game for 2–6 players. Roll from the cup and collect treasure – but if three cannonballs hit in one turn, your ship sinks and the loot is lost. After every roll you decide: roll again, or bank it? Six captains with one-time abilities (lifeboat, thick planks, parrot’s whisper…). The winner captures the runner-up captain’s ship – collect the whole fleet! Play against the computer, with friends on one device or online with a room code – from ParthLauncher, in the browser (parthenon2-boop.github.io/birodalom/rumos-kocka.html) and on Android.",
+		"cim_de": "Neues Spiel: Rumos Kocka – ein Piraten-Würfelspiel",
+		"szoveg_de": "Rumos Kocka ist da: ein Piraten-Würfelspiel für 2–6 Spieler, bei dem du dein Glück herausforderst. Würfle aus dem Becher und sammle Schätze – doch treffen in einem Zug drei Kanonenkugeln, sinkt dein Schiff und die Beute ist verloren. Nach jedem Wurf entscheidest du: weiterwürfeln oder sichern? Sechs Kapitäne mit einmaligen Fähigkeiten (Rettungsboot, dicke Planken, Papageiengeflüster…). Der Sieger kapert das Schiff des Kapitäns auf Platz zwei – sammle die ganze Flotte! Spielbar gegen den Computer, zu mehreren an einem Gerät oder online per Raumcode – im ParthLauncher, im Browser (parthenon2-boop.github.io/birodalom/rumos-kocka.html) und auf Android.",
+		"cimke_en": "Rumos Kocka",
+		"cimke_de": "Rumos Kocka",
+		"datum": "2026-11-30"
+	},	{
 		"cim": "Új játék: Ébenkarika – rejtett árulós kártyajáték",
 		"cimke": "Ébenkarika",
 		"szoveg": "Megjelent az Ébenkarika, egy rejtett árulós kártyajáték 4–7 játékosnak. A szövetség a Hamuhegyig viszi az elveszett karikát, de köztük egy vagy két Hollóköpenyes kém rejtőzik. Minden körben csapatot választotok, szavaztok, titokban lapot tesztek be, a kör végén pedig száműzhettek valakit. Játszható gép ellen, egy gépen többen vagy online szobakóddal – a ParthLauncherből, a böngészőben (parthenon2-boop.github.io/birodalom/ebenkarika.html) és Androidon is.",

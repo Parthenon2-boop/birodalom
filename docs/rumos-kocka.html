@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rumos Kocka – kalózos kockajáték 2–6 játékosnak | ingyenes, böngészőben is</title>
+<meta name="description" content="Rumos Kocka: ingyenes kalózos kockajáték 2–6 játékosnak. Gyűjts kincset, de vigyázz az ágyúgolyókkal – kapitányokkal, gép ellen, egy gépen vagy online, böngészőben, telefonon, Windowson és macOS-en.">
+<link rel="icon" href="ikon.png" type="image/png">
+<link rel="canonical" href="https://parthenon2-boop.github.io/birodalom/rumos-kocka.html">
+<link rel="alternate" hreflang="hu" href="https://parthenon2-boop.github.io/birodalom/rumos-kocka.html?lang=hu">
+<link rel="alternate" hreflang="en" href="https://parthenon2-boop.github.io/birodalom/rumos-kocka.html?lang=en">
+<link rel="alternate" hreflang="de" href="https://parthenon2-boop.github.io/birodalom/rumos-kocka.html?lang=de">
+<link rel="alternate" hreflang="x-default" href="https://parthenon2-boop.github.io/birodalom/rumos-kocka.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ParthLauncher">
+<meta property="og:title" content="Rumos Kocka – kalózos kockajáték">
+<meta property="og:description" content="Ingyenes kalózos kockajáték 2–6 játékosnak: dobsz tovább, vagy hazaviszed a kincset? Játszd a böngészőben, telefonon vagy a ParthLauncherrel.">
+<meta property="og:image" content="https://parthenon2-boop.github.io/birodalom/kepek/borito_rumos_kocka.jpg?v=1">
+<meta property="og:url" content="https://parthenon2-boop.github.io/birodalom/rumos-kocka.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://parthenon2-boop.github.io/birodalom/kepek/borito_rumos_kocka.jpg?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+	html, body { cursor: url(kurzor/nyil_32.png) 1 1, auto; cursor: -webkit-image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; cursor: image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; }
+	a, button, [role=button], label, select, summary, .btn, input[type=submit], input[type=button], input[type=checkbox] { cursor: url(kurzor/kard_32.png) 1 1, pointer; cursor: -webkit-image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; cursor: image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; }
+	input[type=text], input[type=email], input[type=password], input[type=search], input[type=number], textarea { cursor: text; }
+	:root { --bg: #1d1510; --bg2: #271c14; --panel: #2f2219; --line: #6b4f2a;
+		--gold: #d9a441; --gold-2: #f0cf85; --text: #eadcbc; --muted: #b7a37f; --red: #b0382a; }
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.6 "EB Garamond", Georgia, serif;
+		background-image: radial-gradient(ellipse at top, #3a2818 0%, var(--bg) 60%); background-attachment: fixed; }
+	a { color: var(--gold-2); }
+	h1, h2, h3 { font-family: Cinzel, Georgia, serif; margin: 0; letter-spacing: .03em; }
+	.wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+	header { border-bottom: 1px solid var(--line); background: rgba(20,14,10,.75); position: sticky; top: 0; z-index: 5; }
+	header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+	.logo { font-family: Cinzel, serif; font-size: 21px; color: var(--gold); text-decoration: none; }
+	nav a { color: var(--muted); text-decoration: none; margin-left: 16px; font-size: 16px; }
+	nav details.lenyilo { margin-left: 16px; }
+	.langs { display: inline-flex; gap: 4px; margin-left: 14px; }
+	.langs button { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 5px; padding: 2px 7px; font: 13px "EB Garamond", serif; }
+	.langs button.on { color: var(--bg); background: var(--gold); border-color: var(--gold); }
+	.hero { text-align: center; padding: 48px 0 30px; }
+	.hero h1 { font-size: clamp(34px, 6vw, 54px); color: var(--gold); }
+	.hero p { font-size: 20px; max-width: 700px; margin: 14px auto 24px; }
+	.hero p.note { font-size: 15px; color: var(--muted); margin-top: -6px; }
+	.btn { display: inline-block; padding: 14px 30px; border-radius: 8px; border: 1px solid var(--gold);
+		background: linear-gradient(#e7b95a, #b98326); color: #1d1510; text-decoration: none; font: 18px Cinzel, serif; }
+	.btn.alt { background: transparent; color: var(--gold-2); }
+	.dl { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+	section { padding: 34px 0; border-top: 1px solid rgba(107,79,42,.5); }
+	h2 { color: var(--gold); font-size: 26px; margin-bottom: 8px; }
+	.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+	.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+	.card h3 { color: var(--gold-2); font-size: 19px; margin-bottom: 6px; }
+	.card p { margin: 0; }
+	.hos .stat { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 15px; margin: 0 0 8px; }
+	.hos .stat b { color: var(--gold-2); font-weight: 600; }
+	figure { margin: 0; min-width: 0; }
+	figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; display: block; }
+	figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; text-align: center; }
+	/* előzetes videó: csak kattintásra tölt be (preload="none"), a poszterkép addig is kitölti a helyét */
+	.video { margin-top: 12px; }
+	.video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); border-radius: 8px; }
+	.video video:hover, .video video:focus-visible { border-color: var(--gold); }
+	.shot { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+	.shot img { transition: border-color .15s; }
+	.shot:hover img { border-color: var(--gold); }
+	dialog#lightbox { padding: 0; border: 1px solid var(--gold); border-radius: 8px; background: #000; max-width: 96vw; max-height: 92vh; overflow: hidden; }
+	dialog#lightbox::backdrop { background: rgba(0,0,0,.85); }
+	dialog#lightbox img { display: block; max-width: 96vw; max-height: 92vh; width: auto; height: auto; border: 0; border-radius: 0; }
+	dialog#lightbox .close { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold); background: rgba(20,14,10,.85); color: var(--gold-2); font-size: 18px; }
+	.hirek { display: flex; flex-direction: column; gap: 14px; }
+	.hir { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+	.hir .meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+	.hir h3 { font-size: 19px; color: var(--gold-2); margin-bottom: 6px; overflow-wrap: anywhere; }
+	.hir p { margin: 0; overflow-wrap: anywhere; }
+	.pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 14px; color: var(--gold-2); }
+	.hir-ures { color: var(--muted); margin: 0; }
+	.hir-mind { margin: 6px 0 0; }
+	.faq dt { color: var(--gold-2); font-weight: 600; margin-top: 14px; }
+	.faq dd { margin: 4px 0 0; }
+	footer { border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 15px; text-align: center; }
+		.platformok { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 16px; } .plat { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; color: inherit; text-decoration: none; font-size: 15px; transition: border-color .15s, transform .15s; } .plat:hover, .plat:focus-visible { border-color: currentColor; transform: translateY(-1px); } .plat svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+	.cta { text-align: center; padding: 30px 0 40px; }
+	@media (max-width: 560px) { .btn { width: 100%; } nav a, nav details.lenyilo { margin-left: 10px; } }
+	/* Játékok lenyíló menü (a fejlécben) */
+	details.lenyilo { position: relative; display: inline-block; }
+	details.lenyilo > summary { list-style: none; color: var(--muted, #b7a37f); font-size: 16px; }
+	details.lenyilo > summary::-webkit-details-marker { display: none; }
+	details.lenyilo > summary::after { content: " ▾"; font-size: 12px; }
+	details.lenyilo > summary:hover, details.lenyilo[open] > summary { color: var(--gold-2, #f0cf85); }
+	.lenyilo-menu { position: absolute; left: 50%; transform: translateX(-50%); top: calc(100% + 10px); z-index: 40; min-width: 190px;
+		display: flex; flex-direction: column; padding: 6px; background: var(--panel, #2f2219); border: 1px solid var(--gold, #d9a441);
+		border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,.55); }
+	.lenyilo-menu a { display: block; padding: 8px 12px; border-radius: 5px; color: var(--text, #eadcbc) !important; text-decoration: none; font-size: 16px; margin: 0 !important; white-space: nowrap; }
+	.lenyilo-menu a:hover { background: rgba(217,164,65,.12); color: var(--gold-2, #f0cf85) !important; }
+	.lenyilo-menu a:last-child { border-top: 1px solid var(--line, #6b4f2a); border-radius: 0 0 5px 5px; margin-top: 4px !important; color: var(--muted, #b7a37f) !important; }
+	.figurak { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); margin-top: 12px; }
+	.figura { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; text-align: center; border-top: 4px solid var(--szin, var(--gold)); margin: 0; }
+	.figura img { width: 120px; height: 120px; object-fit: contain; border: 0; display: inline-block; }
+	.figura h3 { color: var(--gold-2); font-size: 18px; margin: 6px 0 4px; }
+	.figura p { margin: 0; font-size: 16px; }
+	ol.lepesek { padding-left: 22px; margin: 8px 0 0; } ol.lepesek li { margin: 6px 0; }
+	.btn { padding: 9px 20px; font-size: 16px; }
+	.btn.inditas { font-size: 18px; padding: 11px 28px; }
+	.dl { gap: 12px 14px; } .dl + .dl { margin-top: 14px; }
+	@media (max-width: 560px) { .btn { width: auto; } }
+	.figura img { border-radius: 8px; object-fit: cover; }
+	.kocka-sor { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+	.kocka-sor .card { flex: 1 1 220px; border-top: 4px solid var(--szin); }
+	.kocka-kep { float: right; margin: 0 0 6px 10px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<header>
+	<div class="wrap">
+		<a class="logo" href="./">ParthLauncher</a>
+		<nav>
+			<a href="./" data-i18n="nav.home">Főoldal</a>
+			<a href="./#letoltes" data-i18n="nav.download">Letöltés</a>
+			<details class="lenyilo"><summary data-i18n="nav.games">Játékok</summary><div class="lenyilo-menu"><a href="heptarchia.html">Heptarchia</a><a href="birodalom.html">Birodalom</a><a href="kard-es-magia.html">Kard és Mágia</a><a href="allati-balhe.html">Állati Balhé</a><a href="ebenkarika.html">Ébenkarika</a><a href="rumos-kocka.html">Rumos Kocka</a><a href="./#jatekok" data-i18n="nav.allgames">Összes játék</a></div></details>
+			<a href="fiok.html" data-i18n="nav.account">Fiók / belépés</a>
+			<span class="langs" id="langs"></span>
+		</nav>
+	</div>
+</header>
+
+<main>
+	<div class="hero">
+		<div class="wrap">
+			<h1>Rumos Kocka</h1>
+			<p data-i18n="lead">Kalózos kockajáték 2–6 játékosnak. Dobj a pohárból, gyűjts kincset – de ha három ágyúgolyó talál, a hajód elsüllyed, és a kör zsákmánya a tenger fenekére kerül. Dobsz még egyet, vagy hazaviszed?</p>
+			<div class="dl">
+				<a class="btn inditas" href="jatek/rumos-kocka/" data-i18n="cta.play">▶ Játék indítása</a>
+			</div>
+			<div class="dl" style="margin-top:14px">
+				<a class="btn alt" href="https://github.com/Parthenon2-boop/rumos-kocka/releases/latest/download/rumos_kocka-android.apk" data-i18n="cta.apk">Android (APK)</a>
+				<a class="btn alt" href="./#letoltes" data-i18n="cta.launcher">Windows / macOS (ParthLauncher)</a>
+			</div>
+			<p style="color:var(--muted);font-size:16px;margin-top:18px" data-i18n="free">Ingyenes · böngészőben azonnal indul, telepítés nélkül · telefonon is</p>
+			<p class="note" data-i18n="iosnote">iPhone-on: nyisd meg Safariban a „Játék indítása” gombbal, majd Megosztás → „Főképernyőhöz adás”, és alkalmazásként, teljes képernyőn fut.</p>
+		</div>
+	</div>
+
+	<section>
+		<div class="wrap">
+			<figure><button class="shot" data-full="kepek/rumos-kocka.jpg?v=1" aria-label="Rumos Kocka"><img src="kepek/rumos-kocka.jpg?v=1" alt="Rumos Kocka – játék közben" loading="lazy" width="1280" height="720"></button>
+			<figcaption data-i18n="shot.cap">A hajókabin asztala: fent a kalózok és kapitányaik, balra a pohár, középen a dobás, alatta a kör kincse és az ágyúgolyók.</figcaption></figure>
+
+			<h2 data-i18n="video.title" style="margin-top:28px">Oktatóvideó</h2>
+			<figure class="video">
+				<video id="oktato-video" controls preload="none" playsinline poster="video/rumos-kocka-oktato.jpg?v=1" width="1280" height="720" aria-label="Rumos Kocka – oktatóvideó" data-i18n-label="video.label">
+					<source src="video/rumos-kocka-oktato.mp4?v=1" type="video/mp4">
+					<a href="video/rumos-kocka-oktato.mp4?v=1">rumos-kocka-oktato.mp4</a>
+				</video>
+				<figcaption data-i18n="video.cap">A szabályok menet közben, egy végigjátszott játszmán: felirattal, beszéd nélkül (kb. 4 perc).</figcaption>
+			</figure>
+		</div>
+	</section>
+
+	<section>
+		<div class="wrap">
+			<h2 data-i18n="how.title">Így megy egy kör</h2>
+			<ol class="lepesek">
+				<li data-i18n="how.1"><b>Dobás.</b> Mindig 3 kockával dobsz: a kezedben maradt hullámos kockákat újra, a hiányzót vakon húzod a pohárból.</li>
+				<li data-i18n="how.2"><b>Kincs és ágyúgolyó.</b> Az érmék és az ágyúgolyók félrekerülnek, a hullám a kezedben marad.</li>
+				<li data-i18n="how.3"><b>Süllyedés.</b> Ha a körben 3 ágyúgolyó gyűlt össze, a hajód elsüllyed: a kör kincse elvész.</li>
+				<li data-i18n="how.4"><b>Döntés.</b> Különben dobsz tovább, vagy hazaviszed a kincset – az már biztos.</li>
+				<li data-i18n="how.5"><b>A vége.</b> Aki elsőként eléri a 13 kincset, kiváltja az utolsó kört; a legtöbb kincs nyer.</li>
+			</ol>
+			<div class="kocka-sor">
+				<article class="card" style="--szin:#3f8a4a"><img class="kocka-kep" src="kepek/rumos-kocka/kocka_0_0.webp" alt="" loading="lazy" width="60" height="60"><h3 data-i18n="d1.t">6 zöld kereskedőhajó</h3><p data-i18n="d1.b">Sok kincs, kevés ágyú.</p></article>
+				<article class="card" style="--szin:#d9a521"><img class="kocka-kep" src="kepek/rumos-kocka/kocka_1_1.webp" alt="" loading="lazy" width="60" height="60"><h3 data-i18n="d2.t">4 sárga fregatt</h3><p data-i18n="d2.b">Fele kincs, fele veszély.</p></article>
+				<article class="card" style="--szin:#b0382a"><img class="kocka-kep" src="kepek/rumos-kocka/kocka_2_2.webp" alt="" loading="lazy" width="60" height="60"><h3 data-i18n="d3.t">3 piros hadihajó</h3><p data-i18n="d3.b">Sok ágyúgolyó – ha ágyúgolyót dobsz, középre gördül az ágyú, és lő!</p></article>
+			</div>
+		</div>
+	</section>
+
+	<section>
+		<div class="wrap">
+			<h2 data-i18n="caps.title">A kapitányok</h2>
+			<p data-i18n="caps.sub">Mindenki kap egy kapitányt. A képessége a játékban egyszer használható.</p>
+			<div class="figurak">
+				<article class="figura"><img src="kepek/rumos-kocka/kap_0.webp" alt="" loading="lazy"><h3 data-i18n="k0.t">Félszemű Bors</h3><p data-i18n="k0">Mentőcsónak: ha elsüllyedsz, a kör kincsének a fele megmarad.</p></article>
+				<article class="figura"><img src="kepek/rumos-kocka/kap_1.webp" alt="" loading="lazy"><h3 data-i18n="k1.t">Rumos Rozi</h3><p data-i18n="k1">Vastag deszka: egy körben csak 4 ágyúgolyótól süllyedsz el.</p></article>
+				<article class="figura"><img src="kepek/rumos-kocka/kap_2.webp" alt="" loading="lazy"><h3 data-i18n="k2.t">Horgony Henrik</h3><p data-i18n="k2">Horgonyvetés: egy dobás minden hulláma kincs lesz.</p></article>
+				<article class="figura"><img src="kepek/rumos-kocka/kap_3.webp" alt="" loading="lazy"><h3 data-i18n="k3.t">Ágyús Agáta</h3><p data-i18n="k3">Ágyútűz: lelövi az első ágyúgolyót, amely elsüllyesztené a hajódat.</p></article>
+				<article class="figura"><img src="kepek/rumos-kocka/kap_4.webp" alt="" loading="lazy"><h3 data-i18n="k4.t">Térképes Teodor</h3><p data-i18n="k4">Új útvonal: egy dobás ágyúgolyóit újradobod.</p></article>
+				<article class="figura"><img src="kepek/rumos-kocka/kap_5.webp" alt="" loading="lazy"><h3 data-i18n="k5.t">Papagájos Pál</h3><p data-i18n="k5">Papagájsúgás: egy körben zöld kockákat húzol, amíg van.</p></article>
+			</div>
+		</div>
+	</section>
+
+	<section>
+		<div class="wrap">
+			<h2 data-i18n="loot.title">Zsákmány: gyűjtsd össze a flottát!</h2>
+			<p data-i18n="loot.sub">Ha megnyersz egy meccset, elnyered a második helyezett kapitányának hajóját. A hajóid a játék „Flottám” menüjében gyűlnek – akinek mind a hat megvan, Admirális.</p>
+			<div class="figurak">
+				<figure class="figura"><img src="kepek/rumos-kocka/hajo_0.webp" alt="" loading="lazy"><h3 data-i18n="h0">Vén Sirály</h3></figure>
+				<figure class="figura"><img src="kepek/rumos-kocka/hajo_1.webp" alt="" loading="lazy"><h3 data-i18n="h1">Rumos Rózsa</h3></figure>
+				<figure class="figura"><img src="kepek/rumos-kocka/hajo_2.webp" alt="" loading="lazy"><h3 data-i18n="h2">Vasmacska</h3></figure>
+				<figure class="figura"><img src="kepek/rumos-kocka/hajo_3.webp" alt="" loading="lazy"><h3 data-i18n="h3">Tüzes Tőr</h3></figure>
+				<figure class="figura"><img src="kepek/rumos-kocka/hajo_4.webp" alt="" loading="lazy"><h3 data-i18n="h4">Iránytű</h3></figure>
+				<figure class="figura"><img src="kepek/rumos-kocka/hajo_5.webp" alt="" loading="lazy"><h3 data-i18n="h5">Zöld Toll</h3></figure>
+			</div>
+		</div>
+	</section>
+
+	<section>
+		<div class="wrap">
+			<h2 data-i18n="modes.title">Kivel játszhatsz?</h2>
+			<div class="grid" style="margin-top:12px">
+				<article class="card"><h3 data-i18n="m1.t">Gép ellen</h3><p data-i18n="m1.b">Egy–öt gépi kalózzal, akik maguk is kockáztatnak – vagy épp óvatoskodnak.</p></article>
+				<article class="card"><h3 data-i18n="m2.t">Egy gépen</h3><p data-i18n="m2.b">Többen egy képernyő előtt, felváltva – a játék mindig kiírja, ki dob.</p></article>
+				<article class="card"><h3 data-i18n="m3.t">Online</h3><p data-i18n="m3.b">Szobakóddal bárkivel: böngészőből, telefonról vagy a ParthLauncherből, vegyesen. Ehhez ingyenes fiók kell.</p></article>
+			</div>
+		</div>
+	</section>
+
+	<section>
+		<div class="wrap">
+			<h2 data-i18n="faq.title">Gyakori kérdések</h2>
+			<dl class="faq">
+				<dt data-i18n="q1">Tényleg ingyenes?</dt><dd data-i18n="a1q">Igen, teljesen.</dd>
+				<dt data-i18n="q2">Min fut?</dt><dd data-i18n="a2q">Bármelyik mai böngészőben (gépen és telefonon is), Androidon APK-ként, Windowson és macOS-en a ParthLauncherrel. Telefonon fektetve játszd.</dd>
+				<dt data-i18n="q3">Kell hozzá fiók?</dt><dd data-i18n="a3q">Csak az online játékhoz. Gép ellen és egy gépen fiók nélkül is mehet.</dd>
+				<dt data-i18n="q4">Milyen nyelven?</dt><dd data-i18n="a4q">Magyarul, angolul és németül.</dd>
+			</dl>
+		</div>
+	</section>
+
+	<div class="cta">
+		<a class="btn inditas" href="jatek/rumos-kocka/" data-i18n="cta.play2">▶ Játék indítása a böngészőben</a>
+		<p style="color:var(--muted);font-size:16px" data-i18n="cta2sub">Telepítés nélkül, azonnal indul.</p>
+	</div>
+</main>
+
+<dialog id="lightbox"><img alt=""><button class="close" type="button" aria-label="Bezárás">✕</button></dialog>
+
+<footer><div class="wrap">
+	<nav class="platformok" aria-label="Rumos Kocka">
+		<a class="plat" href="https://github.com/Parthenon2-boop/rumos-kocka/releases/latest" target="_blank" rel="noopener" title="Rumos Kocka – GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg>GitHub</a>
+		<a class="plat" href="https://www.facebook.com/profile.php?id=61594544291572" target="_blank" rel="noopener" title="ParthLauncher – Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V21"/><path d="M6 10.5h8"/></svg>Facebook</a>
+	</nav>	ParthLauncher · Birodalom · Heptarchia · Kard és Mágia · Állati Balhé · Ébenkarika · Rumos Kocka</div></footer>
+
+<script>
+	const LANGS = { hu: "Magyar", en: "English", de: "Deutsch" };
+	const I18N = {
+		hu: {},
+		en: {
+			"nav.home": "Home", "nav.download": "Download", "nav.games": "Games", "nav.allgames": "All games", "nav.account": "Account / sign in",
+			"lead": "A pirate dice game for 2–6 players. Roll from the cup and collect treasure – but if three cannonballs hit, your ship sinks and the turn’s loot goes to the bottom of the sea. Roll once more, or bank it?",
+			"cta.play": "▶ Play now", "cta.apk": "Android (APK)", "cta.launcher": "Windows / macOS (ParthLauncher)",
+			"free": "Free · starts instantly in the browser, no install · works on phones too",
+			"iosnote": "On iPhone: open it in Safari with “Play now”, then Share → “Add to Home Screen” and it runs full screen like an app.",
+			"shot.cap": "The ship’s cabin table: the pirates and their captains on top, the cup on the left, the roll in the middle, the turn’s treasure and cannonballs below.",
+			"video.title": "Tutorial video", "video.label": "Rumos Kocka – tutorial video", "video.cap": "The rules explained along a full game: with subtitles, no voice-over.",
+			"how.title": "How a turn goes",
+			"how.1": "<b>Roll.</b> You always roll 3 dice: the wave dice left in your hand again, plus blind draws from the cup.",
+			"how.2": "<b>Treasure and cannonballs.</b> Coins and cannonballs are set aside; waves stay in your hand.",
+			"how.3": "<b>Sinking.</b> If this turn has collected 3 cannonballs, your ship sinks: the turn’s treasure is lost.",
+			"how.4": "<b>Decide.</b> Otherwise roll again, or bank the treasure – then it is safe.",
+			"how.5": "<b>The end.</b> The first to reach 13 treasure triggers the last round; the most treasure wins.",
+			"d1.t": "6 green merchant ships", "d1.b": "Lots of treasure, few cannons.",
+			"d2.t": "4 yellow frigates", "d2.b": "Half treasure, half danger.",
+			"d3.t": "3 red warships", "d3.b": "Lots of cannonballs – roll one and a cannon rolls into the middle and fires!",
+			"loot.title": "Loot: collect the whole fleet!", "loot.sub": "Win a game and you capture the ship of the runner-up’s captain. Your ships gather in the game’s “My fleet” menu – whoever has all six is an Admiral.",
+			"h0": "Old Gull", "h1": "Rum Rose", "h2": "Iron Anchor", "h3": "Fiery Dagger", "h4": "Compass", "h5": "Green Feather",
+			"caps.title": "The captains", "caps.sub": "Everyone gets a captain. Each ability can be used once per game.",
+			"k0.t": "One-Eyed Bors", "k0": "Lifeboat: if you sink, you keep half of the turn’s treasure.",
+			"k1.t": "Rummy Rozi", "k1": "Thick planks: for one turn you only sink at 4 cannonballs.",
+			"k2.t": "Anchor Henrik", "k2": "Drop anchor: every wave of one roll becomes treasure.",
+			"k3.t": "Cannon Agáta", "k3": "Cannon fire: shoots down the first cannonball that would sink your ship.",
+			"k4.t": "Teodor the Mapmaker", "k4": "New course: reroll the cannonballs of one roll.",
+			"k5.t": "Parrot Pál", "k5": "Parrot’s whisper: for one turn you draw green dice while there are any.",
+			"modes.title": "Who can you play with?",
+			"m1.t": "Against the computer", "m1.b": "With one to five computer pirates who take risks too – or play it safe.",
+			"m2.t": "On one device", "m2.b": "Several players in front of one screen, taking turns – the game always shows who rolls.",
+			"m3.t": "Online", "m3.b": "With anyone via a room code: from the browser, a phone or ParthLauncher, mixed. Needs a free account.",
+			"faq.title": "Frequently asked questions",
+			"q1": "Is it really free?", "a1q": "Yes, completely.",
+			"q2": "What does it run on?", "a2q": "Any modern browser (computer and phone), Android as an APK, Windows and macOS with ParthLauncher. Play it in landscape on phones.",
+			"q3": "Do I need an account?", "a3q": "Only for online play. Against the computer or on one device you can play without one.",
+			"q4": "Which languages?", "a4q": "Hungarian, English and German.",
+			"cta.play2": "▶ Play in the browser", "cta2sub": "No install, starts instantly.",
+		},
+		de: {
+			"nav.home": "Startseite", "nav.download": "Download", "nav.games": "Spiele", "nav.allgames": "Alle Spiele", "nav.account": "Konto / Anmelden",
+			"lead": "Ein Piraten-Würfelspiel für 2–6 Spieler. Würfle aus dem Becher und sammle Schätze – doch treffen drei Kanonenkugeln, sinkt dein Schiff, und die Beute des Zuges landet auf dem Meeresgrund. Noch einmal würfeln oder sichern?",
+			"cta.play": "▶ Jetzt spielen", "cta.apk": "Android (APK)", "cta.launcher": "Windows / macOS (ParthLauncher)",
+			"free": "Kostenlos · startet sofort im Browser, ohne Installation · auch auf dem Handy",
+			"iosnote": "Auf dem iPhone: in Safari über „Jetzt spielen“ öffnen, dann Teilen → „Zum Home-Bildschirm“ – läuft wie eine App im Vollbild.",
+			"shot.cap": "Der Tisch in der Kapitänskajüte: oben die Piraten und ihre Kapitäne, links der Becher, in der Mitte der Wurf, darunter Schatz und Kanonenkugeln des Zuges.",
+			"video.title": "Erklärvideo", "video.label": "Rumos Kocka – Erklärvideo", "video.cap": "Die Regeln anhand einer ganzen Partie: mit Untertiteln, ohne Sprecher.",
+			"how.title": "So läuft ein Zug",
+			"how.1": "<b>Würfeln.</b> Du würfelst immer mit 3 Würfeln: die Wellenwürfel in deiner Hand erneut, dazu blind gezogene aus dem Becher.",
+			"how.2": "<b>Schatz und Kanonenkugeln.</b> Münzen und Kanonenkugeln kommen beiseite, Wellen bleiben in der Hand.",
+			"how.3": "<b>Sinken.</b> Haben sich in diesem Zug 3 Kanonenkugeln gesammelt, sinkt dein Schiff: der Schatz des Zuges ist verloren.",
+			"how.4": "<b>Entscheiden.</b> Sonst würfelst du weiter oder sicherst den Schatz – dann ist er sicher.",
+			"how.5": "<b>Das Ende.</b> Wer zuerst 13 Schätze hat, löst die letzte Runde aus; die meisten Schätze gewinnen.",
+			"d1.t": "6 grüne Handelsschiffe", "d1.b": "Viel Schatz, wenig Kanonen.",
+			"d2.t": "4 gelbe Fregatten", "d2.b": "Halb Schatz, halb Gefahr.",
+			"d3.t": "3 rote Kriegsschiffe", "d3.b": "Viele Kanonenkugeln – würfelst du eine, rollt eine Kanone in die Mitte und feuert!",
+			"loot.title": "Beute: sammle die ganze Flotte!", "loot.sub": "Gewinnst du eine Partie, kaperst du das Schiff des Kapitäns auf Platz zwei. Deine Schiffe sammeln sich im Menü „Meine Flotte“ – wer alle sechs hat, ist Admiral.",
+			"h0": "Alte Möwe", "h1": "Rumrose", "h2": "Eisenanker", "h3": "Feuerdolch", "h4": "Kompass", "h5": "Grüne Feder",
+			"caps.title": "Die Kapitäne", "caps.sub": "Jeder bekommt einen Kapitän. Seine Fähigkeit ist pro Spiel einmal nutzbar.",
+			"k0.t": "Einäugiger Bors", "k0": "Rettungsboot: wenn du sinkst, behältst du die Hälfte des Schatzes.",
+			"k1.t": "Rum-Rozi", "k1": "Dicke Planken: einen Zug lang sinkst du erst bei 4 Kanonenkugeln.",
+			"k2.t": "Anker-Henrik", "k2": "Anker werfen: jede Welle eines Wurfs wird zum Schatz.",
+			"k3.t": "Kanonen-Agáta", "k3": "Kanonenfeuer: schießt die erste Kanonenkugel ab, die dein Schiff versenken würde.",
+			"k4.t": "Teodor der Kartograf", "k4": "Neuer Kurs: würfle die Kanonenkugeln eines Wurfs neu.",
+			"k5.t": "Papagei-Pál", "k5": "Papageiengeflüster: einen Zug lang ziehst du grüne Würfel, solange es welche gibt.",
+			"modes.title": "Mit wem kannst du spielen?",
+			"m1.t": "Gegen den Computer", "m1.b": "Mit ein bis fünf Computerpiraten, die selbst etwas riskieren – oder vorsichtig spielen.",
+			"m2.t": "An einem Gerät", "m2.b": "Mehrere Spieler vor einem Bildschirm, abwechselnd – das Spiel zeigt immer, wer würfelt.",
+			"m3.t": "Online", "m3.b": "Mit jedem per Raumcode: aus dem Browser, vom Handy oder aus dem ParthLauncher, gemischt. Dafür braucht es ein kostenloses Konto.",
+			"faq.title": "Häufige Fragen",
+			"q1": "Ist es wirklich kostenlos?", "a1q": "Ja, vollständig.",
+			"q2": "Worauf läuft es?", "a2q": "In jedem aktuellen Browser (Rechner und Handy), auf Android als APK, unter Windows und macOS mit dem ParthLauncher. Auf dem Handy im Querformat spielen.",
+			"q3": "Brauche ich ein Konto?", "a3q": "Nur für das Online-Spiel. Gegen den Computer oder an einem Gerät geht es auch ohne.",
+			"q4": "In welchen Sprachen?", "a4q": "Ungarisch, Englisch und Deutsch.",
+			"cta.play2": "▶ Im Browser spielen", "cta2sub": "Ohne Installation, startet sofort.",
+		},
+	};
+	const META = {
+		hu: ["Rumos Kocka – kalózos kockajáték 2–6 játékosnak | ingyenes, böngészőben is", "Rumos Kocka: ingyenes kalózos kockajáték 2–6 játékosnak. Gyűjts kincset, de vigyázz az ágyúgolyókkal – kapitányokkal, gép ellen, egy gépen vagy online, böngészőben, telefonon, Windowson és macOS-en."],
+		en: ["Rumos Kocka – a pirate dice game for 2–6 players | free, in the browser too", "Rumos Kocka: a free pirate dice game for 2–6 players. Collect treasure but beware the cannonballs – with captains, against the computer, on one device or online, in the browser, on phones, Windows and macOS."],
+		de: ["Rumos Kocka – Piraten-Würfelspiel für 2–6 Spieler | kostenlos, auch im Browser", "Rumos Kocka: ein kostenloses Piraten-Würfelspiel für 2–6 Spieler. Sammle Schätze, aber hüte dich vor Kanonenkugeln – mit Kapitänen, gegen den Computer, an einem Gerät oder online, im Browser, auf dem Handy, unter Windows und macOS."],
+	};
+	let lang = "hu";
+	try { lang = localStorage.getItem("parth_lang") || ""; } catch (e) { lang = ""; }
+	const urlLang = new URLSearchParams(location.search).get("lang");
+	if (LANGS[urlLang]) lang = urlLang;
+	if (!LANGS[lang]) { const n = (navigator.language || "hu").slice(0, 2).toLowerCase(); lang = LANGS[n] ? n : "en"; }
+	const OKTATO = { hu: "video/rumos-kocka-oktato", en: "video/rumos-kocka-oktato-en", de: "video/rumos-kocka-oktato-de" }, OKTATO_V = "?v=1";
+	const HU_TEXT = new Map(), HU_LABEL = new Map();
+	document.querySelectorAll("[data-i18n]").forEach(el => HU_TEXT.set(el, el.innerHTML));
+	function applyLang() {
+		document.documentElement.lang = lang;
+		document.title = META[lang][0];
+		const md = document.querySelector('meta[name="description"]');
+		if (md) md.setAttribute("content", META[lang][1]);
+		document.querySelectorAll("[data-i18n]").forEach(el => {
+			const v = lang === "hu" ? HU_TEXT.get(el) : (I18N[lang] || {})[el.dataset.i18n];
+			if (v != null) el.innerHTML = v;
+		});
+		// a videó (és más, szöveg nélküli elem) akadálymentes neve is nyelvet vált
+		document.querySelectorAll("[data-i18n-label]").forEach(el => {
+			if (!HU_LABEL.has(el)) HU_LABEL.set(el, el.getAttribute("aria-label"));
+			const v = lang === "hu" ? HU_LABEL.get(el) : (I18N[lang] || {})[el.dataset.i18nLabel];
+			if (v != null) el.setAttribute("aria-label", v);
+		});
+		// az oktatóvideó a lap nyelvén mutatja a feliratot: nyelvváltáskor a forrását is cseréljük
+		const ov = document.getElementById("oktato-video");
+		if (ov) {
+			const b = OKTATO[lang] || OKTATO.hu, forras = ov.querySelector("source"), link = ov.querySelector("a");
+			if (forras.getAttribute("src") !== b + ".mp4" + OKTATO_V) {
+				ov.pause();
+				ov.setAttribute("poster", b + ".jpg" + OKTATO_V);
+				forras.setAttribute("src", b + ".mp4" + OKTATO_V);
+				link.setAttribute("href", b + ".mp4" + OKTATO_V);
+				link.textContent = b.split("/").pop() + ".mp4";
+				ov.load();
+			}
+		}		document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+		try { localStorage.setItem("parth_lang", lang); } catch (e) {}
+	}
+	document.getElementById("langs").innerHTML = Object.keys(LANGS)
+		.map(k => `<button type="button" data-lang="${k}" title="${LANGS[k]}">${k.toUpperCase()}</button>`).join("");
+	document.querySelectorAll("#langs button").forEach(b => b.onclick = () => { lang = b.dataset.lang; applyLang(); });
+	applyLang();
+
+	// képnagyító
+	const lb = document.getElementById("lightbox");
+	document.addEventListener("click", e => {
+		const b = e.target.closest(".shot");
+		if (!b || !lb.showModal) return;
+		const img = lb.querySelector("img");
+		img.src = b.dataset.full; img.alt = b.querySelector("img").alt;
+		lb.showModal();
+	});
+	lb.onclick = e => { if (e.target === lb || e.target.classList.contains("close")) lb.close(); };
+</script>
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "VideoGame",
+	"name": "Rumos Kocka",
+	"description": "Kalózos kockajáték 2–6 játékosnak: gyűjts kincset, de vigyázz az ágyúgolyókkal. Kapitányokkal, gép ellen, egy gépen vagy online.",
+	"genre": ["Dice game", "Push your luck", "Party"],
+	"gamePlatform": ["Web browser", "Android", "Windows", "macOS"],
+	"operatingSystem": "Web, Android, Windows, macOS",
+	"inLanguage": ["hu", "en", "de"],
+	"playMode": ["SinglePlayer", "MultiPlayer"],
+	"applicationCategory": "Game",
+	"image": "https://parthenon2-boop.github.io/birodalom/kepek/borito_rumos_kocka.jpg?v=1",
+	"url": "https://parthenon2-boop.github.io/birodalom/rumos-kocka.html",
+	"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
+}
+</script>
+<script>
+// Ha a látogató be van lépve (a fiók oldal munkamenete a localStorage-ban), a menüben a neve látszik a „Fiók / belépés” helyett.
+(() => {
+	try {
+		const s = JSON.parse(localStorage.getItem("sb-gxvepswtairfqvosdcpb-auth-token") || "null");
+		const u = s && s.refresh_token && s.user;
+		if (!u) return;
+		const nev = (u.user_metadata && u.user_metadata.username) || String(u.email || "").split("@")[0];
+		if (!nev) return;
+		document.querySelectorAll('a[href="fiok.html"][data-i18n]').forEach(a => {
+			a.removeAttribute("data-i18n");
+			a.textContent = "👤 " + nev;
+			a.title = u.email || nev;
+		});
+	} catch (e) { /* nincs tároló (privát ablak) – marad a „Fiók / belépés” */ }
+})();
+</script><script src="kileptetes.js?v=2"></script>
+<script>
+// Játékok lenyíló menü: kattintásra nyílik; kívülre kattintva, Esc-re vagy egy pontot választva bezárul
+(() => {
+	const d = document.querySelector("details.lenyilo");
+	if (!d) return;
+	document.addEventListener("click", e => { if (d.open && !d.contains(e.target)) d.open = false; });
+	document.addEventListener("keydown", e => { if (e.key === "Escape") d.open = false; });
+	d.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { d.open = false; }));
+})();
+</script></body>
+</html>
