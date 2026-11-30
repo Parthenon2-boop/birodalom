@@ -33,6 +33,13 @@ jobs:
       - name: Kód letöltése
         uses: actions/checkout@v4
 
+      - name: A launcher változatszámai egyeznek (különben a kiadott indító körbe-frissít)
+        run: |
+          V=$(tr -d '[:space:]' < launcher/VERSION.txt)
+          B=$(grep -oE '^const LAUNCHER_BUILD := [0-9]+' launcher/scripts/launcher.gd | grep -oE '[0-9]+$')
+          echo "VERSION.txt=$V  LAUNCHER_BUILD=$B"
+          if [ "$V" != "$B" ]; then echo "::error::launcher/VERSION.txt ($V) és LAUNCHER_BUILD ($B) eltér – ugyanarra a számra kell állítani"; exit 1; fi
+
       - name: Godot és az export sablonok telepítése
         run: |
           set -e
