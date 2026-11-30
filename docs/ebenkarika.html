@@ -146,6 +146,14 @@
 		<div class="wrap">
 			<figure><button class="shot" data-full="kepek/ebenkarika.jpg?v=1" aria-label="Ébenkarika"><img src="kepek/ebenkarika.jpg?v=1" alt="Ébenkarika – játék közben" loading="lazy" width="1280" height="720"></button>
 			<figcaption data-i18n="shot.cap">Az asztal: fent az út öt állomása és a Vörös Szem sávja, középen a szereplők, lent a kezedben lévő lapok.</figcaption></figure>
+			<h2 data-i18n="video.title" style="margin-top:28px">Oktatóvideó</h2>
+			<figure class="video">
+				<video id="oktato-video" controls preload="none" playsinline poster="video/ebenkarika-oktato.jpg?v=1" width="1280" height="720" aria-label="Ébenkarika – oktatóvideó" data-i18n-label="video.label">
+					<source src="video/ebenkarika-oktato.mp4?v=1" type="video/mp4">
+					<a href="video/ebenkarika-oktato.mp4?v=1">ebenkarika-oktato.mp4</a>
+				</video>
+				<figcaption data-i18n="video.cap">A szabályok menet közben, egy végigjátszott játszmán: felirattal, beszéd nélkül (kb. 2½ perc).</figcaption>
+			</figure>
 		</div>
 	</section>
 
@@ -249,6 +257,7 @@
 			"cta.play": "▶ Play now", "cta.apk": "Android (APK)", "cta.launcher": "Windows / macOS (ParthLauncher)",
 			"free": "Free · starts instantly in the browser, no install · works on phones too",
 			"iosnote": "On iPhone: open it in Safari with “Play now”, then Share → “Add to Home Screen” and it runs full screen like an app.",
+			"video.title": "Tutorial video", "video.label": "Ébenkarika – tutorial video", "video.cap": "The rules explained along a full game: with subtitles, no voice-over (about 2½ minutes).",
 			"shot.cap": "The table: the five stations of the road and the Red Eye track on top, the characters in the middle, your hand at the bottom.",
 			"what.title": "What is the game about?",
 			"what.body": "Morgrath, the Ash King, has lost the Ebon Ring. The fellowship must cross five stations – Fog Mine, Silver Grove, Waters of the Stone Kings, Dead Fen – to reach the Ash Mountain and cast it into the fire. Every station holds a peril: a goblin horde, a cave spider, a blizzard on the pass… The team plays its cards in secret, and only at the end is it revealed whether they succeeded. If someone slipped in a shadow card, the quest fails – but who was it?",
@@ -288,6 +297,7 @@
 			"cta.play": "▶ Jetzt spielen", "cta.apk": "Android (APK)", "cta.launcher": "Windows / macOS (ParthLauncher)",
 			"free": "Kostenlos · startet sofort im Browser, ohne Installation · auch auf dem Handy",
 			"iosnote": "Auf dem iPhone: in Safari über „Jetzt spielen“ öffnen, dann Teilen → „Zum Home-Bildschirm“ – läuft wie eine App im Vollbild.",
+			"video.title": "Erklärvideo", "video.label": "Ébenkarika – Erklärvideo", "video.cap": "Die Regeln anhand einer ganzen Partie: mit Untertiteln, ohne Sprecher (etwa 2½ Minuten).",
 			"shot.cap": "Der Tisch: oben die fünf Stationen des Weges und die Leiste des Roten Auges, in der Mitte die Figuren, unten deine Handkarten.",
 			"what.title": "Worum geht es?",
 			"what.body": "Morgrath, der Aschenkönig, hat den Ebenholzring verloren. Die Gemeinschaft muss über fünf Stationen – Nebelmine, Silberhain, Wasser der Steinkönige, Totenmoor – den Aschenberg erreichen und ihn ins Feuer werfen. An jeder Station lauert eine Gefahr: eine Goblinhorde, eine Höhlenspinne, ein Schneesturm am Pass… Das Team spielt seine Karten verdeckt, und erst am Ende zeigt sich, ob es gelungen ist. Hat jemand eine Schattenkarte eingeschmuggelt, scheitert der Auftrag – aber wer war es?",
@@ -332,6 +342,7 @@
 	const urlLang = new URLSearchParams(location.search).get("lang");
 	if (LANGS[urlLang]) lang = urlLang;
 	if (!LANGS[lang]) { const n = (navigator.language || "hu").slice(0, 2).toLowerCase(); lang = LANGS[n] ? n : "en"; }
+	const OKTATO = { hu: "video/ebenkarika-oktato", en: "video/ebenkarika-oktato-en", de: "video/ebenkarika-oktato-de" }, OKTATO_V = "?v=1";
 	const HU_TEXT = new Map(), HU_LABEL = new Map();
 	document.querySelectorAll("[data-i18n]").forEach(el => HU_TEXT.set(el, el.innerHTML));
 	function applyLang() {
@@ -349,7 +360,19 @@
 			const v = lang === "hu" ? HU_LABEL.get(el) : (I18N[lang] || {})[el.dataset.i18nLabel];
 			if (v != null) el.setAttribute("aria-label", v);
 		});
-		document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+		// az oktatóvideó a lap nyelvén mutatja a feliratot: nyelvváltáskor a forrását is cseréljük
+		const ov = document.getElementById("oktato-video");
+		if (ov) {
+			const b = OKTATO[lang] || OKTATO.hu, forras = ov.querySelector("source"), link = ov.querySelector("a");
+			if (forras.getAttribute("src") !== b + ".mp4" + OKTATO_V) {
+				ov.pause();
+				ov.setAttribute("poster", b + ".jpg" + OKTATO_V);
+				forras.setAttribute("src", b + ".mp4" + OKTATO_V);
+				link.setAttribute("href", b + ".mp4" + OKTATO_V);
+				link.textContent = b.split("/").pop() + ".mp4";
+				ov.load();
+			}
+		}		document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
 		try { localStorage.setItem("parth_lang", lang); } catch (e) {}
 	}
 	document.getElementById("langs").innerHTML = Object.keys(LANGS)

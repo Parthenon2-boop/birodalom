@@ -283,6 +283,7 @@
 					<span class="tag" data-i18n="games.eb.tag">Rejtett árulós kártyajáték · 4–7 játékos</span>
 					<p data-i18n="games.eb.desc">Vigyétek el a karikát a Hamuhegyig – de köztetek kém rejtőzik. Csapatválasztás, szavazás, titkos lapok és száműzés. Gép ellen, egy gépen vagy online, a böngészőben.</p>
 					<p class="kis-gombok"><a class="btn" href="jatek/ebenkarika/" data-i18n="games.tv.play">Játék a böngészőben</a> <a class="btn alt" href="ebenkarika.html" data-i18n="games.tv.more">Mi ez a játék?</a> <a class="btn alt" href="https://github.com/Parthenon2-boop/ebenkarika/releases/latest/download/ebenkarika-android.apk" data-i18n="games.tv.apk">Android (APK) letöltése</a></p>
+					<details class="elozetes"><summary data-i18n="games.trailer">Előzetes</summary><video id="eb-video" controls preload="none" playsinline poster="video/ebenkarika-oktato.jpg?v=1" width="1280" height="720" aria-label="Ébenkarika – oktatóvideó"><source src="video/ebenkarika-oktato.mp4?v=1" type="video/mp4"><a href="video/ebenkarika-oktato.mp4?v=1">ebenkarika-oktato.mp4</a></video></details>
 				</article>
 			</div>
 		</div>
@@ -746,5 +747,21 @@ document.querySelectorAll("details.elozetes").forEach(d => d.addEventListener("t
 	const v = d.querySelector("video");
 	if (v && !d.open) v.pause();
 }));
-</script></body>
+</script><script>
+// az Ébenkarika oktatóvideója a lap nyelvén (beégetett felirat): nyelvváltáskor a forrását is cseréljük
+(() => {
+	const v = document.getElementById("eb-video");
+	if (!v) return;
+	const S = { hu: "video/ebenkarika-oktato", en: "video/ebenkarika-oktato-en", de: "video/ebenkarika-oktato-de" };
+	const f = () => {
+		const b = S[document.documentElement.lang] || S.hu, s = v.querySelector("source");
+		if (s.getAttribute("src") === b + ".mp4?v=1") return;
+		v.pause(); v.setAttribute("poster", b + ".jpg?v=1"); s.setAttribute("src", b + ".mp4?v=1");
+		v.querySelector("a").setAttribute("href", b + ".mp4?v=1"); v.load();
+	};
+	f();
+	new MutationObserver(f).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();
+</script>
+</body>
 </html>
