@@ -14,7 +14,7 @@ A képek ugyanebben a mappában:
 | Mező | Mit írj be |
 |---|---|
 | Name | `ParthLauncher` |
-| Description | Free strategy and roguelike games by a solo developer: Heptarchia (Anglo-Saxon grand strategy, from 790), Birodalom (real-time strategy, 1400–1945) and Kard és Mágia (roguelike). One launcher installs and updates them all. Windows and macOS. |
+| Description | Free games by a solo developer: Heptarchia (Anglo-Saxon grand strategy, from 790), Birodalom (real-time strategy, 1400–1945), Kard és Mágia (roguelike) and three party games – Állati Balhé (card battle), Ébenkarika (hidden traitor) and Rumos Kocka (pirate dice), online too. One launcher installs and updates them all. Windows, macOS, browser and Android. |
 | Topics | Gaming → Strategy Games, Indie Games |
 | Type | Public |
 | Mature (18+) | nem |
@@ -64,7 +64,7 @@ A képek ugyanebben a mappában:
 |---|---|
 | Oldal neve | ParthLauncher |
 | Kategória | Videojáték (Video Game) |
-| Leírás | Ingyenes stratégiai és roguelike játékok: Heptarchia, Birodalom és Kard és Mágia. Egy indító telepíti és frissíti mindet. Windows és macOS. |
+| Leírás | Ingyenes játékok: Heptarchia, Birodalom, Kard és Mágia, valamint három társasjáték – Állati Balhé, Ébenkarika és Rumos Kocka, online is. Egy indító telepíti és frissíti mindet. Windows, macOS, böngésző és Android. |
 | Weboldal | https://parthenon2-boop.github.io/birodalom/ |
 | Profilkép | `ikon_512.png` |
 | Borítókép | `borito_1640x856.jpg` |

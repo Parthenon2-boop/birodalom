@@ -354,6 +354,12 @@ func _ready() -> void:
 					_acc_mod_valt(a.get_slice("=", 1))
 					acc_popup.reset_size())
 		return
+	# ellenőrzéshez: --jatek=<kulcs> (pl. rumos_kocka) – ezt a játékot választja ki induláskor
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--jatek="):
+			for i in GAMES.size():
+				if str(GAMES[i]["key"]) == a.get_slice("=", 1):
+					_switch_game(i)
 	_restore_owned_dlcs()
 	if _acc_enabled(): _acc_refresh()
 	_refresh_labels()
