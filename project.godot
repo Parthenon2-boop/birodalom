@@ -30,6 +30,7 @@ SaveManager="*res://scripts/globals/SaveManager.gd"
 Settings="*res://scripts/globals/Settings.gd"
 Achievements="*res://scripts/globals/Achievements.gd"
 Net="*res://scripts/globals/Net.gd"
+Jatekido="*res://scripts/globals/jatekido.gd"
 
 [display]
 

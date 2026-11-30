@@ -197,7 +197,7 @@ const ACC_LICENSE := "account"  # a fiókból jövő jogosultság jele a ParthLa
 # Az indító saját változata. Ha a „home” tárolóban lévő launcher/VERSION.txt ennél
 # nagyobb, az indító letölti és kicseréli önmagát, majd újraindul.
 # Ha az indítón változtatsz: növeld itt is és a launcher/VERSION.txt fájlban is!
-const LAUNCHER_BUILD := 60
+const LAUNCHER_BUILD := 61
 const VERSION_FILE := "launcher/VERSION.txt"
 
 const CFG_PATH := "user://ParthLauncher.cfg"
@@ -3295,14 +3295,20 @@ func play() -> void:
 	if _need_login(): return
 	var exe := _game_exe()
 	if exe != "":
+		# előbb a játékidő-munkamenet: ha megvan, a figyelőnk méri, és ezt a kapcsolóval jelezzük a játéknak
+		# (a játék saját mérője – scripts/jatekido.gd – ilyenkor hallgat); ha nincs, a játék maga mér
+		var s := await _jelenlet_start(str(game()["key"]))
+		var kapcs := JELENLET_KAPCSOLO if not s.is_empty() else PackedStringArray()
 		var pid := -1
 		if _is_mac():
 			_fix_mac_permissions()
-			OS.create_process("/usr/bin/open", ["-a", _find_app(install_dir)])
+			var nyit := PackedStringArray(["-a", _find_app(install_dir)])
+			if not kapcs.is_empty(): nyit.append_array(PackedStringArray(["--args"]) + kapcs)
+			OS.create_process("/usr/bin/open", nyit)
 		else:
-			pid = OS.create_process(exe, [])
+			pid = OS.create_process(exe, kapcs)
 		_status("A játék elindult.", S.GREEN)
-		await _jelenlet_inditas(pid, exe if _is_mac() else "")
+		_jelenlet_figyelo(pid, exe if _is_mac() else "", s)
 		await get_tree().create_timer(1.5).timeout
 		get_tree().quit()
 		return
@@ -3316,9 +3322,11 @@ func play() -> void:
 	if _needs_import():
 		_start_import()          # ha még nem futott le, most pótoljuk
 		return
-	var godot_pid := OS.create_process(godot_exe, ["--path", project])
+	var s := await _jelenlet_start(str(game()["key"]))
+	var godot_pid := OS.create_process(godot_exe, PackedStringArray(["--path", project])
+		+ (JELENLET_KAPCSOLO if not s.is_empty() else PackedStringArray()))
 	_status("A játék elindult (Godot).", S.GREEN)
-	await _jelenlet_inditas(godot_pid, "")
+	_jelenlet_figyelo(godot_pid, "", s)
 	await get_tree().create_timer(1.5).timeout
 	get_tree().quit()
 
@@ -3336,6 +3344,7 @@ const JELENLET_PATH := "/functions/v1/jelenlet"
 # [sid, kulcs] – vagy üres tömb, ha nincs belépve / nem sikerült (5 mp-es korláttal)
 func _jelenlet_start(game_key: String) -> Array:
 	if not _acc_enabled() or not _acc_logged_in(): return []
+	if not _is_mac() and OS.get_name() != "Windows": return []     # figyelő csak ezekre van: máshol a játék mér
 	# indításkor a belépés megújítása még futhat: rövid ideig megvárjuk a tokent
 	var var_ido := 0.0
 	while acc_token == "" and var_ido < 5.0:
@@ -3352,10 +3361,12 @@ func _jelenlet_start(game_key: String) -> Array:
 	if sid <= 0 or not RegEx.create_from_string("^[0-9a-f]{64}$").search(key): return []
 	return [sid, key]
 
-func _jelenlet_inditas(pid: int, mac_exe: String) -> void:
-	if not _is_mac() and pid <= 0: return
-	var s := await _jelenlet_start(str(game()["key"]))
-	if s.is_empty(): return
+# Ezzel jelezzük a játéknak, hogy a launcher méri a játékidőt (a játék scripts/jatekido.gd-je ilyenkor nem küld)
+var JELENLET_KAPCSOLO := PackedStringArray(["--", "--launcher-meri"])
+
+# a rejtett figyelő indítása a már megnyitott munkamenethez (s = [sid, kulcs]; üres = nincs mérés)
+func _jelenlet_figyelo(pid: int, mac_exe: String, s: Array) -> void:
+	if s.is_empty() or (not _is_mac() and pid <= 0): return
 	if _is_mac():
 		OS.create_process("/bin/sh", _jelenlet_sh_args(pid, mac_exe, int(s[0]), str(s[1])))
 	elif OS.get_name() == "Windows":
