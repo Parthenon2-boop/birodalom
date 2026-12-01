@@ -197,7 +197,7 @@ const ACC_LICENSE := "account"  # a fiókból jövő jogosultság jele a ParthLa
 # Az indító saját változata. Ha a „home” tárolóban lévő launcher/VERSION.txt ennél
 # nagyobb, az indító letölti és kicseréli önmagát, majd újraindul.
 # Ha az indítón változtatsz: növeld itt is és a launcher/VERSION.txt fájlban is!
-const LAUNCHER_BUILD := 61
+const LAUNCHER_BUILD := 62
 const VERSION_FILE := "launcher/VERSION.txt"
 
 const CFG_PATH := "user://ParthLauncher.cfg"
@@ -252,6 +252,7 @@ var bar: ProgressBar
 var lbl_bar: Label
 var btn_check: Button
 var btn_main: Button
+var btn_torol: Button                # „Játék törlése”: csak ha van mit törölni
 var settings: PopupPanel
 var set_fields := {}
 var chk_auto: CheckBox
@@ -828,6 +829,12 @@ func _build_ui() -> void:
 	lbl_bar.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lbl_bar.add_theme_font_size_override("font_size", 15)
 	bar_row.add_child(lbl_bar)
+	# a kiválasztott játék teljes eltávolítása a gépről (megerősítés után)
+	btn_torol = _button(foot, "Játék törlése", _torles_kerdes)
+	btn_torol.custom_minimum_size = Vector2(150, 54)
+	btn_torol.add_theme_font_size_override("font_size", 16)
+	btn_torol.add_theme_color_override("font_color", S.RED)
+	btn_torol.tooltip_text = "A játék minden fájlját törli a gépről: a telepítést, a mentéseket és az asztali parancsikont"
 	# Egyetlen nagy gomb: „Frissítés”, majd ha naprakész, „Indítás”
 	btn_main = _button(foot, "Indítás", _on_main_button)
 	btn_main.custom_minimum_size = Vector2(230, 54)
@@ -1148,6 +1155,9 @@ func _refresh_labels() -> void:
 		btn_main.tooltip_text = "Elindítja a játékot"
 		_login_button_text()
 	btn_check.disabled = busy
+	if btn_torol != null and is_instance_valid(btn_torol):
+		btn_torol.visible = _van_mit_torolni()
+		btn_torol.disabled = busy
 
 # Belépés nélkül a játék helyett a bejelentkezésre hív a nagy gomb (a letöltés, frissítés belépés nélkül is megy)
 func _login_button_text() -> void:
@@ -1663,8 +1673,10 @@ const SESSION_REGI := {"tollas_vegzet": "Tollas Végzet"}
 func _game_session_paths() -> Array:
 	var out := []
 	for key in SESSION_GAMES:
+		if _torolt(str(key)): continue      # a törölt játéknak nem hozunk létre újra adatmappát
 		out.append(_game_session_path(str(SESSION_GAMES[key])))
 	for key in SESSION_REGI:
+		if _torolt(str(key)): continue
 		var p := _game_session_path(str(SESSION_REGI[key]))
 		if DirAccess.dir_exists_absolute(p.get_base_dir()): out.append(p)
 	return out
@@ -2724,8 +2736,8 @@ func _after_check() -> void:
 	# magát, újraindul, és utána az új indító tölti le a játékot.
 	if launcher_update > 0 and auto_update:
 		return
-	# magától letölti az újat (ha a felhasználó nem kapcsolta ki)
-	if auto_update and _needs_download():
+	# magától letölti az újat (ha a felhasználó nem kapcsolta ki) – a „Játék törlése” után nem
+	if auto_update and _needs_download() and not _torolt(str(game()["key"])):
 		start_update()
 
 # ── „Mi van a mostani változatban?” ───────────────────────────
@@ -3082,6 +3094,10 @@ func _on_downloaded(result: int, code: int, _h: PackedStringArray, _b: PackedByt
 		installed_mode = str(remote["mode"])
 		_fix_mac_permissions()
 		_asztali_parancsikon()
+		# ha korábban törölték, újra a teljes jogú játékok közé kerül (fiók.json is jár neki)
+		if _torolt(str(game()["key"])):
+			cfg.erase_section_key("torolt", str(game()["key"]))
+			_write_game_session()
 		_save_cfg()
 		_status("Kész: a %s változat telepítve. Indíthatod a játékot!" % installed_version, S.GREEN)
 		_progress(100, "kész")
@@ -3231,6 +3247,165 @@ func _rm_tree(path: String) -> void:
 func _dir_empty(path: String) -> bool:
 	var d := DirAccess.open(path)
 	return d != null and d.get_files().is_empty() and d.get_directories().is_empty()
+
+# ── Játék törlése ─────────────────────────────────────────────
+# A „Játék törlése” gomb a kiválasztott játék MINDEN gépen lévő nyomát eltávolítja: a telepítési mappát
+# (csak ha az indító hozta létre – a marker-fájl jelzi), a játék adatmappáját (…/app_userdata/<név>: mentések,
+# beállítások, letöltött kiegészítők, fiók.json), az asztali parancsikont és az indító róla szóló bejegyzéseit.
+# A megvásárolt kiegészítők joga a fiókban / a licenckulcsban marad: újratelepítés után újra letölthetők.
+# A törölt játékot az indító nem tölti le magától újra, és fiók.json-t sem ír neki, amíg újra nem telepítik.
+
+var torles_popup: PopupPanel
+var proba_asztal := ""        # csak próbához: az „asztal” helyett ebben a mappában keresi a parancsikont
+
+# mint a _rm_tree, de a mappán belüli hivatkozásokat (symlink) nem követi, csak magát a hivatkozást törli
+func _rm_tree_biztos(path: String) -> void:
+	var d := DirAccess.open(path)
+	if d == null: return
+	d.include_hidden = true
+	for f in d.get_files():
+		DirAccess.remove_absolute(path.path_join(f))
+	for sub in d.get_directories():
+		if d.is_link(sub):
+			DirAccess.remove_absolute(path.path_join(sub))
+		else:
+			_rm_tree_biztos(path.path_join(sub))
+	DirAccess.remove_absolute(path)
+
+func _torolt(key: String) -> bool:
+	return bool(cfg.get_value("torolt", key, false))
+
+# a játék adatmappái (a régi nevűvel együtt, ha van)
+func _adat_mappak(g: Dictionary) -> Array:
+	var out := []
+	var key := str(g["key"])
+	var alap := OS.get_user_data_dir().get_base_dir()
+	for nev in [SESSION_GAMES.get(key, ""), SESSION_REGI.get(key, "")]:
+		if str(nev) == "": continue
+		var p := alap.path_join(str(nev))
+		# az indító saját adatmappáját soha
+		if p.simplify_path() == OS.get_user_data_dir().simplify_path(): continue
+		if DirAccess.dir_exists_absolute(p): out.append(p)
+	return out
+
+# a telepítési mappák (a régi nevűvel együtt) – csak amelyikben ott az indító jele
+func _telepitesi_mappak(g: Dictionary) -> Array:
+	var out := []
+	var marker := str(g["marker"])
+	var helyek := [install_dir]
+	if g.has("regi_dir"):
+		helyek.append(_default_install_dir().get_base_dir().path_join(str(g["regi_dir"])))
+	for p in helyek:
+		if DirAccess.dir_exists_absolute(str(p)) and FileAccess.file_exists(str(p).path_join(marker)):
+			out.append(str(p))
+	return out
+
+func _van_mit_torolni() -> bool:
+	var g := game()
+	return installed_version != "" or not _telepitesi_mappak(g).is_empty() or not _adat_mappak(g).is_empty()
+
+func _mappa_meret(path: String) -> int:
+	var d := DirAccess.open(path)
+	if d == null: return 0
+	var s := 0
+	for f in d.get_files():
+		var fa := FileAccess.open(path.path_join(f), FileAccess.READ)
+		if fa != null:
+			s += fa.get_length()
+			fa.close()
+	for sub in d.get_directories():
+		s += _mappa_meret(path.path_join(sub))
+	return s
+
+func _torles_kerdes() -> void:
+	if busy: return
+	var g := game()
+	var nev := _label_of(g)
+	var telep := _telepitesi_mappak(g)
+	var adat := _adat_mappak(g)
+	var meret := 0
+	for p in telep + adat: meret += _mappa_meret(str(p))
+	if torles_popup != null and is_instance_valid(torles_popup): torles_popup.queue_free()
+	torles_popup = PopupPanel.new()
+	add_child(torles_popup)
+	var v := VBoxContainer.new()
+	v.custom_minimum_size = Vector2(600, 0)
+	v.add_theme_constant_override("separation", 8)
+	torles_popup.add_child(v)
+	v.add_child(S.make_title("%s törlése" % nev, 24, S.GOLD_LIGHT))
+	var sorok := PackedStringArray()
+	sorok.append("A gépről MINDEN törlődik, ami ehhez a játékhoz tartozik:")
+	var nevek := func(lista: Array) -> String:
+		return ", ".join(PackedStringArray(lista.map(func(p): return "„%s” mappa" % str(p).get_file())))
+	sorok.append("•  a telepített játék" + (" (%s)" % nevek.call(telep) if not telep.is_empty() else " (nincs a gépen)"))
+	sorok.append("•  a mentések, a beállítások és a letöltött kiegészítők" + (" (%s)" % nevek.call(adat) if not adat.is_empty() else " (nincsenek)"))
+	if OS.get_name() == "Windows": sorok.append("•  az asztali parancsikon")
+	sorok.append("Összesen kb. %s." % String.humanize_size(meret))
+	sorok.append("A mentett játékállások NEM hozhatók vissza. A megvásárolt kiegészítők a fiókodban megmaradnak: újratelepítés után újra letölthetők.")
+	var l := Label.new()
+	l.text = "\n".join(sorok)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 600
+	l.add_theme_color_override("font_color", S.GOLD_LIGHT if S.skin == "heptarchia" else S.TEXT)
+	v.add_child(l)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	v.add_child(row)
+	var igen := _button(row, "Igen, mindent törlök", func():
+		torles_popup.hide()
+		_jatek_torles())
+	igen.size_flags_horizontal = SIZE_EXPAND_FILL
+	igen.add_theme_color_override("font_color", S.RED)
+	var megse := _button(row, "Mégse", func(): torles_popup.hide())
+	megse.size_flags_horizontal = SIZE_EXPAND_FILL
+	torles_popup.reset_size()
+	torles_popup.popup_centered()
+	megse.grab_focus()
+
+func _jatek_torles() -> void:
+	if busy: return
+	var g := game()
+	var key := str(g["key"])
+	var nev := _label_of(g)
+	busy = true
+	_refresh_labels()
+	_status("%s törlése…" % nev)
+	await get_tree().process_frame
+	var maradt := PackedStringArray()
+	for p in _telepitesi_mappak(g):
+		_rm_tree_biztos(str(p))
+		if DirAccess.dir_exists_absolute(str(p)): maradt.append(str(p))
+	for p in _adat_mappak(g):
+		_rm_tree_biztos(str(p))
+		if DirAccess.dir_exists_absolute(str(p)): maradt.append(str(p))
+	# asztali parancsikon (Windows); a nevet kódolva adjuk át, hogy az ékezetek ne sérüljenek
+	if OS.get_name() == "Windows":
+		var q := func(s: String) -> String: return "'" + s.replace("'", "''") + "'"
+		var asztal: String = "([Environment]::GetFolderPath('Desktop'))" if proba_asztal == "" else q.call(proba_asztal)
+		var ps: String = "$l = Join-Path " + asztal + " " + q.call(nev + ".lnk") \
+			+ "; if (Test-Path -LiteralPath $l) { Remove-Item -LiteralPath $l -Force }"
+		OS.execute("powershell.exe", ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand",
+			Marshalls.raw_to_base64(ps.to_utf16_buffer())])
+	# az indító bejegyzései a játékról (a telepített változat, a parancsikon jele, a kiegészítők letöltött változata)
+	for sec in ["state:" + key, "paths:" + key]:
+		if cfg.has_section(sec): cfg.erase_section(sec)
+	for k in ["parancsikon_" + key, "parancsikon_" + key + "_cel"]:
+		if cfg.has_section_key("state", k): cfg.erase_section_key("state", k)
+	for d in DLCS.get(key, []):
+		if cfg.has_section_key("dlc:" + str(d["key"]), "version"): cfg.erase_section_key("dlc:" + str(d["key"]), "version")
+	cfg.set_value("torolt", key, true)
+	installed_version = ""
+	installed_mode = ""
+	install_dir = _default_install_dir()
+	cfg.save(CFG_PATH)
+	busy = false
+	_progress(0, "")
+	if maradt.is_empty():
+		_status("%s törölve: a gépen nem maradt belőle semmi." % nev, S.GREEN)
+	else:
+		_status("Nem minden törlődött (fut még a játék? zárd be, és próbáld újra): %s" % ", ".join(maradt), S.RED)
+	_refresh_labels()
+	_refresh_dlc()
 
 # ── Indítás ───────────────────────────────────────────────────
 
