@@ -135,6 +135,19 @@ const GAMES := [
 		"home": false,
 		"titkos": true,
 	},
+	{
+		"key": "parthai",
+		"name": "PARTHAI",
+		"label": "ParthAI",
+		"sub": "Saját mesterséges intelligencia a gépen  ·  csevegés, házi feladat, programozás",
+		"owner": "Parthenon2-boop",
+		"repo": "parthai",
+		"branch": "main",
+		"dir": "ParthAI",
+		"marker": "parthai_launcher.marker",
+		"home": false,
+		"titkos": true,
+	},
 ]
 
 # A játék megjelenő neve (pl. „Kard és Mágia”, nem „Kard És Mágia”)
@@ -210,7 +223,7 @@ const ACC_LICENSE := "account"  # a fiókból jövő jogosultság jele a ParthLa
 # Az indító saját változata. Ha a „home” tárolóban lévő launcher/VERSION.txt ennél
 # nagyobb, az indító letölti és kicseréli önmagát, majd újraindul.
 # Ha az indítón változtatsz: növeld itt is és a launcher/VERSION.txt fájlban is!
-const LAUNCHER_BUILD := 63
+const LAUNCHER_BUILD := 64
 const VERSION_FILE := "launcher/VERSION.txt"
 
 const CFG_PATH := "user://ParthLauncher.cfg"
@@ -660,6 +673,7 @@ const COVER_FOCUS := {
 	"antiquitas": Vector2(0.15, 0.42),
 	"saecula": Vector2(0.5, 0.4),
 	"templomos": Vector2(0.5, 0.45),
+	"parthai": Vector2(0.5, 0.4),
 }
 var cover_focus := Vector2(0.5, 0.5)
 var cover: Control
@@ -1677,7 +1691,7 @@ func _acc_store_user(user: Dictionary) -> void:
 # A játék adatmappájába írunk egy kis fájlt; kijelentkezéskor töröljük.
 # Kulcs: a játék azonosítója (GAMES); érték: a játék adatmappájának neve (a project.godot config/name-je).
 const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Állati Balhé", "ebenkarika": "Ébenkarika", "rumos_kocka": "Rumos Kocka", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
-	"antiquitas": "Antiquitas", "saecula": "Saecula", "templomos": "Templomos"}
+	"antiquitas": "Antiquitas", "saecula": "Saecula", "templomos": "Templomos", "parthai": "ParthAI"}
 
 # Átnevezett játék régi adatmappája: amíg megvan (a régebbi játékváltozat még ezt használja), oda is írunk.
 # Az új változat induláskor átveszi a régi mappa tartalmát, és törli azt.

@@ -1,6 +1,6 @@
 // ParthLauncher – fejlesztés alatt álló, TITKOS játékok (Supabase Edge Function: jatek-access)
 //
-// Az Antiquitas, a Saecula és a Templomos még nem nyilvános: a kiadásaik PRIVÁT GitHub-tárolóban vannak. Az admin fiók
+// Az Antiquitas, a Saecula, a Templomos és a ParthAI még nem nyilvános: a kiadásaik PRIVÁT GitHub-tárolóban vannak. Az admin fiók
 // mindegyiket látja; más fiók csak azt, amelyhez az admin a weboldalon hozzáférést adott (public.jatek_hozzaferes,
 // schema_jatek_hozzaferes.sql). A launcher ezzel kérdezi meg, mely titkos játékok érhetők el,
 // és ettől kap néhány percig érvényes letöltési linket.
@@ -12,8 +12,8 @@
 //   url, tag, size: ha "game" meg volt adva és van kiadás: a <Név>-windows.zip / <Név>-macos.zip letöltési linkje
 // Akinek egyikhez sincs hozzáférése: { games: {} } (200) – a launcher ilyenkor egyszerűen nem mutatja őket.
 //
-// Titkok: GITHUB_TOKEN (ugyanaz, mint a dlc-access-nél; a tokennek olvasnia kell az antiquitas, a saecula
-// és a templomos tárolót is – Contents: Read-only). Verify JWT: BEKAPCSOLVA.
+// Titkok: GITHUB_TOKEN (ugyanaz, mint a dlc-access-nél; a tokennek olvasnia kell az antiquitas, a saecula,
+// a templomos és a parthai tárolót is – Contents: Read-only). Verify JWT: BEKAPCSOLVA.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -23,6 +23,7 @@ const GAMES: Record<string, { repo: string; nev: string }> = {
 	antiquitas: { repo: "antiquitas", nev: "Antiquitas" },
 	saecula: { repo: "saecula", nev: "Saecula" },
 	templomos: { repo: "templomos", nev: "Templomos" },
+	parthai: { repo: "parthai", nev: "ParthAI" },
 };
 const PLATFORMOK = ["windows", "macos"];
 
