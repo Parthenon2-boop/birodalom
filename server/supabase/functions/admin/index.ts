@@ -13,6 +13,8 @@
 //   coins    { id, amount, note }         – érme jóváírása (+) / levonása (−); indoklás kötelező
 //   suspend  { id, on, note }             – fiók felfüggesztése (on=true, indoklás kötelező) / feloldása
 //   delete   { id, confirm:"TÖRLÉS", note } – fiók végleges törlése (kiegészítőkkel, érmékkel együtt)
+//   jatek    { id, game, grant, note? }   – hozzáférés egy titkos (fejlesztés alatt álló) játékhoz: ad / elvesz
+//                                           (schema_jatek_hozzaferes.sql; a jatek-access ebből dönt)
 //   dev      {}                           – a fejlesztés alatt álló titkos játékok legújabb kiadása
 //   log      { page? }                    – az admin-napló (50/oldal)
 // Mindegyikhez a fiók tokenje kell (Authorization: Bearer <access_token>), és a fióknak benne kell
@@ -45,13 +47,29 @@ const DLCS = [
 	{ key: "varegok", name: "A varégok útja", game: "heptarchia" },
 ];
 const DLC_KEYS = new Set(DLCS.map((d) => d.key));
-// fejlesztés alatt álló, titkos játékok (csak admin láthatja; a launcherben is csak admin fiókkal jelennek meg)
+// fejlesztés alatt álló, titkos játékok (admin mindig látja; más fiók csak akkor, ha az admin hozzáférést adott neki)
 const DEV_GAMES = [
 	{ key: "antiquitas", repo: "antiquitas", name: "Antiquitas", years: "i.e. 3000 – i.sz. 793", area: "Európa, Közel-Kelet, Észak-Afrika" },
 	{ key: "saecula", repo: "saecula", name: "Saecula", years: "1066 – 1989", area: "az egész világ" },
 	{ key: "templomos", repo: "templomos", name: "Templomos", years: "a 2030-as évek", area: "a Földközi-tenger vidéke" },
 ];
+const DEV_KEYS = new Set(DEV_GAMES.map((g) => g.key));
 const PAGE = 50;
+
+// fiókonként a megnyitott titkos játékok; null, ha a tábla még nincs meg
+async function jatekHozzaferes(db: SupabaseClient, ids: string[]): Promise<Map<string, string[]> | null> {
+	const out = new Map<string, string[]>();
+	if (ids.length === 0) return out;
+	const { data, error } = await db.from("jatek_hozzaferes").select("user_id, game").in("user_id", ids);
+	if (error) {
+		console.warn("jatek_hozzaferes:", error.message);
+		return null;
+	}
+	for (const r of (data ?? []) as { user_id: string; game: string }[]) {
+		out.set(r.user_id, [...(out.get(r.user_id) ?? []), r.game].sort());
+	}
+	return out;
+}
 // true: a fióklistában a teljes e-mail-cím látszik; false: csak kitakarva (pl. pa•••@gmail.com)
 const SHOW_FULL_EMAIL = false;
 
@@ -103,9 +121,10 @@ async function accountsPage(db: SupabaseClient, search: string, page: number) {
 	});
 	if (error) throw new Error(error.message);
 	const rows = (data ?? []) as Record<string, unknown>[];
-	const [tiltva, ido] = await Promise.all([
+	const [tiltva, ido, jatekok] = await Promise.all([
 		felfuggesztettek(db),
 		jatekido(db, rows.map((r) => String(r.user_id))),
+		jatekHozzaferes(db, rows.map((r) => String(r.user_id))),
 	]);
 	return {
 		total: rows.length ? Number(rows[0].total) : 0,
@@ -113,6 +132,7 @@ async function accountsPage(db: SupabaseClient, search: string, page: number) {
 			id: r.user_id, username: r.username ?? null, email: maskEmail(String(r.email ?? "")),
 			created_at: r.created_at, last_sign_in_at: r.last_sign_in_at, confirmed: r.confirmed,
 			coins: r.coins, dlcs: r.dlcs ?? [], suspended: tiltva.has(String(r.user_id)),
+			games: jatekok ? (jatekok.get(String(r.user_id)) ?? []) : null,
 			...jatekidoMezok(ido, String(r.user_id)),
 		})),
 	};
@@ -231,7 +251,7 @@ async function handle(db: SupabaseClient, admin: Admin, action: string, body: Bo
 				online = 0; playSeconds = 0;
 				for (const j of fiokonkent(sorok).values()) { if (j.online) online++; playSeconds += j.seconds; }
 			}
-			return [{ admin, dlcs: DLCS, stats: { accounts: all.total, with_username: named ?? 0,
+			return [{ admin, dlcs: DLCS, dev_games: DEV_GAMES.map((g) => ({ key: g.key, name: g.name })), stats: { accounts: all.total, with_username: named ?? 0,
 				online_now: online, play_seconds: playSeconds, games: sorok ? jatekonkent(sorok) : null } }, 200];
 		}
 		case "accounts": {
@@ -334,6 +354,31 @@ async function handle(db: SupabaseClient, admin: Admin, action: string, body: Bo
 			]);
 			await naplo(db, admin, "torles", null, c.name, osszegzes);
 			return [{ ok: true }, 200];
+		}
+		case "jatek": {
+			// { id, game, grant: true = hozzáférést ad, false = elveszi, note? }
+			const id = String(body.id ?? "");
+			const game = String(body.game ?? "");
+			if (!UUID_RE.test(id) || !DEV_KEYS.has(game) || typeof body.grant !== "boolean") return [{ error: "bad_request" }, 400];
+			const { data: u } = await db.auth.admin.getUserById(id);
+			if (!u?.user) return [{ error: "nincs_fiok" }, 404];
+			const { data: prof } = await db.from("profiles").select("username").eq("user_id", id).maybeSingle();
+			const nev = String(prof?.username ?? maskEmail(String(u.user.email ?? "")));
+			const note = String(body.note ?? "").trim().slice(0, 300);
+			let changed = false;
+			if (body.grant) {
+				const { data, error } = await db.from("jatek_hozzaferes").upsert(
+					{ user_id: id, game, admin_name: admin.name, megjegyzes: note || null },
+					{ onConflict: "user_id,game", ignoreDuplicates: true }).select("game");
+				if (error) return [{ error: "db_error", message: error.message }, 500];
+				changed = (data ?? []).length > 0;
+			} else {
+				const { data, error } = await db.from("jatek_hozzaferes").delete().eq("user_id", id).eq("game", game).select("game");
+				if (error) return [{ error: "db_error", message: error.message }, 500];
+				changed = (data ?? []).length > 0;
+			}
+			if (changed) await naplo(db, admin, body.grant ? "jatek_ad" : "jatek_elvesz", id, nev, { jatek: game, megjegyzes: note });
+			return [{ ok: true, changed }, 200];
 		}
 		case "dev": {
 			// a fejlesztés alatt álló, titkos játékok (privát tárolók) legújabb kiadása – csak itt, az adminnak látszik

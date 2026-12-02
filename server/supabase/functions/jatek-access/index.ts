@@ -1,7 +1,8 @@
 // ParthLauncher – fejlesztés alatt álló, TITKOS játékok (Supabase Edge Function: jatek-access)
 //
-// Az Antiquitas, a Saecula és a Templomos még nem nyilvános: a kiadásaik PRIVÁT GitHub-tárolóban vannak, és csak
-// admin fiók láthatja / töltheti le őket. A launcher ezzel kérdezi meg, mely titkos játékok érhetők el,
+// Az Antiquitas, a Saecula és a Templomos még nem nyilvános: a kiadásaik PRIVÁT GitHub-tárolóban vannak. Az admin fiók
+// mindegyiket látja; más fiók csak azt, amelyhez az admin a weboldalon hozzáférést adott (public.jatek_hozzaferes,
+// schema_jatek_hozzaferes.sql). A launcher ezzel kérdezi meg, mely titkos játékok érhetők el,
 // és ettől kap néhány percig érvényes letöltési linket.
 //
 // Kérés (POST, a fiók tokenjével):  { "game"?: "antiquitas", "platform"?: "windows" | "macos" }
@@ -9,7 +10,7 @@
 // Válasz:
 //   games: { kulcs: címke } – a fiók számára elérhető titkos játékok legújabb kiadása ("" ha még nincs kiadás)
 //   url, tag, size: ha "game" meg volt adva és van kiadás: a <Név>-windows.zip / <Név>-macos.zip letöltési linkje
-// Nem adminnak: { games: {} } (200) – a launcher ilyenkor egyszerűen nem mutatja őket; nem árulunk el semmit.
+// Akinek egyikhez sincs hozzáférése: { games: {} } (200) – a launcher ilyenkor egyszerűen nem mutatja őket.
 //
 // Titkok: GITHUB_TOKEN (ugyanaz, mint a dlc-access-nél; a tokennek olvasnia kell az antiquitas, a saecula
 // és a templomos tárolót is – Contents: Read-only). Verify JWT: BEKAPCSOLVA.
@@ -69,16 +70,22 @@ Deno.serve(async (req: Request) => {
 	if (!user) return json({ error: "not_logged_in" }, 401);
 	if (user.banned_until && new Date(user.banned_until).getTime() > Date.now()) return json({ error: "felfuggesztve" }, 403);
 
-	// csak admin: mindenki másnak üres lista
+	// admin: minden titkos játék; más fiók: csak amelyhez az admin hozzáférést adott
 	const { data: adm } = await db.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
-	if (!adm) return json({ games: {} });
+	let engedett = Object.keys(GAMES);
+	if (!adm) {
+		const { data: hj } = await db.from("jatek_hozzaferes").select("game").eq("user_id", user.id);
+		const sajat = new Set(((hj ?? []) as { game: string }[]).map((r) => String(r.game)));
+		engedett = engedett.filter((k) => sajat.has(k));
+		if (engedett.length === 0) return json({ games: {} });
+	}
 
 	let body: { game?: string; platform?: string } = {};
 	try { body = await req.json(); } catch { /* üres kérés: csak a lista */ }
 
 	const platform = String(body.platform ?? "windows");
 	if (!PLATFORMOK.includes(platform)) return json({ error: "bad_request" }, 400);
-	const keys = Object.keys(GAMES);
+	const keys = engedett;
 	const rel = await Promise.all(keys.map((k) => legujabb(k, platform)));
 	const games: Record<string, string> = {};
 	keys.forEach((k, i) => games[k] = rel[i]?.tag ?? "");
