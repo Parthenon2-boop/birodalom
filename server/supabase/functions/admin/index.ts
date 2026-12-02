@@ -49,6 +49,7 @@ const DLC_KEYS = new Set(DLCS.map((d) => d.key));
 const DEV_GAMES = [
 	{ key: "antiquitas", repo: "antiquitas", name: "Antiquitas", years: "i.e. 3000 – i.sz. 793", area: "Európa, Közel-Kelet, Észak-Afrika" },
 	{ key: "saecula", repo: "saecula", name: "Saecula", years: "1066 – 1989", area: "az egész világ" },
+	{ key: "templomos", repo: "templomos", name: "Templomos", years: "a 2030-as évek", area: "a Földközi-tenger vidéke" },
 ];
 const PAGE = 50;
 // true: a fióklistában a teljes e-mail-cím látszik; false: csak kitakarva (pl. pa•••@gmail.com)

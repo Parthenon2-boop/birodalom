@@ -1,6 +1,6 @@
 // ParthLauncher – fejlesztés alatt álló, TITKOS játékok (Supabase Edge Function: jatek-access)
 //
-// Az Antiquitas és a Saecula még nem nyilvános: a kiadásaik PRIVÁT GitHub-tárolóban vannak, és csak
+// Az Antiquitas, a Saecula és a Templomos még nem nyilvános: a kiadásaik PRIVÁT GitHub-tárolóban vannak, és csak
 // admin fiók láthatja / töltheti le őket. A launcher ezzel kérdezi meg, mely titkos játékok érhetők el,
 // és ettől kap néhány percig érvényes letöltési linket.
 //
@@ -11,8 +11,8 @@
 //   url, tag, size: ha "game" meg volt adva és van kiadás: a <Név>-windows.zip / <Név>-macos.zip letöltési linkje
 // Nem adminnak: { games: {} } (200) – a launcher ilyenkor egyszerűen nem mutatja őket; nem árulunk el semmit.
 //
-// Titkok: GITHUB_TOKEN (ugyanaz, mint a dlc-access-nél; a tokennek olvasnia kell az antiquitas és a saecula
-// tárolót is – Contents: Read-only). Verify JWT: BEKAPCSOLVA.
+// Titkok: GITHUB_TOKEN (ugyanaz, mint a dlc-access-nél; a tokennek olvasnia kell az antiquitas, a saecula
+// és a templomos tárolót is – Contents: Read-only). Verify JWT: BEKAPCSOLVA.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -21,6 +21,7 @@ const OWNER = "Parthenon2-boop";
 const GAMES: Record<string, { repo: string; nev: string }> = {
 	antiquitas: { repo: "antiquitas", nev: "Antiquitas" },
 	saecula: { repo: "saecula", nev: "Saecula" },
+	templomos: { repo: "templomos", nev: "Templomos" },
 };
 const PLATFORMOK = ["windows", "macos"];
 
