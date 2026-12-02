@@ -49,6 +49,14 @@ const gh = (repo: string, path: string, extra: Record<string, string> = {}) =>
 async function legujabb(key: string, platform = "windows"): Promise<{ tag: string; asset: number; size: number } | null> {
 	const g = GAMES[key];
 	const nev = `${g.nev}-${platform}.zip`;
+	// előbb a "legújabb kiadás" (ez azonnal frissül; a kiadási lista a GitHubon néha percekig/órákig késik)
+	const lr = await gh(g.repo, "/releases/latest", { Accept: "application/vnd.github+json" });
+	if (lr.ok) {
+		const r = await lr.json();
+		for (const a of r.assets ?? []) {
+			if (String(a.name) === nev) return { tag: String(r.tag_name), asset: Number(a.id), size: Number(a.size) };
+		}
+	}
 	const res = await gh(g.repo, "/releases?per_page=20", { Accept: "application/vnd.github+json" });
 	if (!res.ok) return null;
 	for (const r of await res.json()) {
