@@ -95,6 +95,18 @@ const GAMES := [
 		"marker": "rumos_kocka_launcher.marker",
 		"home": false,
 	},
+	{
+		"key": "rubicon",
+		"name": "RUBICON",
+		"label": "Rubicon",
+		"sub": "Rejtett szerepes politikai játék  ·  5–10 játékos, online is",
+		"owner": "Parthenon2-boop",
+		"repo": "rubicon",
+		"branch": "main",
+		"dir": "Rubicon",
+		"marker": "rubicon_launcher.marker",
+		"home": false,
+	},
 	# ── Fejlesztés alatt álló, TITKOS játékok ──
 	# Csak admin fióknak látszanak: a listát és a letöltési linket a jatek-access szerverfüggvény adja
 	# (a tárolójuk privát, a GitHubról névtelenül nem tölthetők le). Windowsra és macOS-re is készülnek.
@@ -223,7 +235,7 @@ const ACC_LICENSE := "account"  # a fiókból jövő jogosultság jele a ParthLa
 # Az indító saját változata. Ha a „home” tárolóban lévő launcher/VERSION.txt ennél
 # nagyobb, az indító letölti és kicseréli önmagát, majd újraindul.
 # Ha az indítón változtatsz: növeld itt is és a launcher/VERSION.txt fájlban is!
-const LAUNCHER_BUILD := 64
+const LAUNCHER_BUILD := 65
 const VERSION_FILE := "launcher/VERSION.txt"
 
 const CFG_PATH := "user://ParthLauncher.cfg"
@@ -670,6 +682,7 @@ const COVER_FOCUS := {
 	"tollas_vegzet": Vector2(0.5, 0.45),
 	"ebenkarika": Vector2(0.75, 0.4),
 	"rumos_kocka": Vector2(0.5, 0.45),
+	"rubicon": Vector2(0.3, 0.4),
 	"antiquitas": Vector2(0.15, 0.42),
 	"saecula": Vector2(0.5, 0.4),
 	"templomos": Vector2(0.5, 0.45),
@@ -1690,7 +1703,7 @@ func _acc_store_user(user: Dictionary) -> void:
 # felhő-mentéséhez (scripts/felho_mentes.gd: a mentések a fiókhoz kötve, nem a géphez).
 # A játék adatmappájába írunk egy kis fájlt; kijelentkezéskor töröljük.
 # Kulcs: a játék azonosítója (GAMES); érték: a játék adatmappájának neve (a project.godot config/name-je).
-const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Állati Balhé", "ebenkarika": "Ébenkarika", "rumos_kocka": "Rumos Kocka", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
+const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Állati Balhé", "ebenkarika": "Ébenkarika", "rumos_kocka": "Rumos Kocka", "rubicon": "Rubicon", "heptarchia": "Heptarchia", "birodalom": "Birodalom",
 	"antiquitas": "Antiquitas", "saecula": "Saecula", "templomos": "Templomos", "parthai": "ParthAI"}
 
 # Átnevezett játék régi adatmappája: amíg megvan (a régebbi játékváltozat még ezt használja), oda is írunk.

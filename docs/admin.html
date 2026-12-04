@@ -306,7 +306,7 @@
 	// játékidő és jelenlét (a launcher `jelenlet` függvénye gyűjti; null = a tábla még nincs meg → „–”)
 	// a launcher összes játéka (a launcher.gd GAMES-táblájának kulcsai); az ismeretlen kulcs a saját nevén jelenik meg
 	const GAME_NAMES = { birodalom: "Birodalom", heptarchia: "Heptarchia", kard_es_magia: "Kard és Mágia", tollas_vegzet: "Állati Balhé",
-		ebenkarika: "Ébenkarika", rumos_kocka: "Rumos Kocka", antiquitas: "Antiquitas", saecula: "Saecula", templomos: "Templomos", parthai: "ParthAI" };
+		ebenkarika: "Ébenkarika", rumos_kocka: "Rumos Kocka", rubicon: "Rubicon", antiquitas: "Antiquitas", saecula: "Saecula", templomos: "Templomos", parthai: "ParthAI" };
 	const gameName = k => GAME_NAMES[k] || k;
 	const fmtPlay = s => {
 		if (s == null) return "–";

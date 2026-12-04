@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubicon – rejtett szerepes politikai játék 5–10 főnek | ingyenes, böngészőben is</title>
+<meta name="description" content="Rubicon: ingyenes rejtett szerepes politikai játék 5–10 játékosnak. Róma, Kr. e. 49: az optimaták a köztársaságot védik, köztük Caesar titkos hívei rejtőznek – és maga Caesar. Gép ellen, egy gépen vagy online, böngészőben, telefonon, Windowson és macOS-en.">
+<link rel="icon" href="ikon.png" type="image/png">
+<link rel="canonical" href="https://parthlauncher.hu/rubicon.html">
+<link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/rubicon.html?lang=hu">
+<link rel="alternate" hreflang="en" href="https://parthlauncher.hu/rubicon.html?lang=en">
+<link rel="alternate" hreflang="de" href="https://parthlauncher.hu/rubicon.html?lang=de">
+<link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/rubicon.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ParthLauncher">
+<meta property="og:title" content="Rubicon – rejtett szerepes politikai játék">
+<meta property="og:description" content="Ingyenes rejtett szerepes játék 5–10 főnek: a szenátusban Caesar titkos hívei rejtőznek. Szavazz, hozz törvényt, leplezd le Caesart – vagy segítsd át a Rubiconon.">
+<meta property="og:image" content="https://parthlauncher.hu/kepek/borito_rubicon.jpg?v=1">
+<meta property="og:url" content="https://parthlauncher.hu/rubicon.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://parthlauncher.hu/kepek/borito_rubicon.jpg?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+	html, body { cursor: url(kurzor/nyil_32.png) 1 1, auto; cursor: -webkit-image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; cursor: image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; }
+	a, button, [role=button], label, select, summary, .btn, input[type=submit], input[type=button], input[type=checkbox] { cursor: url(kurzor/kard_32.png) 1 1, pointer; cursor: -webkit-image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; cursor: image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; }
+	input[type=text], input[type=email], input[type=password], input[type=search], input[type=number], textarea { cursor: text; }
+	:root { --bg: #1d1510; --bg2: #271c14; --panel: #2f2219; --line: #6b4f2a;
+		--gold: #d9a441; --gold-2: #f0cf85; --text: #eadcbc; --muted: #b7a37f; --red: #b0382a; }
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.6 "EB Garamond", Georgia, serif;
+		background-image: radial-gradient(ellipse at top, #3a2818 0%, var(--bg) 60%); background-attachment: fixed; }
+	a { color: var(--gold-2); }
+	h1, h2, h3 { font-family: Cinzel, Georgia, serif; margin: 0; letter-spacing: .03em; }
+	.wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+	header { border-bottom: 1px solid var(--line); background: rgba(20,14,10,.75); position: sticky; top: 0; z-index: 5; }
+	header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+	.logo { font-family: Cinzel, serif; font-size: 21px; color: var(--gold); text-decoration: none; }
+	nav a { color: var(--muted); text-decoration: none; margin-left: 16px; font-size: 16px; }
+	nav details.lenyilo { margin-left: 16px; }
+	.langs { display: inline-flex; gap: 4px; margin-left: 14px; }
+	.langs button { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 5px; padding: 2px 7px; font: 13px "EB Garamond", serif; }
+	.langs button.on { color: var(--bg); background: var(--gold); border-color: var(--gold); }
+	.hero { text-align: center; padding: 48px 0 30px; }
+	.hero h1 { font-size: clamp(34px, 6vw, 54px); color: var(--gold); }
+	.hero p { font-size: 20px; max-width: 700px; margin: 14px auto 24px; }
+	.hero p.note { font-size: 15px; color: var(--muted); margin-top: -6px; }
+	.btn { display: inline-block; padding: 14px 30px; border-radius: 8px; border: 1px solid var(--gold);
+		background: linear-gradient(#e7b95a, #b98326); color: #1d1510; text-decoration: none; font: 18px Cinzel, serif; }
+	.btn.alt { background: transparent; color: var(--gold-2); }
+	.dl { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+	section { padding: 34px 0; border-top: 1px solid rgba(107,79,42,.5); }
+	h2 { color: var(--gold); font-size: 26px; margin-bottom: 8px; }
+	.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+	.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+	.card h3 { color: var(--gold-2); font-size: 19px; margin-bottom: 6px; }
+	.card p { margin: 0; }
+	.hos .stat { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 15px; margin: 0 0 8px; }
+	.hos .stat b { color: var(--gold-2); font-weight: 600; }
+	figure { margin: 0; min-width: 0; }
+	figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; display: block; }
+	figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; text-align: center; }
+	/* előzetes videó: csak kattintásra tölt be (preload="none"), a poszterkép addig is kitölti a helyét */
+	.video { margin-top: 12px; }
+	.video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); border-radius: 8px; }
+	.video video:hover, .video video:focus-visible { border-color: var(--gold); }
+	.shot { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+	.shot img { transition: border-color .15s; }
+	.shot:hover img { border-color: var(--gold); }
+	dialog#lightbox { padding: 0; border: 1px solid var(--gold); border-radius: 8px; background: #000; max-width: 96vw; max-height: 92vh; overflow: hidden; }
+	dialog#lightbox::backdrop { background: rgba(0,0,0,.85); }
+	dialog#lightbox img { display: block; max-width: 96vw; max-height: 92vh; width: auto; height: auto; border: 0; border-radius: 0; }
+	dialog#lightbox .close { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold); background: rgba(20,14,10,.85); color: var(--gold-2); font-size: 18px; }
+	.hirek { display: flex; flex-direction: column; gap: 14px; }
+	.hir { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+	.hir .meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+	.hir h3 { font-size: 19px; color: var(--gold-2); margin-bottom: 6px; overflow-wrap: anywhere; }
+	.hir p { margin: 0; overflow-wrap: anywhere; }
+	.pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 14px; color: var(--gold-2); }
+	.hir-ures { color: var(--muted); margin: 0; }
+	.hir-mind { margin: 6px 0 0; }
+	.faq dt { color: var(--gold-2); font-weight: 600; margin-top: 14px; }
+	.faq dd { margin: 4px 0 0; }
+	footer { border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 15px; text-align: center; }
+		.platformok { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 16px; } .plat { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; color: inherit; text-decoration: none; font-size: 15px; transition: border-color .15s, transform .15s; } .plat:hover, .plat:focus-visible { border-color: currentColor; transform: translateY(-1px); } .plat svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+	.cta { text-align: center; padding: 30px 0 40px; }
+	@media (max-width: 560px) { .btn { width: 100%; } nav a, nav details.lenyilo { margin-left: 10px; } }
+	/* Játékok lenyíló menü (a fejlécben) */
+	details.lenyilo { position: relative; display: inline-block; }
+	details.lenyilo > summary { list-style: none; color: var(--muted, #b7a37f); font-size: 16px; }
+	details.lenyilo > summary::-webkit-details-marker { display: none; }
+	details.lenyilo > summary::after { content: " ▾"; font-size: 12px; }
+	details.lenyilo > summary:hover, details.lenyilo[open] > summary { color: var(--gold-2, #f0cf85); }
+	.lenyilo-menu { position: absolute; left: 50%; transform: translateX(-50%); top: calc(100% + 10px); z-index: 40; min-width: 190px;
+		display: flex; flex-direction: column; padding: 6px; background: var(--panel, #2f2219); border: 1px solid var(--gold, #d9a441);
+		border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,.55); }
+	.lenyilo-menu a { display: block; padding: 8px 12px; border-radius: 5px; color: var(--text, #eadcbc) !important; text-decoration: none; font-size: 16px; margin: 0 !important; white-space: nowrap; }
+	.lenyilo-menu a:hover { background: rgba(217,164,65,.12); color: var(--gold-2, #f0cf85) !important; }
+	.lenyilo-menu a:last-child { border-top: 1px solid var(--line, #6b4f2a); border-radius: 0 0 5px 5px; margin-top: 4px !important; color: var(--muted, #b7a37f) !important; }
+	.figurak { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); margin-top: 12px; }
+	.figura { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; text-align: center; border-top: 4px solid var(--szin, var(--gold)); margin: 0; }
+	.figura img { width: 120px; height: 120px; object-fit: contain; border: 0; display: inline-block; }
+	.figura h3 { color: var(--gold-2); font-size: 18px; margin: 6px 0 4px; }
+	.figura p { margin: 0; font-size: 16px; }
+	ol.lepesek { padding-left: 22px; margin: 8px 0 0; } ol.lepesek li { margin: 6px 0; }
+	.btn { padding: 9px 20px; font-size: 16px; }
+	.btn.inditas { font-size: 18px; padding: 11px 28px; }
+	.dl { gap: 12px 14px; } .dl + .dl { margin-top: 14px; }
+	@media (max-width: 560px) { .btn { width: auto; } }
+	.figura img { border-radius: 8px; object-fit: cover; }
+	.figura.kem { --szin: #b0382a; }
+</style>
+</head>
+<body>
+<header>
+	<div class="wrap">
+		<a class="logo" href="./">ParthLauncher</a>
+		<nav>
+			<a href="./" data-i18n="nav.home">Főoldal</a>
+			<a href="./#letoltes" data-i18n="nav.download">Letöltés</a>
+			<details class="lenyilo"><summary data-i18n="nav.games">Játékok</summary><div class="lenyilo-menu"><a href="heptarchia.html">Heptarchia</a><a href="birodalom.html">Birodalom</a><a href="kard-es-magia.html">Kard és Mágia</a><a href="allati-balhe.html">Állati Balhé</a><a href="ebenkarika.html">Ébenkarika</a><a href="rumos-kocka.html">Rumos Kocka</a><a href="rubicon.html">Rubicon</a><a href="./#jatekok" data-i18n="nav.allgames">Összes játék</a></div></details>
+			<a href="fiok.html" data-i18n="nav.account">Fiók / belépés</a>
+			<span class="langs" id="langs"></span>
+		</nav>
+	</div>
+</header>
+
+<main>
+	<div class="hero">
+		<div class="wrap">
+			<h1>Rubicon</h1>
+			<p data-i18n="lead">Rejtett szerepes politikai játék 5–10 játékosnak. Róma, Kr. e. 49: Caesar seregei a Rubicon partján állnak. A szenátus optimatái a köztársaságot védik – de köztük ülnek Caesar titkos hívei, és egyikük maga Caesar. Kiben bízol?</p>
+			<div class="dl">
+				<a class="btn inditas" href="jatek/rubicon/" data-i18n="cta.play">▶ Játék indítása</a>
+			</div>
+			<div class="dl" style="margin-top:14px">
+				<a class="btn alt" href="https://github.com/Parthenon2-boop/rubicon/releases/latest/download/rubicon-android.apk" data-i18n="cta.apk">Android (APK)</a>
+				<a class="btn alt" href="./#letoltes" data-i18n="cta.launcher">Windows / macOS (ParthLauncher)</a>
+			</div>
+			<p style="color:var(--muted);font-size:16px;margin-top:18px" data-i18n="free">Ingyenes · böngészőben azonnal indul, telepítés nélkül · telefonon is</p>
+			<p class="note" data-i18n="iosnote">iPhone-on: nyisd meg Safariban a „Játék indítása” gombbal, majd Megosztás → „Főképernyőhöz adás”, és alkalmazásként, teljes képernyőn fut.</p>
+		</div>
+	</div>
+
+	<section>
+		<div class="wrap">
+			<figure><button class="shot" data-full="kepek/rubicon.jpg?v=1" aria-label="Rubicon"><img src="kepek/rubicon.jpg?v=1" alt="Rubicon – játék közben" loading="lazy" width="1280" height="720"></button>
+			<figcaption data-i18n="shot.cap">Az ülésterem: fent a szenátorok, középen a szenátus és a nép törvényeinek sávja, lent a szereped és a kezedben lévő törvényjavaslatok.</figcaption></figure>
+		</div>
+	</section>
+
+	<section>
+		<div class="wrap">
+			<h2 data-i18n="roles.title">A szerepek</h2>
+			<p data-i18n="roles.sub">A szereped titkos. Az optimaták vannak többségben, de nem tudják, ki kicsoda; a caesariánusok ismerik egymást és Caesart.</p>
+			<div class="figurak">
+				<article class="figura" style="--szin:#3d5f86"><img src="kepek/rubicon/o.webp" alt="" loading="lazy"><h3 data-i18n="r1.t">Optimata</h3><p data-i18n="r1">A Szenátus és a köztársaság híve. Öt szenátusi határozattal vagy Caesar proskribálásával nyer.</p></article>
+				<article class="figura" style="--szin:#9a2a24"><img src="kepek/rubicon/c.webp" alt="" loading="lazy"><h3 data-i18n="r2.t">Caesariánus</h3><p data-i18n="r2">Caesar titkos híve. Hat néptörvénnyel nyer – vagy ha Caesart konzullá választják.</p></article>
+				<article class="figura" style="--szin:#c99a2a"><img src="kepek/rubicon/caesar.webp" alt="" loading="lazy"><h3 data-i18n="r3.t">Caesar</h3><p data-i18n="r3">Optimatának kell látszania: a bizalom viszi el a konzulságig. Ha leleplezik és proskribálják, vége.</p></article>
+			</div>
+		</div>
+	</section>
+
+	<section>
+		<div class="wrap">
+			<h2 data-i18n="how.title">Így megy egy ülés</h2>
+			<ol>
+				<li data-i18n="how.1"><b>Jelölés.</b> Az elnöklő szenátor (princeps) konzult jelöl.</li>
+				<li data-i18n="how.2"><b>Szavazás.</b> Mindenki nyíltan szavaz: V.R. (igen) vagy A (nem). Három bukott szavazás után a nép maga hoz törvényt.</li>
+				<li data-i18n="how.3"><b>Törvényhozás.</b> A princeps három javaslatból egyet titokban eldob, a konzul a maradék kettőből egyet elfogad.</li>
+				<li data-i18n="how.4"><b>Bemondás.</b> Mindketten elmondják, mit kaptak – és szabad hazudni.</li>
+				<li data-i18n="how.5"><b>Hatalom.</b> Néptörvény után a princeps egyszeri hatalmat kap: elfogott levelek, interrex, madárjóslat vagy proskripció.</li>
+			</ol>
+			<div class="figurak">
+				<figure class="figura" style="--szin:#3d5f86"><img src="kepek/rubicon/sen.webp" alt="" loading="lazy"><h3 data-i18n="l1">Szenátusi határozat</h3></figure>
+				<figure class="figura" style="--szin:#9a2a24"><img src="kepek/rubicon/nep.webp" alt="" loading="lazy"><h3 data-i18n="l2">Néptörvény</h3></figure>
+				<figure class="figura"><img src="kepek/rubicon/vizsgal.webp" alt="" loading="lazy"><h3 data-i18n="p1">Elfogott levelek</h3><p data-i18n="p1b">Megtudod egy szenátor pártját.</p></figure>
+				<figure class="figura"><img src="kepek/rubicon/interrex.webp" alt="" loading="lazy"><h3>Interrex</h3><p data-i18n="p2b">Te döntöd el, ki elnököl legközelebb.</p></figure>
+				<figure class="figura"><img src="kepek/rubicon/joslat.webp" alt="" loading="lazy"><h3 data-i18n="p3">Madárjóslat</h3><p data-i18n="p3b">Belelátsz a pakli felső három lapjába.</p></figure>
+				<figure class="figura" style="--szin:#9a2a24"><img src="kepek/rubicon/proskripcio.webp" alt="" loading="lazy"><h3 data-i18n="p4">Proskripció</h3><p data-i18n="p4b">Kivégeztetsz egy szenátort. Ha Caesar volt: márciusi idus!</p></figure>
+			</div>
+		</div>
+	</section>
+
+	<section>
+		<div class="wrap">
+			<h2 data-i18n="win.title">Ki nyer?</h2>
+			<div class="grid">
+				<article class="card"><h3 data-i18n="w1.t">Az optimaták</h3><p data-i18n="w1.b">ha öt szenátusi határozat születik, vagy ha Caesart proskribálják.</p></article>
+				<article class="card"><h3 data-i18n="w2.t">A caesariánusok</h3><p data-i18n="w2.b">ha hat néptörvény születik, vagy ha a harmadik néptörvény után Caesart konzullá választják – és átlépi a Rubicont.</p></article>
+			</div>
+		</div>
+	</section>
+
+	<section>
+		<div class="wrap">
+			<h2 data-i18n="modes.title">Kivel játszhatsz?</h2>
+			<div class="grid">
+				<article class="card"><h3 data-i18n="m1.t">Gép ellen</h3><p data-i18n="m1.b">Négy–kilenc gépi szenátorral; a gép is hazudik, gyanakszik és vádol.</p></article>
+				<article class="card"><h3 data-i18n="m2.t">Egy gépen</h3><p data-i18n="m2.b">Többen egy képernyő előtt: a titkos lépéseknél a játék eltakarja a képet, amíg a következő játékos át nem veszi.</p></article>
+				<article class="card"><h3 data-i18n="m3.t">Online</h3><p data-i18n="m3.b">Szobakóddal bárkivel: böngészőből, telefonról vagy a ParthLauncherből, vegyesen. Ehhez ingyenes fiók kell.</p></article>
+			</div>
+		</div>
+	</section>
+
+	<section>
+		<div class="wrap">
+			<h2 data-i18n="faq.title">Gyakori kérdések</h2>
+			<dl>
+				<dt data-i18n="q1">Tényleg ingyenes?</dt><dd data-i18n="a1q">Igen, teljesen.</dd>
+				<dt data-i18n="q2">Min fut?</dt><dd data-i18n="a2q">Bármelyik mai böngészőben (gépen és telefonon is), Androidon APK-ként, Windowson és macOS-en a ParthLauncherrel. Telefonon fektetve játszd.</dd>
+				<dt data-i18n="q3">Kell hozzá fiók?</dt><dd data-i18n="a3q">Csak az online játékhoz. Gép ellen és egy gépen fiók nélkül is mehet.</dd>
+				<dt data-i18n="q4">Milyen nyelven?</dt><dd data-i18n="a4q">Magyarul és angolul.</dd>
+			</dl>
+		</div>
+	</section>
+
+	<div class="cta">
+		<a class="btn inditas" href="jatek/rubicon/" data-i18n="cta.play2">▶ Játék indítása a böngészőben</a>
+		<p style="color:var(--muted);font-size:16px" data-i18n="cta2sub">Telepítés nélkül, azonnal indul.</p>
+	</div>
+</main>
+
+<dialog id="lightbox"><img alt=""><button class="close" type="button" aria-label="Bezárás">✕</button></dialog>
+
+<footer><div class="wrap">
+	<nav class="platformok" aria-label="Rubicon">
+		<a class="plat" href="https://github.com/Parthenon2-boop/rubicon/releases/latest" target="_blank" rel="noopener" title="Rubicon – GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg>GitHub</a>
+		<a class="plat" href="https://www.facebook.com/profile.php?id=61594544291572" target="_blank" rel="noopener" title="ParthLauncher – Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V21"/><path d="M6 10.5h8"/></svg>Facebook</a>
+	</nav>	ParthLauncher · Birodalom · Heptarchia · Kard és Mágia · Állati Balhé · Ébenkarika · Rumos Kocka · Rubicon</div></footer>
+
+<script>
+	const LANGS = { hu: "Magyar", en: "English", de: "Deutsch" };
+	const I18N = {
+		hu: {},
+		en: {
+			"nav.home": "Home", "nav.download": "Download", "nav.games": "Games", "nav.allgames": "All games", "nav.account": "Account / sign in",
+			"lead": "A hidden-role political game for 5–10 players. Rome, 49 BC: Caesar’s legions stand on the bank of the Rubicon. The optimates of the Senate defend the Republic – but Caesar’s secret followers sit among them, and one of them is Caesar himself. Whom do you trust?",
+			"cta.play": "▶ Play now", "cta.apk": "Android (APK)", "cta.launcher": "Windows / macOS (ParthLauncher)",
+			"free": "Free · starts instantly in the browser, no install · works on phones too",
+			"iosnote": "On iPhone: open it in Safari with “Play now”, then Share → “Add to Home Screen” and it runs full screen like an app.",
+			"shot.cap": "The Senate house: the senators on top, the tracks of Senate decrees and popular laws in the middle, your role and the bills in your hand at the bottom.",
+			"roles.title": "The roles", "roles.sub": "Your role is secret. The optimates are the majority but don’t know who is who; the Caesarians know each other and Caesar.",
+			"r1.t": "Optimate", "r1": "Loyal to the Senate and the Republic. Wins with five Senate decrees or by proscribing Caesar.",
+			"r2.t": "Caesarian", "r2": "A secret follower of Caesar. Wins with six popular laws – or if Caesar is elected consul.",
+			"r3.t": "Caesar", "r3": "Must look like an optimate: trust carries him to the consulship. If he is unmasked and proscribed, it’s over.",
+			"how.title": "A session",
+			"how.1": "<b>Nomination.</b> The presiding senator (princeps) nominates a consul.",
+			"how.2": "<b>Vote.</b> Everyone votes openly: V.R. (yes) or A (no). After three failed votes the people pass a law themselves.",
+			"how.3": "<b>Legislation.</b> The princeps secretly discards one of three bills, the consul passes one of the remaining two.",
+			"how.4": "<b>Claims.</b> Both say what they received – and lying is allowed.",
+			"how.5": "<b>Power.</b> After a popular law the princeps gets a one-time power: intercepted letters, interrex, augury or proscription.",
+			"l1": "Senate decree", "l2": "Popular law", "p1": "Intercepted letters", "p1b": "You learn a senator’s party.", "p2b": "You decide who presides next.",
+			"p3": "Augury", "p3b": "You see the top three cards of the deck.", "p4": "Proscription", "p4b": "You have a senator executed. If it was Caesar: the Ides of March!",
+			"win.title": "Who wins?", "w1.t": "The optimates", "w1.b": "with five Senate decrees, or if Caesar is proscribed.",
+			"w2.t": "The Caesarians", "w2.b": "with six popular laws, or if Caesar is elected consul after the third popular law – and crosses the Rubicon.",
+			"modes.title": "Who can you play with?", "m1.t": "Against the computer", "m1.b": "With four to nine computer senators; they lie, suspect and accuse too.",
+			"m2.t": "On one device", "m2.b": "Several players at one screen: for the secret steps the game hides the picture until the next player takes over.",
+			"m3.t": "Online", "m3.b": "With anyone via a room code: from the browser, a phone or the ParthLauncher, mixed. A free account is needed.",
+			"faq.title": "FAQ", "q1": "Is it really free?", "a1q": "Yes, completely.", "q2": "What does it run on?",
+			"a2q": "Any modern browser (desktop and phone), Android as an APK, Windows and macOS with the ParthLauncher. Play in landscape on phones.",
+			"q3": "Do I need an account?", "a3q": "Only for online play. Against the computer and on one device it works without one.",
+			"q4": "Which languages?", "a4q": "Hungarian and English.",
+			"cta.play2": "▶ Play in the browser", "cta2sub": "No install, starts instantly.",
+		},
+		de: {
+			"nav.home": "Startseite", "nav.download": "Download", "nav.games": "Spiele", "nav.allgames": "Alle Spiele", "nav.account": "Konto / Anmelden",
+			"lead": "Ein politisches Spiel mit geheimen Rollen für 5–10 Spieler. Rom, 49 v. Chr.: Caesars Legionen stehen am Ufer des Rubikon. Die Optimaten des Senats verteidigen die Republik – doch unter ihnen sitzen Caesars heimliche Anhänger, und einer von ihnen ist Caesar selbst. Wem vertraust du?",
+			"cta.play": "▶ Jetzt spielen", "cta.apk": "Android (APK)", "cta.launcher": "Windows / macOS (ParthLauncher)",
+			"free": "Kostenlos · startet sofort im Browser, ohne Installation · auch auf dem Handy",
+			"iosnote": "Auf dem iPhone: in Safari über „Jetzt spielen“ öffnen, dann Teilen → „Zum Home-Bildschirm“ – läuft wie eine App im Vollbild.",
+			"shot.cap": "Die Kurie: oben die Senatoren, in der Mitte die Leisten der Senatsbeschlüsse und Volksgesetze, unten deine Rolle und die Gesetzentwürfe in deiner Hand. (Das Spiel gibt es auf Ungarisch und Englisch.)",
+			"roles.title": "Die Rollen", "roles.sub": "Deine Rolle ist geheim. Die Optimaten sind in der Mehrheit, wissen aber nicht, wer wer ist; die Caesarianer kennen einander und Caesar.",
+			"r1.t": "Optimat", "r1": "Treu dem Senat und der Republik. Gewinnt mit fünf Senatsbeschlüssen oder durch die Proskription Caesars.",
+			"r2.t": "Caesarianer", "r2": "Ein heimlicher Anhänger Caesars. Gewinnt mit sechs Volksgesetzen – oder wenn Caesar zum Konsul gewählt wird.",
+			"r3.t": "Caesar", "r3": "Muss wie ein Optimat wirken: Vertrauen bringt ihn ins Konsulat. Wird er entlarvt und proskribiert, ist es vorbei.",
+			"how.title": "Eine Sitzung",
+			"how.1": "<b>Nominierung.</b> Der vorsitzende Senator (Princeps) nominiert einen Konsul.",
+			"how.2": "<b>Abstimmung.</b> Alle stimmen offen ab: V.R. (ja) oder A (nein). Nach drei gescheiterten Abstimmungen beschließt das Volk selbst ein Gesetz.",
+			"how.3": "<b>Gesetzgebung.</b> Der Princeps wirft heimlich einen von drei Entwürfen ab, der Konsul beschließt einen der beiden übrigen.",
+			"how.4": "<b>Aussagen.</b> Beide sagen, was sie bekommen haben – Lügen ist erlaubt.",
+			"how.5": "<b>Macht.</b> Nach einem Volksgesetz erhält der Princeps eine einmalige Macht: abgefangene Briefe, Interrex, Vogelschau oder Proskription.",
+			"l1": "Senatsbeschluss", "l2": "Volksgesetz", "p1": "Abgefangene Briefe", "p1b": "Du erfährst die Partei eines Senators.", "p2b": "Du bestimmst, wer als Nächstes den Vorsitz hat.",
+			"p3": "Vogelschau", "p3b": "Du siehst die obersten drei Karten des Stapels.", "p4": "Proskription", "p4b": "Du lässt einen Senator hinrichten. War es Caesar: die Iden des März!",
+			"win.title": "Wer gewinnt?", "w1.t": "Die Optimaten", "w1.b": "mit fünf Senatsbeschlüssen, oder wenn Caesar proskribiert wird.",
+			"w2.t": "Die Caesarianer", "w2.b": "mit sechs Volksgesetzen, oder wenn Caesar nach dem dritten Volksgesetz zum Konsul gewählt wird – und den Rubikon überschreitet.",
+			"modes.title": "Mit wem spielst du?", "m1.t": "Gegen den Computer", "m1.b": "Mit vier bis neun Computer-Senatoren; auch sie lügen, misstrauen und klagen an.",
+			"m2.t": "An einem Gerät", "m2.b": "Mehrere vor einem Bildschirm: bei geheimen Schritten verdeckt das Spiel das Bild, bis der nächste Spieler übernimmt.",
+			"m3.t": "Online", "m3.b": "Per Raumcode mit allen: aus dem Browser, vom Handy oder aus dem ParthLauncher, gemischt. Dafür braucht es ein kostenloses Konto.",
+			"faq.title": "Häufige Fragen", "q1": "Ist es wirklich kostenlos?", "a1q": "Ja, vollständig.", "q2": "Worauf läuft es?",
+			"a2q": "In jedem aktuellen Browser (Rechner und Handy), auf Android als APK, unter Windows und macOS mit dem ParthLauncher. Auf dem Handy quer spielen.",
+			"q3": "Brauche ich ein Konto?", "a3q": "Nur für das Online-Spiel. Gegen den Computer und an einem Gerät geht es ohne.",
+			"q4": "In welchen Sprachen?", "a4q": "Ungarisch und Englisch.",
+			"cta.play2": "▶ Im Browser spielen", "cta2sub": "Ohne Installation, startet sofort.",
+		},
+	};
+	const META = {
+		hu: ["Rubicon – rejtett szerepes politikai játék 5–10 főnek | ingyenes, böngészőben is", "Rubicon: ingyenes rejtett szerepes politikai játék 5–10 játékosnak. Róma, Kr. e. 49: az optimaták a köztársaságot védik, köztük Caesar titkos hívei rejtőznek. Gép ellen, egy gépen vagy online."],
+		en: ["Rubicon – a hidden-role political game for 5–10 players | free, in the browser too", "Rubicon: a free hidden-role political game for 5–10 players. Rome, 49 BC: the optimates defend the Republic while Caesar’s secret followers hide among them. Against the computer, on one device or online."],
+		de: ["Rubicon – politisches Spiel mit geheimen Rollen für 5–10 Spieler | kostenlos, auch im Browser", "Rubicon: ein kostenloses politisches Spiel mit geheimen Rollen für 5–10 Spieler. Rom, 49 v. Chr.: die Optimaten verteidigen die Republik, Caesars heimliche Anhänger verstecken sich unter ihnen."],
+	};
+	let lang = "hu";
+	try { lang = localStorage.getItem("parth_lang") || ""; } catch (e) { lang = ""; }
+	const urlLang = new URLSearchParams(location.search).get("lang");
+	if (LANGS[urlLang]) lang = urlLang;
+	if (!LANGS[lang]) { const n = (navigator.language || "hu").slice(0, 2).toLowerCase(); lang = LANGS[n] ? n : "en"; }
+	const HU_TEXT = new Map(), HU_LABEL = new Map();
+	document.querySelectorAll("[data-i18n]").forEach(el => HU_TEXT.set(el, el.innerHTML));
+	function applyLang() {
+		document.documentElement.lang = lang;
+		document.title = META[lang][0];
+		const md = document.querySelector('meta[name="description"]');
+		if (md) md.setAttribute("content", META[lang][1]);
+		document.querySelectorAll("[data-i18n]").forEach(el => {
+			const v = lang === "hu" ? HU_TEXT.get(el) : (I18N[lang] || {})[el.dataset.i18n];
+			if (v != null) el.innerHTML = v;
+		});
+		// a videó (és más, szöveg nélküli elem) akadálymentes neve is nyelvet vált
+		document.querySelectorAll("[data-i18n-label]").forEach(el => {
+			if (!HU_LABEL.has(el)) HU_LABEL.set(el, el.getAttribute("aria-label"));
+			const v = lang === "hu" ? HU_LABEL.get(el) : (I18N[lang] || {})[el.dataset.i18nLabel];
+			if (v != null) el.setAttribute("aria-label", v);
+		});
+		document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+		try { localStorage.setItem("parth_lang", lang); } catch (e) {}
+	}
+	document.getElementById("langs").innerHTML = Object.keys(LANGS)
+		.map(k => `<button type="button" data-lang="${k}" title="${LANGS[k]}">${k.toUpperCase()}</button>`).join("");
+	document.querySelectorAll("#langs button").forEach(b => b.onclick = () => { lang = b.dataset.lang; applyLang(); });
+	applyLang();
+
+	// képnagyító
+	const lb = document.getElementById("lightbox");
+	document.addEventListener("click", e => {
+		const b = e.target.closest(".shot");
+		if (!b || !lb.showModal) return;
+		const img = lb.querySelector("img");
+		img.src = b.dataset.full; img.alt = b.querySelector("img").alt;
+		lb.showModal();
+	});
+	lb.onclick = e => { if (e.target === lb || e.target.classList.contains("close")) lb.close(); };
+</script>
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "VideoGame",
+	"name": "Rubicon",
+	"description": "Rejtett szerepes politikai játék 5–10 játékosnak: Róma, Kr. e. 49, a szenátusban Caesar titkos hívei rejtőznek. Gép ellen, egy gépen vagy online.",
+	"genre": ["Social deduction", "Party", "Political"],
+	"gamePlatform": ["Web browser", "Android", "Windows", "macOS"],
+	"operatingSystem": "Web, Android, Windows, macOS",
+	"inLanguage": ["hu", "en"],
+	"playMode": ["SinglePlayer", "MultiPlayer"],
+	"applicationCategory": "Game",
+	"image": "https://parthlauncher.hu/kepek/borito_rubicon.jpg?v=1",
+	"url": "https://parthlauncher.hu/rubicon.html",
+	"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
+}
+</script>
+<script>
+// Ha a látogató be van lépve (a fiók oldal munkamenete a localStorage-ban), a menüben a neve látszik a „Fiók / belépés” helyett.
+(() => {
+	try {
+		const s = JSON.parse(localStorage.getItem("sb-gxvepswtairfqvosdcpb-auth-token") || "null");
+		const u = s && s.refresh_token && s.user;
+		if (!u) return;
+		const nev = (u.user_metadata && u.user_metadata.username) || String(u.email || "").split("@")[0];
+		if (!nev) return;
+		document.querySelectorAll('a[href="fiok.html"][data-i18n]').forEach(a => {
+			a.removeAttribute("data-i18n");
+			a.textContent = "👤 " + nev;
+			a.title = u.email || nev;
+		});
+	} catch (e) { /* nincs tároló (privát ablak) – marad a „Fiók / belépés” */ }
+})();
+</script><script src="kileptetes.js?v=2"></script>
+<script>
+// Játékok lenyíló menü: kattintásra nyílik; kívülre kattintva, Esc-re vagy egy pontot választva bezárul
+(() => {
+	const d = document.querySelector("details.lenyilo");
+	if (!d) return;
+	document.addEventListener("click", e => { if (d.open && !d.contains(e.target)) d.open = false; });
+	document.addEventListener("keydown", e => { if (e.key === "Escape") d.open = false; });
+	d.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { d.open = false; }));
+})();
+</script></body>
+</html>
