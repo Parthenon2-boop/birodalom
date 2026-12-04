@@ -1,5 +1,17 @@
 [
 	{
+		"cim": "Birodalom 1.77 – könnyebb favágás, élethűbb táj, gyorsabb játék",
+		"cimke": "Birodalom",
+		"szoveg": "Az erdők minden fája kivágható: egy kattintás egy fa, a nagy erdőfoltok pedig fogyás közben ritkulnak. A fák, sziklák, kőfejtők, aranyerek és bogyós bokrok 3D-ben renderelt, évszakonként változó képet kaptak (tavasszal virágzó fák, télen hó), a felső sáv nyersanyag-ikonjai pedig élethű, térhatású rajzot. A munkások és a katonák keze végre a nyélen van: állva és ütéskor két kézzel fogják a szerszámot és a fegyvert. A gyenge gépeken is simábban fut: a táj kirajzolása a negyedére csökkent, az állatok és a csatanyomok ritkábban rajzolódnak újra.",
+		"cim_en": "Birodalom 1.77 – easier woodcutting, more lifelike land, faster game",
+		"szoveg_en": "Every tree in the forests can now be felled: one click, one tree, and large woods thin out as they are cut. Trees, rocks, quarries, gold veins and berry bushes have new 3D-rendered pictures that change with the seasons (blossom in spring, snow in winter), and the resource icons in the top bar are lifelike 3D drawings. Workers and soldiers finally hold the handle: standing and striking, they grip tools and weapons with both hands. It also runs more smoothly on weak computers: drawing the landscape now costs a quarter of what it did, and animals and battle marks are redrawn less often.",
+		"cim_de": "Birodalom 1.77 – leichteres Holzfällen, lebensechtere Landschaft, schnelleres Spiel",
+		"szoveg_de": "Jeder Baum in den Wäldern kann jetzt gefällt werden: ein Klick, ein Baum, und große Wälder lichten sich beim Abholzen. Bäume, Felsen, Steinbrüche, Goldadern und Beerensträucher haben neue, in 3D gerenderte Bilder, die sich mit den Jahreszeiten ändern (Blüten im Frühling, Schnee im Winter), und die Rohstoffsymbole in der oberen Leiste sind lebensechte 3D-Zeichnungen. Arbeiter und Soldaten halten endlich den Griff: im Stehen und beim Schlagen fassen sie Werkzeug und Waffe mit beiden Händen. Auch auf schwachen Rechnern läuft es flüssiger: das Zeichnen der Landschaft kostet nur noch ein Viertel, Tiere und Kampfspuren werden seltener neu gezeichnet.",
+		"cimke_en": "Birodalom",
+		"cimke_de": "Birodalom",
+		"datum": "2026-12-04"
+	},
+	{
 		"cim": "Új játék: Rumos Kocka – kalózos kockajáték",
 		"cimke": "Rumos Kocka",
 		"szoveg": "Megjelent a Rumos Kocka, egy kalózos „szerencsét próbálsz?” kockajáték 2–6 játékosnak. Dobj a pohárból, gyűjts kincset – de ha a körben három ágyúgolyó talál, a hajód elsüllyed, és a kör zsákmánya elvész. Minden dobás után te döntesz: dobsz még, vagy hazaviszed? Hat kapitány egyszeri képességgel (mentőcsónak, vastag deszka, papagájsúgás…). A győztes elnyeri a második helyezett kapitányának hajóját – gyűjtsd össze a flottát! Játszható gép ellen, egy gépen többen vagy online szobakóddal – a ParthLauncherből, a böngészőben (parthlauncher.hu/rumos-kocka.html) és Androidon is.",
