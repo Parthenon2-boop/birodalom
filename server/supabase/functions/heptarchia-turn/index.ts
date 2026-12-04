@@ -21,6 +21,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const TTL_MP = 86400;              // a belépő ennyi másodpercig érvényes (egy hosszú játék is beleférjen)
 const ENGEDETT_OLDALAK = new Set([
+	"https://parthlauncher.hu",
+	"https://www.parthlauncher.hu",
 	"https://parthenon2-boop.github.io",
 	...(Deno.env.get("HEP_WEB_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
 ]);

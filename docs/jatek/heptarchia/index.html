@@ -671,7 +671,7 @@ $('f_gomb').addEventListener('click', teljes_kepernyo);
 // ── Fiók: csak bejelentkezett (regisztrált) játékos indíthatja a játékot ──────
 // Ugyanaz a fiókrendszer, mint a honlapon (fiok.html) és a ParthLauncherben (Supabase); a munkamenetet a
 // supabase-js a localStorage-ban tartja, így aki a honlapon már belépett, itt is be van lépve (ugyanaz az
-// oldal: parthenon2-boop.github.io). A játék fájljai (wasm, pck) csak érvényes belépés UTÁN töltődnek le.
+// oldal: parthlauncher.hu, régen parthenon2-boop.github.io). A játék fájljai (wasm, pck) csak érvényes belépés UTÁN töltődnek le.
 const SUPA_URL = 'https://gxvepswtairfqvosdcpb.supabase.co';
 // nyilvános (anon) kulcs – a böngészőbe szánták, a jogosultságokat a szerver szabályai védik
 const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd4dmVwc3d0YWlyZnF2b3NkY3BiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk4MzQyMzYsImV4cCI6MjEwNTQxMDIzNn0.9A86POfj49aRynE3rerz4nMbfds7xny6GLuRePpgSSI';
@@ -816,7 +816,7 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 
 	// csak a hivatalos oldalon (és fejlesztéskor a saját gépen) – a játék és a szerverfüggvény is ellenőrzi
-	const ENGEDETT_OLDALAK = ['https://parthenon2-boop.github.io'];
+	const ENGEDETT_OLDALAK = ['https://parthenon2-boop.github.io', 'https://parthlauncher.hu', 'https://www.parthlauncher.hu'];
 	const helyi = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 	if (ENGEDETT_OLDALAK.indexOf(location.origin) < 0 && !helyi) { hibat_mutat('', SZOVEG['m.site']); return; }
 

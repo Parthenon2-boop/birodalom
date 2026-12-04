@@ -27,6 +27,8 @@ const AKTUALIS = "aktualis.json";
 const LINK_MP = 300;               // a letöltési link ennyi másodpercig érvényes
 const ORANKENT_MAX = 30;           // ennyi link kérhető fiókonként óránként
 const ENGEDETT_OLDALAK = new Set([
+	"https://parthlauncher.hu",
+	"https://www.parthlauncher.hu",
 	"https://parthenon2-boop.github.io",
 	...(Deno.env.get("HEP_WEB_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
 ]);

@@ -232,7 +232,7 @@ func _run() -> void:
 	L.acc_email_edit.text = "proba@pelda.hu"
 	await _kuld_es_var()
 	_ell(_allapot().begins_with("Ha van fiók ezzel a címmel, elküldtük"), "sikeres kérés: „%s”" % _allapot().left(45))
-	_ell(str(L.hivasok[-1]["path"]).contains("redirect_to=https%3A%2F%2Fparthenon2-boop.github.io%2Fbirodalom%2Ffiok.html"),
+	_ell(str(L.hivasok[-1]["path"]).contains("redirect_to=https%3A%2F%2Fparthlauncher.hu%2Ffiok.html"),
 		"a levél linkje a fiók weboldalára visz: %s" % str(L.hivasok[-1]["path"]).left(90))
 	L.valaszok = [["/auth/v1/recover", 429, {}]]
 	await _kuld_es_var()

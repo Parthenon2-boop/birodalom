@@ -1,6 +1,6 @@
 # Kész bejegyzések a weboldal népszerűsítéséhez
 
-Cím, amit mindenhol linkelj: **https://parthenon2-boop.github.io/birodalom/**
+Cím, amit mindenhol linkelj: **https://parthlauncher.hu/**
 (angolul: `?lang=en`, németül: `?lang=de`)
 
 A link mellé mindig kerüljön **kép vagy rövid videó** – enélkül a bejegyzések elvesznek.
@@ -19,7 +19,7 @@ Az oldal megosztási képe már be van állítva, tehát a puszta link is szép 
 > where a knight, an archer or a mage fight down five depths to a dragon (Kard és Mágia).
 >
 > Everything is free, Windows and macOS. The site has screenshots and the download:
-> https://parthenon2-boop.github.io/birodalom/?lang=en
+> https://parthlauncher.hu/?lang=en
 >
 > Happy to answer anything about how the launcher handles updates, or about the games themselves.
 
@@ -38,7 +38,7 @@ közben, és válaszolj minden hozzászólásra az első pár órában – ettő
 > Every level is guaranteed to be fully walkable – the generator flood-fills after generation and
 > carves a corridor if anything got cut off, and chests can never block the only path.
 >
-> Free, Windows and macOS: https://parthenon2-boop.github.io/birodalom/?lang=en
+> Free, Windows and macOS: https://parthlauncher.hu/?lang=en
 
 ---
 
@@ -54,7 +54,7 @@ közben, és válaszolj minden hozzászólásra az első pár órában – ettő
 > vertices were slower than 1 batch of 12 000).
 >
 > After caching static meshes and only redrawing layers whose contents actually changed: 74 FPS in
-> the menu, 137 in gameplay. Screenshots and the game: https://parthenon2-boop.github.io/birodalom/?lang=en
+> the menu, 137 in gameplay. Screenshots and the game: https://parthlauncher.hu/?lang=en
 
 ---
 
@@ -67,7 +67,7 @@ közben, és válaszolj minden hozzászólásra az első pár órában – ettő
 > • **Kard és Mágia** – roguelike kaland: lovag, íjász vagy mágus, öt mélység, a végén a sárkány.
 >
 > Az indító letölti és naprakészen tartja őket, Windowsra és Macre:
-> https://parthenon2-boop.github.io/birodalom/
+> https://parthlauncher.hu/
 >
 > Bármilyen visszajelzésnek örülök – főleg annak, ami nem tetszik benne.
 
@@ -78,13 +78,13 @@ közben, és válaszolj minden hozzászólásra az első pár órában – ettő
 **Magyarul:**
 > Három játék, egy indító, mind ingyenes: angolszász nagystratégia, birodalomépítés 1400–1945, és
 > egy roguelike a katakombákban. Windows és macOS.
-> https://parthenon2-boop.github.io/birodalom/
+> https://parthlauncher.hu/
 > #indiedev #godot #roguelike #stratégia
 
 **Angolul (#screenshotsaturday):**
 > Three free games in one launcher: Anglo-Saxon grand strategy, a 1400–1945 empire builder, and a
 > roguelike with knight/archer/mage. Made solo in Godot.
-> https://parthenon2-boop.github.io/birodalom/?lang=en
+> https://parthlauncher.hu/?lang=en
 > #screenshotsaturday #godot #indiedev #roguelike
 
 ---
@@ -133,7 +133,7 @@ A leírásba mindig az oldal linkje kerüljön.
 
 # HEPTARCHIA – az első kampány anyagai
 
-A Heptarchia oldala: **https://parthenon2-boop.github.io/birodalom/heptarchia.html**
+A Heptarchia oldala: **https://parthlauncher.hu/heptarchia.html**
 (angolul `?lang=en`, németül `?lang=de`)
 
 ## H1. Reddit – r/grandstrategy, r/strategygames, r/4Xgaming (angol)
@@ -150,7 +150,7 @@ A Heptarchia oldala: **https://parthenon2-boop.github.io/birodalom/heptarchia.ht
 > are away.
 >
 > It's free, Windows and macOS, and it's in English, German and Hungarian:
-> https://parthenon2-boop.github.io/birodalom/heptarchia.html?lang=en
+> https://parthlauncher.hu/heptarchia.html?lang=en
 >
 > I'm a solo developer and this is the game I've spent the most time on. Ask me anything –
 > especially if you know the period, I'd like to hear what feels wrong.
@@ -163,7 +163,7 @@ A Heptarchia oldala: **https://parthenon2-boop.github.io/birodalom/heptarchia.ht
 > built where a see actually existed (Canterbury, York). Old place names show up as well –
 > Winchester is Wintanceaster, Exeter is Exanceaster.
 > Free game, if anyone wants to poke holes in the history:
-> https://parthenon2-boop.github.io/birodalom/heptarchia.html?lang=en
+> https://parthlauncher.hu/heptarchia.html?lang=en
 
 ## H3. Magyar bejegyzés (Facebook-csoportok, Discord, Gamekapocs)
 
@@ -174,7 +174,7 @@ A Heptarchia oldala: **https://parthenon2-boop.github.io/birodalom/heptarchia.ht
 > pápaság Rómában. 793-ban megérkeznek a hajók, és onnantól minden part veszélyes.
 >
 > Ingyenes, magyarul, Windowsra és Macre:
-> https://parthenon2-boop.github.io/birodalom/heptarchia.html
+> https://parthlauncher.hu/heptarchia.html
 >
 > Egyedül fejlesztem, minden visszajelzésnek örülök.
 
@@ -182,12 +182,12 @@ A Heptarchia oldala: **https://parthenon2-boop.github.io/birodalom/heptarchia.ht
 
 > 790. Wessex trónján ülsz. Három éved van Lindisfarne előtt.
 > Heptarchia – ingyenes nagystratégia, magyarul is.
-> https://parthenon2-boop.github.io/birodalom/heptarchia.html
+> https://parthlauncher.hu/heptarchia.html
 > #indiedev #godot #strategygame
 
 > In 790 you take a kingdom of the Heptarchy. In 793 the ships come.
 > Heptarchia – free Anglo-Saxon grand strategy, made solo in Godot.
-> https://parthenon2-boop.github.io/birodalom/heptarchia.html?lang=en
+> https://parthlauncher.hu/heptarchia.html?lang=en
 > #screenshotsaturday #gamedev #strategygame
 
 ## H5. Rövid videó vázlatok (15–30 mp)

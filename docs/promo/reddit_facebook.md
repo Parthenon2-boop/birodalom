@@ -30,7 +30,7 @@ A képek ugyanebben a mappában:
 > • **Birodalom** – real-time strategy across 1400–1945.
 > • **Kard és Mágia** – roguelike: knight, archer or mage, five depths, one dragon.
 >
-> Download: https://parthenon2-boop.github.io/birodalom/?lang=en
+> Download: https://parthlauncher.hu/?lang=en
 > Made by one developer in Godot. Bug reports and ideas are welcome.
 
 **Szabályok (Mod tools → Rules):**
@@ -47,7 +47,7 @@ A képek ugyanebben a mappában:
 > **Heptarchia** (Anglo-Saxon grand strategy from 790), **Birodalom** (real-time strategy, 1400–1945)
 > and **Kard és Mágia** (a roguelike with a knight, an archer and a mage).
 >
-> Everything is free, Windows and macOS: https://parthenon2-boop.github.io/birodalom/?lang=en
+> Everything is free, Windows and macOS: https://parthlauncher.hu/?lang=en
 >
 > Recently: the roguelike got saving, perks on level-up, special rooms, traps, an automap and a
 > cosmetics shop; the strategy game got a full rework of its buildings.
@@ -65,7 +65,7 @@ A képek ugyanebben a mappában:
 | Oldal neve | ParthLauncher |
 | Kategória | Videojáték (Video Game) |
 | Leírás | Ingyenes játékok: Heptarchia, Birodalom, Kard és Mágia, valamint három társasjáték – Állati Balhé, Ébenkarika és Rumos Kocka, online is. Egy indító telepíti és frissíti mindet. Windows, macOS, böngésző és Android. |
-| Weboldal | https://parthenon2-boop.github.io/birodalom/ |
+| Weboldal | https://parthlauncher.hu/ |
 | Profilkép | `ikon_512.png` |
 | Borítókép | `borito_1640x856.jpg` |
 
@@ -77,7 +77,7 @@ A képek ugyanebben a mappában:
 > • **Kard és Mágia** – roguelike: lovag, íjász vagy mágus, öt mélység, a végén a sárkány.
 >
 > A ParthLauncher letölti és naprakészen tartja őket, Windowsra és Macre:
-> https://parthenon2-boop.github.io/birodalom/
+> https://parthlauncher.hu/
 >
 > Egyedül fejlesztem, minden visszajelzésnek örülök!
 

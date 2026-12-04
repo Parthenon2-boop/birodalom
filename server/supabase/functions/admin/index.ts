@@ -75,6 +75,8 @@ async function jatekHozzaferes(db: SupabaseClient, ids: string[]): Promise<Map<s
 const SHOW_FULL_EMAIL = false;
 
 const ALLOWED_ORIGINS = new Set([
+	"https://parthlauncher.hu",
+	"https://www.parthlauncher.hu",
 	"https://parthenon2-boop.github.io",
 	...(Deno.env.get("ADMIN_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
 ]);
