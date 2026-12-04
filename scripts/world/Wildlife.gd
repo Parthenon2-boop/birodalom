@@ -87,12 +87,14 @@ func _process(delta: float) -> void:
 	_oz_lep(delta)
 	_siraly_lep(delta)
 	_hal_lep(delta)
-	# A képernyőn kívül semmit nem kell újrarajzolni.
-	if _lathato(): queue_redraw()
+	# Az apró állatok mozgásához elég ~25 újrarajzolás másodpercenként
+	# (közepes részletességen); a rajz amúgy is csak a látómezőt járja be.
+	_rajz_t += delta
+	if _rajz_t < (0.0 if Settings.detail >= 2 else 0.04): return
+	_rajz_t = 0.0
+	queue_redraw()
 
-func _lathato() -> bool:
-	if main == null or main.camera == null: return true
-	return true
+var _rajz_t: float = 0.0
 
 func _kamera_doboz() -> Rect2:
 	if main == null or main.camera == null:

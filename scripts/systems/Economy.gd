@@ -133,7 +133,9 @@ func _supply(delta: float) -> void:
 func _count_nodes(kind: String) -> int:
 	var n := 0
 	for r in get_tree().get_nodes_in_group("resources"):
-		if is_instance_valid(r) and r.kind == kind: n += 1
+		# A magányos erdei fák nem számítanak: azok az erdő részei, a
+		# visszanövés a nagy fa-lelőhelyekről szól.
+		if is_instance_valid(r) and r.kind == kind and not r.get("egy_fa"): n += 1
 	return n
 
 func _far_from_nodes(p: Vector2, tav: float, kind: String = "") -> bool:

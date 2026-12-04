@@ -46,6 +46,7 @@ var _nyomok: Array = []           # {p, fajta, szog, ero, szin}
 var _rng := RandomNumberGenerator.new()
 var _t: float = 0.0
 var _vissza_t: float = 0.0
+var _frissit_t: float = 0.0
 
 func _ready() -> void:
 	name = "Scars"
@@ -78,6 +79,12 @@ func _process(delta: float) -> void:
 	if _vissza_t <= 0.0:
 		_vissza_t = 1.0
 		_visszanoves()
+	# A por, a barázda és a nyomok lassan halványulnak: elég ~16-szor
+	# másodpercenként frissíteni és újrarajzolni, nem minden képkockában.
+	_frissit_t += delta
+	if _frissit_t < 0.06: return
+	delta = _frissit_t
+	_frissit_t = 0.0
 	for d in _por: d["t"] = float(d["t"]) + delta
 	_por = _por.filter(func(d): return float(d["t"]) < POR_ELET)
 	for b in _barazda: b["t"] = float(b["t"]) + delta
@@ -116,7 +123,7 @@ func _kamera_doboz() -> Rect2:
 	if main == null or main.camera == null:
 		return Rect2(Vector2.ZERO, Vector2(GameState.WORLD_W, GameState.WORLD_H))
 	var meret := get_viewport_rect().size / maxf(main.camera.zoom.x, 0.05)
-	return Rect2(main.camera.global_position - meret * 0.5, meret).grow(60.0)
+	return Rect2(main.camera.global_position - meret * 0.5, meret).grow(140.0)
 
 func _draw() -> void:
 	if Settings.detail < 1: return

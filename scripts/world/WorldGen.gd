@@ -489,13 +489,24 @@ func _gen_forests(terrain: Node, wmap: Array) -> void:
 		var esely: float = [1.0, 0.45, 0.12][clampi(b, 0, 2)]
 		if srange(0.0, 1.0) > esely: continue
 		if not _is_water(wmap, int(cx), int(cy)):
+			# Az erdő minden fája kivágható (egy-egy kis fa-lelőhely). Két fa
+			# ne álljon egymás tövében, különben a kattintás nem tudná, melyik
+			# az. (A véletlent a feltételtől függetlenül mindig ugyanannyiszor
+			# húzzuk, hogy a pálya minden gépen ugyanaz maradjon.)
+			var faim: Array[Vector2] = []
 			for _j in range(srange_int(3, 9)):
 				var a := srange(0.0, TAU)
 				var d := srange(10.0, 45.0)
 				var tx := clampf(cx + cos(a) * d, 30, GameState.WORLD_W - 30)
 				var ty := clampf(cy + sin(a) * d, 30, GameState.WORLD_H - 30)
 				if _is_water(wmap, int(tx), int(ty)): continue
-				terrain.add_tree(Vector2(tx, ty))
+				var p := Vector2(tx, ty)
+				var kozel := false
+				for q in faim:
+					if q.distance_to(p) < 14.0: kozel = true
+				if kozel: continue
+				faim.append(p)
+				terrain.add_forest_tree(p)
 
 # A felek kezdőhelyei. Kettőnél a két átellenes sarok (így a legnagyobb a
 # távolság), háromtól viszont körben oszlanak el, hogy senki ne kerüljön a

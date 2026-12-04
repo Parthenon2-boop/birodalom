@@ -736,8 +736,15 @@ func _test_combat() -> void:
 		check("sziklán nagyobb a lőtáv", vet_kat.terep_lotav > 1.1,
 			"%.2f" % vet_kat.terep_lotav)
 	# A pálya közepén (se fa, se szikla, se part) nincs hatás.
+	# (Olyan pontot keresünk a közép körül, ahol tényleg nincs se fa, se
+	# szikla, se part — az erdők helye a pályától függ.)
 	var tiszta: Vector2 = main.find_land_near(
 		Vector2(GameState.WORLD_W * 0.5, GameState.WORLD_H * 0.5), 140.0)
+	for kor in range(1, 30):
+		if not (ter.in_forest(tiszta) or ter.on_rocks(tiszta) or ter.on_shore(tiszta)):
+			break
+		tiszta = main.find_land_near(Vector2(GameState.WORLD_W * 0.5, GameState.WORLD_H * 0.5)
+			+ Vector2(cos(kor * 2.4), sin(kor * 2.4)) * 90.0 * kor, 140.0)
 	vet_kat.global_position = tiszta
 	vet_kat._terep_t = 0.0
 	vet_kat._terep_tick(0.1)
@@ -872,7 +879,8 @@ func _test_gathering() -> void:
 		and ("%d" % int(ceil(node.amount))) in main.hud.sel_info.text,
 		main.hud.sel_info.text)
 	check("a maradék sáv a készletet mutatja",
-		is_equal_approx(main.hud.sel_hp.value, node.amount)
+		# (A sáv egész lépésű, a készlet törtszám is lehet: 1-en belül egyezik.)
+		absf(main.hud.sel_hp.value - node.amount) <= 1.0
 		and is_equal_approx(main.hud.sel_hp.max_value, node.max_amount),
 		"%.0f / %.0f" % [main.hud.sel_hp.value, main.hud.sel_hp.max_value])
 	check("a lelőhelynek nincs mozgás/támadás gombja",
@@ -3306,6 +3314,9 @@ func _test_upgrades() -> void:
 	Upgrades.research(me, "armor")
 	await _frames(2)
 	check("a páncél megjelenik a katonán", kat.armor > 0.0, "%.0f" % kat.armor)
+	# A terep (erdő) is ad páncélt — azt itt kizárjuk, csak a fejlesztést mérjük.
+	kat.terep_pancel = 0.0
+	kat._terep_t = 999.0
 	var elotte: float = kat.hp
 	kat.take_damage(kat.armor + 10.0)
 	check("a páncél levon a találatból",

@@ -58,10 +58,15 @@ class ResNode extends Node2D:
 	# és ebből számoljuk a helyüket — csak a halrajnál kell _process.
 	var _t: float = 0.0
 	var _redraw_t: float = 0.0
+	# Magányos erdei fa (a WorldGen erdeiből): kisebb, egyetlen fa.
+	var egy_fa: bool = false
 
 	func _ready() -> void:
 		add_to_group("resources")
 		z_index = 1
+		# A renderelt képeket kicsinyítve rajzoljuk: simított szűrés kell
+		# (a terep maga „legközelebbi” szűrésű, azt ne örököljük).
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_label = Node2D.new()
 		_label.z_index = 60
 		_label.visible = false
@@ -121,6 +126,10 @@ class ResNode extends Node2D:
 	func _draw() -> void:
 		var frac := clampf(amount / maxf(max_amount, 1.0), 0.22, 1.0)
 		var r := radius * frac
+		if kind != "fish_node" and NaturArt.van():
+			_draw_3d()
+			if selected: _draw_selection()
+			return
 		match kind:
 			"wood_node":  _draw_trees(r)
 			"stone_node": _draw_rocks(r, ROCK_BASE, false)
@@ -129,6 +138,52 @@ class ResNode extends Node2D:
 			"fish_node":  _draw_fish(r)
 			_:            draw_circle(Vector2.ZERO, r, color)
 		if selected: _draw_selection()
+
+	# --- Renderelt (3D-s) kép ---
+	#
+	# A Blenderben renderelt fák, sziklák és bokrok (NaturArt). Az évszakot
+	# a terep korszaka adja. A lelőhely FOGYÁSA látszik: az erdőfoltból
+	# egyenként tűnnek el a fák, a kőfejtő és a bokor összemegy, a magányos
+	# erdei fa pedig a vége felé egyre kisebb.
+	func _kor() -> int:
+		var t := get_parent()
+		return clampi(int(t.get("_age")), 0, 3) if t != null and t.get("_age") != null else 0
+
+	func _draw_3d() -> void:
+		var g := _rng()
+		var kor := _kor()
+		var frac := clampf(amount / maxf(max_amount, 1.0), 0.0, 1.0)
+		match kind:
+			"wood_node":
+				if egy_fa:
+					var fenyo := g.randf() < 0.3
+					var m := g.randf_range(0.80, 1.15) * lerpf(0.62, 1.0, frac)
+					NaturArt.rajzol(self, NaturArt.kulcs("fenyo" if fenyo else "fa",
+						kor, g.randi()), Vector2.ZERO, m)
+					return
+				# Erdőfolt: 5–6 fa, a fogyással arányosan kevesebb.
+				var db := 5 + (g.randi() % 2)
+				var spots: Array = []
+				for i in range(db):
+					var a := TAU * float(i) / float(db) + g.randf_range(-0.35, 0.35)
+					var d := radius * g.randf_range(0.15, 0.62)
+					spots.append([Vector2(cos(a) * d, sin(a) * d * 0.72),
+						g.randf_range(0.80, 1.05), g.randf() < 0.3, g.randi()])
+				var marad := maxi(1, int(ceil(float(db) * frac)))
+				spots.resize(marad)
+				spots.sort_custom(func(x, y): return x[0].y < y[0].y)
+				for s in spots:
+					NaturArt.rajzol(self, NaturArt.kulcs("fenyo" if s[2] else "fa",
+						kor, s[3]), s[0], s[1])
+			"stone_node":
+				NaturArt.rajzol(self, NaturArt.kulcs("kofejto", kor, g.randi()),
+					Vector2.ZERO, lerpf(0.55, 1.0, frac))
+			"gold_node":
+				NaturArt.rajzol(self, NaturArt.kulcs("aranyer", kor, g.randi()),
+					Vector2.ZERO, lerpf(0.55, 1.0, frac))
+			"food_node":
+				NaturArt.rajzol(self, NaturArt.kulcs("bokor", kor, g.randi()),
+					Vector2.ZERO, lerpf(0.60, 1.0, frac))
 
 	# --- Rajzsegédek ---
 	#
@@ -407,9 +462,9 @@ func _ready() -> void:
 	_setup_land_sprite()
 	GameState.era_changed.connect(_on_era_changed)
 	# Az aljnövényzet csak a látómezőben készül el, ezért a kamera mozgását
-	# figyelni kell (lásd `_process`). Alacsony részletességen nincs dísz,
-	# tehát figyelni sincs mit.
-	set_process(Settings.detail >= 1)
+	# figyelni kell (lásd `_process`) — a renderelt sziklák miatt minden
+	# részletességen (a figyelés olcsó: 0,12 mp-enként egy összevetés).
+	set_process(true)
 	Settings.changed.connect(_on_settings_changed)
 	land_region = NavigationRegion2D.new()
 	land_region.name = "LandNav"
@@ -641,6 +696,8 @@ func add_tree(pos: Vector2) -> void:
 func add_rock(pos: Vector2) -> void:
 	rocks.append(pos)
 	_deco_kesz = false
+	_sziklak_kesz = false
+	_szikla_reteg_kell()
 
 # --- A TEREP HATÁSA  (index.html 9/D) ---
 #
@@ -707,7 +764,7 @@ func on_shore(p: Vector2) -> bool:
 
 var _res_seq: int = 0
 
-func add_resource(kind: String, pos: Vector2) -> void:
+func add_resource(kind: String, pos: Vector2) -> ResNode:
 	var n := ResNode.new()
 	_res_seq += 1
 	n.nid = _res_seq
@@ -718,6 +775,20 @@ func add_resource(kind: String, pos: Vector2) -> void:
 	n.radius = ResourceSystem.node_radius(kind)
 	n.position = pos
 	add_child(n)
+	return n
+
+# Az erdő MINDEN fája kivágható: egyenként kis fa-lelőhely. A fát a
+# fedezék-számításhoz (in_forest) és a vadakhoz is nyilvántartjuk.
+const ERDEI_FA_KESZLET := 300.0
+const ERDEI_FA_SUGAR := 13.0
+
+func add_forest_tree(pos: Vector2) -> void:
+	add_tree(pos)
+	var n := add_resource("wood_node", pos)
+	n.egy_fa = true
+	n.radius = ERDEI_FA_SUGAR
+	n.max_amount = ERDEI_FA_KESZLET
+	n.amount = ERDEI_FA_KESZLET
 
 # Csak a helyi játékos korszakváltása színezi át a tájat.
 func _on_era_changed(owner_id: int, new_age: int) -> void:
@@ -728,6 +799,10 @@ func _on_era_changed(owner_id: int, new_age: int) -> void:
 	if mat:
 		mat.set_shader_parameter("grass_tex", grass_tex)
 	queue_redraw()
+	if _szikla_reteg != null: _szikla_reteg.queue_redraw()
+	# A lelőhelyek (fák, bokrok) is évszakot váltanak.
+	for n in get_children():
+		if n is ResNode: (n as ResNode).queue_redraw()
 
 # Ismétlődő fűcsempe: a két talajszín között zajjal keveredik, plusz néhány
 # sötétebb fűcsomó. Így a hatalmas földfelület nem lesz egyszínű folt.
@@ -910,10 +985,55 @@ func _draw() -> void:
 	var leaf2: Color = LOMB_ALT[a]
 	# Az aljnövényzet megy LEGALULRA, hogy a fák és a sziklák ráüljenek.
 	_draw_aljnovenyzet(a)
+	# A renderelt sziklákat a saját (simított szűrésű) rétegük rajzolja,
+	# és csak a látómezőben; az erdők fái pedig kivágható lelőhelyek
+	# (ResNode) lettek, azokat a Godot magától kihagyja, ha nem látszanak.
+	if NaturArt.van(): return
 	for p in rocks:
 		_draw_rock(p, winter)
 	for p in trees:
 		_draw_tree(p, leaf, leaf2, winter)
+
+# --- Renderelt sziklák, csak a látómezőben ---
+#
+# Régen a pálya ÖSSZES fáját és szikláját minden újrarajzoláskor kirajzoltuk
+# (sokszáz sokszög) — ez volt a gyenge gépek egyik fő terhe. Most csak a
+# kamera dobozába eső sziklák kerülnek a rajzlistára, egy-egy textúrás
+# téglalapként, egyetlen képlapról.
+var _szikla_reteg: Node2D = null
+var _sziklak_y: PackedVector2Array = PackedVector2Array()
+var _sziklak_kesz := false
+
+func _szikla_reteg_kell() -> void:
+	if _szikla_reteg != null: return
+	_szikla_reteg = Node2D.new()
+	_szikla_reteg.name = "Sziklak"
+	_szikla_reteg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_szikla_reteg.draw.connect(_draw_sziklak)
+	add_child(_szikla_reteg)
+
+func _lato_doboz() -> Rect2:
+	if _main == null: _main = get_tree().get_first_node_in_group("main")
+	if _main == null or _main.camera == null:
+		return Rect2(0, 0, GameState.WORLD_W, GameState.WORLD_H)
+	var meret := get_viewport_rect().size / maxf(_main.camera.zoom.x, 0.05)
+	return Rect2(_main.camera.global_position - meret * 0.5, meret).grow(ALJ_PEREM)
+
+func _draw_sziklak() -> void:
+	if not NaturArt.van(): return
+	if not _sziklak_kesz:
+		# Egyszer rendezzük y szerint: a lentebbi szikla takarja a fentebbit.
+		var tomb := Array(rocks)
+		tomb.sort_custom(func(p, q): return p.y < q.y)
+		_sziklak_y = PackedVector2Array(tomb)
+		_sziklak_kesz = true
+	var doboz := _lato_doboz()
+	var g := RandomNumberGenerator.new()
+	for p in _sziklak_y:
+		if not doboz.has_point(p): continue
+		g.seed = hash(Vector2i(int(p.x), int(p.y)))
+		NaturArt.rajzol(_szikla_reteg, NaturArt.kulcs("szikla", _age, g.randi()),
+			p, g.randf_range(0.85, 1.35))
 
 # --- Egyetlen fa ---
 #
@@ -1069,12 +1189,13 @@ func _process(delta: float) -> void:
 		return
 	_kam_volt = p
 	_kam_zoom = z
-	queue_redraw()
+	if Settings.detail >= 1: queue_redraw()
+	if _szikla_reteg != null: _szikla_reteg.queue_redraw()
 
 # A részletesség menet közben is átállítható: ilyenkor az aljnövényzet
 # megjelenik vagy eltűnik.
 func _on_settings_changed() -> void:
-	set_process(Settings.detail >= 1)
+	set_process(true)
 	_kam_volt = Vector2(-1e9, -1e9)
 	queue_redraw()
 

@@ -431,6 +431,111 @@ def grip_to(wroot, hand, root, local_rot, offset=(0, 0, 0)):
     wroot.matrix_world = Matrix.Translation(hp + off) @ m.to_4x4() @ Matrix.Diagonal((sc, sc, sc, 1.0))
 
 
+# --- A KÉZ ÉS A FEGYVER ILLESZTÉSE ---
+#
+# A fogás szöge: a nyél és az alkar közti szög csak annyi lehet, amennyit a
+# csukló enged. Enélkül a szerszám az alkar meghosszabbításaként állt ki az
+# ujjakból (10–30°), vagy visszafelé, az alkar mentén feküdt (170°).
+# Stílusonként: (alsó, felső határ fokban). None = nincs korlát (lőfegyverek:
+# ott a célzás iránya a fontos; lándzsa: alulról döfve tényleg az alkar mentén fut).
+FOGAS_SZOG = {
+    "tool": (60, 120), "halberd": (55, 125),
+    "sword": (35, 145), "sword_shield": (35, 145), "dagger": (35, 145),
+    "staff": (30, 150),
+}
+# A második (bal) kéz helye a nyélen: eltolás a jobb kéztől a fegyver
+# tengelye mentén (+ = a hegy/torkolat felé), és mely állapotokban fogja.
+# (kívánt eltolás, megengedett szakasz a nyélen, állapotok): ha a kívánt pont
+# nem érhető el, a szakaszon belül a hozzá legközelebbi elérhető pontot fogja.
+BAL_KEZ = {
+    "tool": (-0.9, (-1.1, 3.2), ("attack", "idle")),
+    "halberd": (3.0, (0.6, 8.0), ("attack", "idle")),
+    "polearm": (3.0, (0.6, 10.0), ("attack",)),
+    "charge": (3.0, (0.8, 5.0), ("attack", "walk")),
+    "longgun": (3.0, (0.8, 5.0), ("attack", "walk")),
+    "rifle": (3.0, (0.8, 4.5), ("attack", "walk")),
+    "crossbow": (1.8, (0.4, 3.2), ("attack", "walk", "idle")),
+    "bazooka": (2.5, (-1.0, 3.8), ("attack", "walk", "idle")),
+}
+FELKAR, ALKAR = 1.55, 1.5          # a human() karhosszai (helyi egység)
+
+
+def fogas_igazit(w, rig, style):
+    """A fegyvert a kéz körül elforgatja, hogy a nyél és az alkar szöge a
+    csukló határain belül maradjon (a lehető legkisebb elfordítással)."""
+    hat = FOGAS_SZOG.get(style)
+    if hat is None:
+        return
+    bpy.context.view_layer.update()
+    el = rig["el_r"].matrix_world.to_3x3().normalized()
+    f = (el @ Vector((0, 0, -1))).normalized()
+    wm = w.matrix_world.copy()
+    ax = (wm.to_3x3().normalized() @ Vector((0, 0, 1))).normalized()
+    ang = f.angle(ax)
+    cel = min(max(ang, math.radians(hat[0])), math.radians(hat[1]))
+    if abs(cel - ang) < 1e-4:
+        return
+    tg = f.cross(ax)
+    if tg.length < 1e-4:
+        tg = el @ Vector((1, 0, 0))
+    from mathutils import Quaternion
+    q = Quaternion(tg.normalized(), cel - ang).to_matrix().to_4x4()
+    hp = rig["hand_r"].matrix_world.translation
+    w.matrix_world = Matrix.Translation(hp) @ q @ Matrix.Translation(-hp) @ wm
+
+
+def ket_kezes(style, mode):
+    bk = BAL_KEZ.get(style)
+    return bk is not None and mode in bk[2]
+
+
+def bal_cel(w, rig, style):
+    """A bal kéz célpontja a nyélen (a medence terében) és hogy mennyivel van
+    a kar hatótávolságán túl (<= 0: elérhető)."""
+    bk = BAL_KEZ[style]
+    bpy.context.view_layer.update()
+    wm = w.matrix_world
+    sc = wm.to_scale()[0]
+    ax = (wm.to_3x3().normalized() @ Vector((0, 0, 1))).normalized()
+    P = rig["pelvis"].matrix_world
+    Pi = P.inverted()
+    S = rig["sh_l"].location.copy()
+    hr = rig["hand_r"].matrix_world.translation
+    eler = FELKAR + ALKAR - 0.06
+    # a kívánt ponttól kifelé lépkedve az első elérhető pont a nyélen
+    lo, hi = bk[1]
+    best, best_tul = None, 1e9
+    for i in range(0, 200):
+        for s in ((bk[0] + i * 0.05), (bk[0] - i * 0.05)):
+            if s < lo or s > hi:
+                continue
+            T = Pi @ (hr + ax * s * sc)
+            tul = (T - S).length - eler
+            if tul <= 0:
+                best, best_tul = T, tul
+                break
+            if tul < best_tul:
+                best, best_tul = T, tul
+        if best_tul <= 0:
+            break
+    return best, best_tul
+
+
+def bal_kar(rig, T):
+    """Kétcsuklós karszámítás: a bal váll és könyök beállítása, hogy a kéz a
+    T pontba (a medence terében) kerüljön."""
+    S = rig["sh_l"].location.copy()
+    d = T - S
+    D = min(max(d.length, 0.35), FELKAR + ALKAR - 0.02)
+    cos_e = (FELKAR ** 2 + ALKAR ** 2 - D ** 2) / (2 * FELKAR * ALKAR)
+    hajlit = math.pi - math.acos(max(-1.0, min(1.0, cos_e)))
+    e = -hajlit                                   # negatív = előre hajlik (mint az arms_set)
+    v = Vector((0, 0, -FELKAR)) + Euler((e, 0, 0)).to_matrix() @ Vector((0, 0, -ALKAR))
+    q = v.rotation_difference(d)
+    rig["sh_l"].rotation_euler = q.to_euler('XYZ')
+    rig["el_l"].rotation_euler = (e, 0, 0)
+
+
 def fx_flash(name, parent, loc, size=1.0):
     """Torkolattűz + füstpamacs (csak a színmenetben)."""
     a = sphere(name, 0.9 * size, loc, 'fire', scale=(1, 1.6, 1), parent=parent, seg=8, rings=6)
@@ -744,6 +849,22 @@ class Infantry:
                 self.w.matrix_world = Matrix.Translation(p) @ m.to_4x4() @ Matrix.Diagonal((sc, sc, sc, 1.0))
             else:
                 grip_to(self.w, r["hand_r"], self.root, g, off)
+                fogas_igazit(self.w, r, self.style)
+                if self.lw is None and self.left != "shield" and ket_kezes(self.style, mode):
+                    # Ha a nyél a bal kéz számára elérhetetlen, a jobb kart
+                    # fokozatosan a test elé hozzuk (ahogy kétkezes fogásnál
+                    # természetes), és újra megfogjuk a fegyvert.
+                    alap = r["sh_r"].rotation_euler.copy()
+                    T, tul = bal_cel(self.w, r, self.style)
+                    lep = 0
+                    while tul > 0 and lep < 22:
+                        lep += 1
+                        a = lep * 0.08
+                        r["sh_r"].rotation_euler = (alap.x, alap.y + a * 0.6, alap.z - a)
+                        grip_to(self.w, r["hand_r"], self.root, g, off)
+                        fogas_igazit(self.w, r, self.style)
+                        T, tul = bal_cel(self.w, r, self.style)
+                    bal_kar(r, T)
         if self.lw is not None:
             if mode == "death":
                 grip_to(self.lw, r["hand_l"], self.root, (R(180), 0, 0))

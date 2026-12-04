@@ -137,6 +137,11 @@ func _ready() -> void:
 		# Ragyogás nélküli összehasonlító futás:  -- --nobloom
 		if arg == "--nobloom":
 			Settings.bloom = false
+		# Teljesítménymérés másodpercenként:  -- --perf
+		if arg == "--perf" and get_tree().root.get_node_or_null("PerfProbe") == null:
+			var pp: Node = (load("res://scripts/dev/PerfProbe.gd") as GDScript).new()
+			pp.name = "PerfProbe"
+			get_tree().root.call_deferred("add_child", pp)
 	# Hálózati próba két folyamattal:  -- --nethost  /  -- --netjoin=KOD
 	var uargs := dev_args()
 	if ("--nethost" in uargs or _has_prefix(uargs, "--netjoin=")

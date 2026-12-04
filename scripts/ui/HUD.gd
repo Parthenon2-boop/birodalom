@@ -371,9 +371,25 @@ func _ikon_hely_gombra(btn: Button) -> void:
 class ResIcon extends Control:
 	var kind: String = "wood"
 
+	# A Blenderben renderelt 3D-s ikon (assets/art3d/ikonok); ha hiányzik,
+	# marad a régi, rajzolt változat.
+	var _kep: Texture2D = null
+	var _kep_nezve := false
+
 	func _draw() -> void:
 		var s := minf(size.x, size.y)
 		var o := Vector2((size.x - s) * 0.5, (size.y - s) * 0.5)
+		if not _kep_nezve:
+			_kep_nezve = true
+			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			var ut := "res://assets/art3d/ikonok/ikon_%s.png" % kind
+			if ResourceLoader.exists(ut): _kep = load(ut) as Texture2D
+		if _kep != null:
+			var km := Vector2(_kep.get_size())
+			var k := s / maxf(km.x, km.y)
+			var m := km * k
+			draw_texture_rect(_kep, Rect2(o + (Vector2(s, s) - m) * 0.5, m), false)
+			return
 		match kind:
 			"wood":  _wood(o, s)
 			"stone": _stone(o, s)
