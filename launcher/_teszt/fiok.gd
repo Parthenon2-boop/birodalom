@@ -53,6 +53,8 @@ func _run() -> void:
 		return
 	L = _uj_launcher()
 	await _kockak(5)
+	# a munkamenetet (fiok.json) csak a telepített játékok kapják: a Kard és Mágia legyen „telepítve”
+	L.cfg.set_value("state:kard_es_magia", "version", "proba")
 
 	_fej("1. A fiókablak megnyílik, belépés állapot")
 	_ell(not L._acc_logged_in(), "friss próbamappában nincs belépés")
@@ -288,6 +290,8 @@ func _run() -> void:
 	var km: String = _alap_mappa().path_join("Kard és Mágia/fiok.json")
 	var kmj: Variant = JSON.parse_string(_fajl_szoveg(km))
 	_ell(kmj is Dictionary and str(kmj.get("refresh_token", "")) == "RT-proba", "a Kard és Mágia megkapta a munkamenetet")
+	_ell(not DirAccess.dir_exists_absolute(_alap_mappa().path_join("Rubicon")) and not DirAccess.dir_exists_absolute(_alap_mappa().path_join("Antiquitas")),
+		"a nem telepített (és a titkos) játékoknak nem jön létre adatmappa")
 	_ell(L.varatlan.is_empty(), "minden kérésre volt előre megírt válasz (%s)" % str(L.varatlan))
 	L._open_account()
 	await _kockak(3)

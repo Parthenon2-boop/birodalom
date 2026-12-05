@@ -6,7 +6,9 @@
 ;     és nem ugrik fel a UAC-ablak.
 ;   - Start menü és (kérésre) asztali parancsikont készít.
 ;   - Bejegyzi a Programok és szolgáltatások közé, és ír egy eltávolítót.
-;   - Eltávolításkor felajánlja a letöltött játékok törlését is.
+;   - Eltávolításkor kérdés nélkül törli az indító által letöltött játékokat (csak azokat a mappákat,
+;     amelyekben ott az indító marker-fájlja) és az indító által készített asztali parancsikonokat.
+;     A mentések (%APPDATA%\Godot\app_userdata\…) megmaradnak.
 ;
 ; Fordítás (a kiadás-munkafolyamat ezt futtatja Linuxon is):
 ;   makensis -DVERZIO=1.4 -DFORRAS=build/launcher/ParthLauncher.exe parthlauncher.nsi
@@ -78,16 +80,47 @@ Section "ParthLauncher" SecFo
   WriteRegDWORD HKCU "${KULCS}" "NoRepair" 1
 SectionEnd
 
+; Egy játék mappája – csak ha az indító hozta létre (benne a marker-fájl). A .uj / .regi egy félbeszakadt
+; frissítés maradványa (a launcher.gd _install-ja így cseréli a telepítést).
+!macro TorolJatek MAPPA MARKER
+  IfFileExists "$INSTDIR\${MAPPA}\${MARKER}" 0 +2
+    RMDir /r "$INSTDIR\${MAPPA}"
+  IfFileExists "$INSTDIR\${MAPPA}.uj\${MARKER}" 0 +2
+    RMDir /r "$INSTDIR\${MAPPA}.uj"
+  IfFileExists "$INSTDIR\${MAPPA}.regi\${MARKER}" 0 +2
+    RMDir /r "$INSTDIR\${MAPPA}.regi"
+!macroend
+
 Section "Uninstall"
+  ; Az asztali parancsikonok: a launcher a játékok .exe-jére tesz egyet-egyet az asztalra, a játék nevével
+  ; („Birodalom.lnk”, „Kard és Mágia.lnk”, „Állati Balhé.lnk” … – lásd launcher.gd _parancsikon_futtat).
+  ; Csak azt töröljük, amelyik az indító mappájában lévő programra mutat – a játékos más, azonos nevű
+  ; parancsikonját nem. Az asztal helyét a Windows adja meg (OneDrive-os asztalnál is jó). Az indító
+  ; mappáját környezeti változóban adjuk át, így aposztróf vagy ékezet sem rontja el a parancsot.
+  System::Call 'Kernel32::SetEnvironmentVariable(t "PARTH_INDITO", t "$INSTDIR")i'
+  nsExec::Exec `powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "$$i = $$env:PARTH_INDITO.TrimEnd('\') + '\'; $$w = New-Object -ComObject WScript.Shell; Get-ChildItem -LiteralPath ([Environment]::GetFolderPath('Desktop')) -Filter *.lnk | ForEach-Object { $$t = $$w.CreateShortcut($$_.FullName).TargetPath; if ($$t -and $$t.StartsWith($$i, [StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $$_.FullName -Force } }"`
+  Pop $0
+
   Delete "$INSTDIR\ParthLauncher.exe"
   Delete "$INSTDIR\Uninstall.exe"
 
   ; A letöltött játékok az indító mellett laknak; csak azt a mappát
   ; bántjuk, amit maga az indító hozott létre (marker-fájl jelzi).
-  IfFileExists "$INSTDIR\Birodalom\birodalom_launcher.marker" 0 +2
-    RMDir /r "$INSTDIR\Birodalom"
-  IfFileExists "$INSTDIR\Heptarchia\heptarchia_launcher.marker" 0 +2
-    RMDir /r "$INSTDIR\Heptarchia"
+  ; A lista a launcher.gd GAMES táblájának "dir" és "marker" mezőiből (új játéknál ide is fel kell venni).
+  !insertmacro TorolJatek "Birodalom"      "birodalom_launcher.marker"
+  !insertmacro TorolJatek "Heptarchia"     "heptarchia_launcher.marker"
+  !insertmacro TorolJatek "KardEsMagia"    "kard_es_magia_launcher.marker"
+  !insertmacro TorolJatek "AllatiBalhe"    "tollas_vegzet_launcher.marker"
+  !insertmacro TorolJatek "TollasVegzet"   "tollas_vegzet_launcher.marker"
+  !insertmacro TorolJatek "Ebenkarika"     "ebenkarika_launcher.marker"
+  !insertmacro TorolJatek "RumosKocka"     "rumos_kocka_launcher.marker"
+  !insertmacro TorolJatek "Rubicon"        "rubicon_launcher.marker"
+  !insertmacro TorolJatek "EgiFosztogatok" "egi_fosztogatok_launcher.marker"
+  !insertmacro TorolJatek "MerjukMeg"      "merjuk_meg_launcher.marker"
+  !insertmacro TorolJatek "Antiquitas"     "antiquitas_launcher.marker"
+  !insertmacro TorolJatek "Saecula"        "saecula_launcher.marker"
+  !insertmacro TorolJatek "Templomos"      "templomos_launcher.marker"
+  !insertmacro TorolJatek "ParthAI"        "parthai_launcher.marker"
 
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\${NEV}\${NEV}.lnk"

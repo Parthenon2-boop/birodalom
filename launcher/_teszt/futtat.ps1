@@ -17,6 +17,7 @@
 # Ablak: headless, vagy (a képekhez) a képernyőn kívül (--position 20000,20000).
 
 $g = 'C:\Users\student\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'
+if (-not (Test-Path -LiteralPath $g)) { $g = Join-Path $env:USERPROFILE 'Downloads\Godot_4.7.2\Godot_v4.7.2-stable_win64_console.exe' }
 $mappa = Split-Path -Parent $MyInvocation.MyCommand.Path
 $projekt = Split-Path -Parent $mappa
 $homokozo = Join-Path $env:APPDATA 'ParthTeszt'
@@ -40,6 +41,7 @@ $TESZTEK = [ordered]@{
 	'fiok'            = @('res://_teszt/fiok.gd', $false, @('--', '--halozat-nelkul'), '')
 	'dlc'             = @('res://_teszt/dlc.gd', $false, @('--', '--halozat-nelkul'), '')
 	'halozat'         = @('res://_teszt/halozat.gd', $false, @('--', '--halozat-nelkul'), '')
+	'telepites'       = @('res://_teszt/telepites.gd', $false, @('--', '--halozat-nelkul'), '')
 	'kepek'           = @('res://_teszt/kepek.gd', $true, @('--', '--halozat-nelkul', "--kepek=$kepek"), 'mentett')
 	'kepek_mac'       = @('res://_teszt/kepek.gd', $true, @('--', '--halozat-nelkul', '--mac-proba', "--kepek=$kepek"), 'mentett')
 	'indulas_ures'    = @('', $true, @('--quit-after', '900'), '')
@@ -70,6 +72,7 @@ try {
 		$arg = @('--path', $projekt)
 		if ($szkript -ne '') { $arg += @('-s', $szkript) }
 		if ($ablakos) { $arg = @('--position', '20000,20000') + $arg } else { $arg = @('--headless') + $arg }
+		$arg = @('--audio-driver', 'Dummy') + $arg
 		$arg += $extra
 		$p = Start-Process -FilePath $g -ArgumentList $arg -NoNewWindow -PassThru -RedirectStandardOutput $ki -RedirectStandardError "$ki.err"
 		$null = $p.Handle

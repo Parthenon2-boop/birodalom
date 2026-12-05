@@ -315,6 +315,7 @@ var lbl_bar: Label
 var btn_check: Button
 var btn_main: Button
 var btn_torol: Button                # „Játék törlése”: csak ha van mit törölni
+var btn_ikon: Button                 # „Parancsikon az asztalra”: Windowson, telepített játéknál
 var settings: PopupPanel
 var set_fields := {}
 var chk_auto: CheckBox
@@ -598,11 +599,19 @@ func _apply_net_settings() -> void:
 	if http == null: return
 	http.set_https_proxy(proxy_host, proxy_port)
 	http.set_http_proxy(proxy_host, proxy_port)
-	http.set_tls_options(TLSOptions.client_unsafe() if insecure_tls else TLSOptions.client())
+	# a GitHub-letöltések (játék, indító) iskolai hálózat módban ellenőrzés nélkül mennek – ilyenkor
+	# viszont csak SHA-256-tal igazolt csomagot fogadunk el (lásd _letoltes_elokeszit)
+	http.set_tls_options(_github_tls())
 	if http_dlc != null:
 		http_dlc.set_https_proxy(proxy_host, proxy_port)
 		http_dlc.set_http_proxy(proxy_host, proxy_port)
-		http_dlc.set_tls_options(TLSOptions.client_unsafe() if insecure_tls else TLSOptions.client())
+		# a kiegészítők csatornája mindig ellenőrzött: csak a már ismert SHA-256-ú csomag letöltése lazít rajta
+		http_dlc.set_tls_options(TLSOptions.client())
+
+# A GitHubra menő kérések tanúsítvány-beállítása. A fiókszerverhez (Supabase) SOHA nem ezt használjuk:
+# ott a jelszó és a belépés kulcsa utazik, azt csak ellenőrzött kapcsolaton küldjük.
+func _github_tls() -> TLSOptions:
+	return TLSOptions.client_unsafe() if insecure_tls else TLSOptions.client()
 
 # Az indító melletti repo.txt. Soronként:
 #     birodalom=felhasznalonev/tarolonev[@ag]
@@ -902,6 +911,11 @@ func _build_ui() -> void:
 	btn_torol.add_theme_font_size_override("font_size", 16)
 	btn_torol.add_theme_color_override("font_color", S.RED)
 	btn_torol.tooltip_text = "A játék minden fájlját törli a gépről: a telepítést, a mentéseket és az asztali parancsikont"
+	# az asztali parancsikon (újra)készítése – pl. ha korábban törölték
+	btn_ikon = _button(foot, "Parancsikon az asztalra", _parancsikon_gomb)
+	btn_ikon.custom_minimum_size = Vector2(0, 54)
+	btn_ikon.add_theme_font_size_override("font_size", 15)
+	btn_ikon.tooltip_text = "Parancsikont tesz az asztalra, amellyel a játék a launcher nélkül is indítható"
 	# Egyetlen nagy gomb: „Frissítés”, majd ha naprakész, „Indítás”
 	btn_main = _button(foot, "Indítás", _on_main_button)
 	btn_main.custom_minimum_size = Vector2(230, 54)
@@ -1126,6 +1140,8 @@ func _build_settings() -> void:
 	chk.text = "Iskolai / céges hálózat: tanúsítvány-ellenőrzés kikapcsolása"
 	chk.add_theme_color_override("font_color", _popup_text())
 	chk.add_theme_font_size_override("font_size", 15)
+	chk.tooltip_text = "Csak a játékletöltésekre vonatkozik, és ilyenkor csak ellenőrzőösszeggel (SHA-256) igazolt csomag " \
+		+ "települ. A fiókhoz (belépés, kiegészítők) mindig ellenőrzött kapcsolat kell."
 	v.add_child(chk)
 	set_fields["insecure"] = chk
 	# a frissítés beállításai (korábban a főablak alján voltak)
@@ -1225,6 +1241,10 @@ func _refresh_labels() -> void:
 	if btn_torol != null and is_instance_valid(btn_torol):
 		btn_torol.visible = _van_mit_torolni()
 		btn_torol.disabled = busy
+	if btn_ikon != null and is_instance_valid(btn_ikon):
+		# letöltés közben elrejtjük: a haladásjelzőnek kell a hely
+		btn_ikon.visible = OS.get_name() == "Windows" and installed_mode != "source" and installed_version != "" and installed and not busy
+		btn_ikon.disabled = busy
 
 # Belépés nélkül a játék helyett a bejelentkezésre hív a nagy gomb (a letöltés, frissítés belépés nélkül is megy)
 func _login_button_text() -> void:
@@ -1670,13 +1690,52 @@ func _acc_logged_in() -> bool:
 	return _acc_enabled() and (acc_token != "" or str(cfg.get_value("account", "refresh_token", "")) != "")
 
 # Egy kérés a fiókszerverhez: [HTTP-kód (0 = nem sikerült elérni), válasz (Dictionary / Array)]
+# Ha a belépés tokenjével megy (token == acc_token), a token megújításáról is gondoskodik: ha lejárt
+# vagy mindjárt lejár, előbb megújítja; ha a szerver mégis 401-et ad, egyszer megújítja és újrapróbálja.
+# Így a hosszan nyitva hagyott launcher kérései (kiegészítő letöltése, titkos játék linkje, játékidő,
+# kódbeváltás) sem buknak el csak azért, mert az egyórás token közben lejárt.
 func _acc_call(method: int, path: String, body = null, token: String = "") -> Array:
+	var fiok_token := token != "" and token == acc_token
+	if fiok_token and acc_lejar > 0 and Time.get_unix_time_from_system() > acc_lejar - 60:
+		if await _acc_token_megujit(): token = acc_token
+	var r := await _acc_keres(method, path, body, token)
+	if fiok_token and int(r[0]) == 401:
+		if await _acc_token_megujit(): r = await _acc_keres(method, path, body, acc_token)
+	return r
+
+var acc_lejar := 0                   # a token lejárata (unix idő; 0 = nem tudjuk)
+var _acc_megujitas_fut := false
+
+# A token megújítása a munkamenet kulcsával (refresh token). Igazat ad, ha sikerült.
+# Ha épp fut egy megújítás, megvárja, és annak az eredményét használja (a kulcs egyszer használható).
+func _acc_token_megujit() -> bool:
+	if _acc_megujitas_fut:
+		var regi := acc_token
+		while _acc_megujitas_fut: await get_tree().process_frame
+		return acc_token != "" and acc_token != regi
+	var kulcs := acc_refresh_mem if acc_refresh_mem != "" else str(cfg.get_value("account", "refresh_token", ""))
+	if kulcs == "": return false
+	_acc_megujitas_fut = true
+	var r := await _acc_try_refresh(kulcs)
+	if int(r[0]) != 200:
+		# a játék közben megújíthatta (a kulcs egyszer használható): a játéknak átadott frissebbel is próbáljuk
+		var masik := _game_session_refresh_token()
+		if masik != "" and masik != kulcs: r = await _acc_try_refresh(masik)
+	_acc_megujitas_fut = false
+	if int(r[0]) == 200 and r[1] is Dictionary and str((r[1] as Dictionary).get("access_token", "")) != "":
+		_acc_store_session(r[1])
+		return true
+	return false
+
+# A tényleges HTTP-kérés (a tesztek ezt cserélik le). A fiókszerverhez MINDIG ellenőrzött tanúsítvánnyal
+# megyünk – az iskolai hálózat mód (insecure_tls) itt nem számít: jelszó és belépési kulcs utazik rajta.
+func _acc_keres(method: int, path: String, body = null, token: String = "") -> Array:
 	var req := HTTPRequest.new()
 	req.timeout = acc_timeout
 	add_child(req)
 	req.set_https_proxy(proxy_host, proxy_port)
 	req.set_http_proxy(proxy_host, proxy_port)
-	req.set_tls_options(TLSOptions.client_unsafe() if insecure_tls else TLSOptions.client())
+	req.set_tls_options(TLSOptions.client())
 	var headers := ["apikey: " + ACCOUNT_ANON_KEY, "Content-Type: application/json", "User-Agent: ParthLauncher"]
 	if token != "": headers.append("Authorization: Bearer " + token)
 	var err := req.request(ACCOUNT_URL + path, headers, method, "" if body == null else JSON.stringify(body))
@@ -1701,6 +1760,10 @@ func _acc_stay_on() -> bool:
 func _acc_store_session(data: Dictionary) -> void:
 	acc_token = str(data.get("access_token", ""))
 	if str(data.get("refresh_token", "")) != "": acc_refresh_mem = str(data["refresh_token"])
+	# a lejárat: a Supabase „expires_at”-et (unix idő) és „expires_in”-t (másodperc) is küld
+	if int(data.get("expires_at", 0)) > 0: acc_lejar = int(data["expires_at"])
+	elif int(data.get("expires_in", 0)) > 0: acc_lejar = int(Time.get_unix_time_from_system()) + int(data["expires_in"])
+	else: acc_lejar = 0
 	var user: Dictionary = data.get("user", {}) if data.get("user") is Dictionary else {}
 	if not _acc_stay_on():
 		# csak a mostani futásra: a kulcs nem kerül a beállításfájlba
@@ -1736,17 +1799,29 @@ const SESSION_GAMES := {"kard_es_magia": "Kard és Mágia", "tollas_vegzet": "Á
 # Az új változat induláskor átveszi a régi mappa tartalmát, és törli azt.
 const SESSION_REGI := {"tollas_vegzet": "Tollas Végzet"}
 
-# az összes fiók.json-út: az új nevű mappák, és a régi nevűek, ha még léteznek
-func _game_session_paths() -> Array:
+# A fiók.json-utak. Írni (csak_telepitett = true) csak a TELEPÍTETT játékoknak írunk – a titkosak közül is
+# csak annak, amelyikhez a fióknak most is van hozzáférése –, így a nem telepített (vagy titkos) játékoknak
+# nem hozunk létre adatmappát. Olvasáshoz és törléshez (csak_telepitett = false) minden meglévő mappa számít.
+func _game_session_paths(csak_telepitett: bool = false) -> Array:
 	var out := []
 	for key in SESSION_GAMES:
-		if _torolt(str(key)): continue      # a törölt játéknak nem hozunk létre újra adatmappát
-		out.append(_game_session_path(str(SESSION_GAMES[key])))
+		var k := str(key)
+		if csak_telepitett and not _session_kap(k): continue
+		var p := _game_session_path(str(SESSION_GAMES[key]))
+		if csak_telepitett or DirAccess.dir_exists_absolute(p.get_base_dir()): out.append(p)
 	for key in SESSION_REGI:
-		if _torolt(str(key)): continue
+		var k := str(key)
+		if csak_telepitett and not _session_kap(k): continue
 		var p := _game_session_path(str(SESSION_REGI[key]))
 		if DirAccess.dir_exists_absolute(p.get_base_dir()): out.append(p)
 	return out
+
+# Kap-e munkamenetet a játék: telepítve van (és nem törölték), titkos játéknál a fióknak hozzáférése is van
+func _session_kap(key: String) -> bool:
+	if _torolt(key) or _installed_of(key) == "": return false
+	var g := _game_by_key(key)
+	if bool(g.get("titkos", false)) and not _titkos.has(key): return false
+	return true
 
 func _game_session_path(user_dir: String) -> String:
 	return OS.get_user_data_dir().get_base_dir().path_join(user_dir).path_join("fiok.json")
@@ -1761,7 +1836,7 @@ func _write_game_session() -> void:
 		"refresh_token": acc_refresh_mem if acc_refresh_mem != "" else str(cfg.get_value("account", "refresh_token", "")),
 		"mentve": int(Time.get_unix_time_from_system()),
 	}
-	for p: String in _game_session_paths():
+	for p: String in _game_session_paths(true):
 		DirAccess.make_dir_recursive_absolute(p.get_base_dir())
 		var f := FileAccess.open(p, FileAccess.WRITE)
 		if f != null:
@@ -1777,11 +1852,14 @@ func _clear_game_session() -> void:
 # ezért ha a mi kulcsunk már elavult, megnézzük a játéknak átadott fájlban lévő frissebbet is.
 func _acc_refresh() -> void:
 	if not _acc_logged_in(): return
+	# amíg ez fut, a többi kérés nem indít saját megújítást (a kulcs egyszer használható): megvárja ezt
+	_acc_megujitas_fut = true
 	var r := await _acc_try_refresh(str(cfg.get_value("account", "refresh_token", "")))
 	if int(r[0]) != 200:
 		var masik := _game_session_refresh_token()
 		if masik != "" and masik != str(cfg.get_value("account", "refresh_token", "")):
 			r = await _acc_try_refresh(masik)
+	_acc_megujitas_fut = false
 	if int(r[0]) == 200 and r[1] is Dictionary:
 		_acc_store_session(r[1])
 		await _acc_sync()
@@ -2006,6 +2084,7 @@ func _acc_forgot() -> void:
 
 func _acc_logout(silent: bool = false) -> void:
 	acc_token = ""
+	acc_lejar = 0
 	acc_refresh_mem = ""
 	cfg.set_value("account", "refresh_token", "")
 	_clear_game_session()
@@ -2415,30 +2494,51 @@ func _download_dlc(d: Dictionary, url: String = "", version: String = "") -> voi
 	url = str(r["url"])
 	if version == "": version = str(r.get("tag", ""))
 	var dest := _dlc_zip_path(d)
+	# ellenőrzéshez: a szerver megadhatja a csomag méretét és SHA-256-át (ha nem adja, csak a zip épségét nézzük)
+	var meret := int(r.get("size", 0))
+	var sha := str(r.get("sha256", "")).strip_edges().to_lower()
+	var hely := _hely_hiba(meret, [dest.get_base_dir()])
+	if hely != "":
+		dlc_busy = false
+		_status(hely, S.RED)
+		_refresh_dlc()
+		return
 	DirAccess.make_dir_recursive_absolute(dest.get_base_dir())
 	_refresh_dlc()
 	_status("A(z) %s letöltése…" % str(d["name"]))
 	for c in http_dlc.request_completed.get_connections():
 		http_dlc.request_completed.disconnect(c["callable"])
-	http_dlc.request_completed.connect(_on_dlc_downloaded.bind(d, dest, version), CONNECT_ONE_SHOT)
+	http_dlc.request_completed.connect(_on_dlc_downloaded.bind(d, dest, version, meret, sha), CONNECT_ONE_SHOT)
 	http_dlc.download_file = dest + ".tmp"
+	# iskolai hálózat módban csak akkor lazítunk a tanúsítvány-ellenőrzésen, ha a csomag SHA-256-a ismert
+	http_dlc.set_tls_options(TLSOptions.client_unsafe() if insecure_tls and sha != "" else TLSOptions.client())
 	if http_dlc.request(url, ["User-Agent: ParthLauncher"]) != OK:
 		dlc_busy = false
 		http_dlc.download_file = ""
+		http_dlc.set_tls_options(TLSOptions.client())
 		_status("A letöltést nem sikerült elindítani.", S.RED)
 		_refresh_dlc()
 
 func _on_dlc_downloaded(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray, d: Dictionary, dest: String,
-		version: String) -> void:
-	dlc_busy = false
+		version: String, meret: int = 0, sha: String = "") -> void:
 	http_dlc.download_file = ""
+	http_dlc.set_tls_options(TLSOptions.client())
 	var tmp := dest + ".tmp"
 	var zr := ZIPReader.new()
 	var valid := result == HTTPRequest.RESULT_SUCCESS and code < 400 and zr.open(tmp) == OK
 	if valid: zr.close()
-	if not valid:
+	# méret és (ha ismert) SHA-256: a sérült vagy meghamisított csomag nem kerül a helyére
+	var ell_hiba := ""
+	if valid: ell_hiba = await _letoltes_hiba(tmp, meret, sha)
+	dlc_busy = false
+	if not valid or ell_hiba != "":
 		DirAccess.remove_absolute(tmp)
-		_status("A(z) %s letöltése nem sikerült (HTTP %d)." % [str(d["name"]), code], S.RED)
+		if ell_hiba != "":
+			_status("A(z) %s letöltése nem sikerült: %s" % [str(d["name"]), ell_hiba], S.RED)
+		elif result == HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR:
+			_status("A(z) %s letöltése nem sikerült: %s." % [str(d["name"]), _result_text(result)], S.RED)
+		else:
+			_status("A(z) %s letöltése nem sikerült (HTTP %d)." % [str(d["name"]), code], S.RED)
 	else:
 		DirAccess.remove_absolute(dest)
 		DirAccess.rename_absolute(tmp, dest)
@@ -2554,6 +2654,11 @@ func _titkos_frissit() -> void:
 	_titkos = games if games is Dictionary else {}
 	for k in _titkos:
 		if str(_titkos[k]) != "": latest_ver[str(k)] = str(_titkos[k])
+	# a telepített titkos játékok csak most (a hozzáférés ismeretében) kapják meg a munkamenetet
+	for k in _titkos:
+		if _installed_of(str(k)) != "":
+			_write_game_session()
+			break
 	_titkos_lathatosag()
 	_refresh_labels()
 
@@ -2653,6 +2758,7 @@ func _on_release_checked(result: int, code: int, _h: PackedStringArray, body: Pa
 				latest_ver[str(game()["key"])] = str(data.get("tag_name", "?"))
 				remote = {"mode": "release", "version": str(data.get("tag_name", "?")),
 					"url": str(asset.get("browser_download_url", "")), "size": int(asset.get("size", 0)),
+					"name": str(asset.get("name", "")), "sums": _sums_url(data.get("assets", [])),
 					"notes": str(data.get("body", "")), "date": str(data.get("published_at", ""))}
 				busy = false
 				_after_check()
@@ -2881,7 +2987,8 @@ func _check_home_launcher() -> void:
 	var build := int(text.strip_edges())
 	_home_check_running = false
 	if build <= LAUNCHER_BUILD: return
-	home_launcher_asset = asset
+	home_launcher_asset = asset.duplicate()
+	home_launcher_asset["_sums"] = _sums_url((data as Dictionary).get("assets", []))
 	launcher_update = build
 	_refresh_labels()
 	if not auto_update:
@@ -2896,14 +3003,17 @@ func _check_home_launcher() -> void:
 	if busy: return
 	start_launcher_update()
 
-func _fetch_text(url: String) -> String:
+# Egy kis szöveg a GitHubról. biztos = true: az iskolai hálózat módtól függetlenül ellenőrzött tanúsítvánnyal.
+func _fetch_text(url: String, biztos: bool = false) -> String:
 	var req := HTTPRequest.new()
 	req.timeout = 15.0
 	add_child(req)
 	req.set_https_proxy(proxy_host, proxy_port)
 	req.set_http_proxy(proxy_host, proxy_port)
-	req.set_tls_options(TLSOptions.client_unsafe() if insecure_tls else TLSOptions.client())
-	if req.request(url, HEADERS) != OK:
+	req.set_tls_options(TLSOptions.client() if biztos else _github_tls())
+	# a kiadás mellékletei (pl. SHA256SUMS.txt) nem API-válaszok: ott csak a programnevet küldjük
+	var fejlec: Array = ["User-Agent: ParthLauncher"] if url.contains("/releases/download/") else HEADERS
+	if req.request(url, fejlec) != OK:
 		req.queue_free()
 		return ""
 	var r: Array = await req.request_completed
@@ -2911,12 +3021,23 @@ func _fetch_text(url: String) -> String:
 	if int(r[0]) != HTTPRequest.RESULT_SUCCESS or int(r[1]) != 200: return ""
 	return (r[3] as PackedByteArray).get_string_from_utf8()
 
+var _indito_sha := ""                # az indító letöltött csomagjának várt SHA-256-a ("" = nem ismert)
+
 func start_launcher_update() -> void:
 	if busy or home_launcher_asset.is_empty(): return
 	busy = true
 	_refresh_labels()
 	_status("Az indító frissítése – letöltés…")
 	_progress(0, "0%")
+	var elo := await _letoltes_elokeszit(str(home_launcher_asset.get("_sums", "")), str(home_launcher_asset.get("name", "")),
+		int(home_launcher_asset.get("size", 0)), [ProjectSettings.globalize_path("user://"), OS.get_executable_path().get_base_dir()])
+	if str(elo["hiba"]) != "":
+		busy = false
+		_status("Az indító frissítése: " + str(elo["hiba"]), S.RED)
+		_progress(0, "")
+		_refresh_labels()
+		return
+	_indito_sha = str(elo["sha"])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(LAUNCHER_ZIP_TMP))
 	_request(str(home_launcher_asset.get("browser_download_url", "")),
 		_on_launcher_downloaded, LAUNCHER_ZIP_TMP)
@@ -2928,6 +3049,15 @@ func _on_launcher_downloaded(result: int, code: int, _h: PackedStringArray, _b: 
 	busy = false
 	if result != HTTPRequest.RESULT_SUCCESS or code >= 400:
 		_status("Az indító letöltése nem sikerült (%s)." % (("HTTP %d" % code) if result == HTTPRequest.RESULT_SUCCESS else _result_text(result)), S.RED)
+		_refresh_labels()
+		return
+	busy = true
+	_status("A letöltés ellenőrzése…")
+	var ell := await _letoltes_hiba(ProjectSettings.globalize_path(LAUNCHER_ZIP_TMP), int(home_launcher_asset.get("size", 0)), _indito_sha)
+	busy = false
+	if ell != "":
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(LAUNCHER_ZIP_TMP))
+		_status("Az indító frissítése nem sikerült: " + ell, S.RED)
 		_refresh_labels()
 		return
 	_status("Kicsomagolás…")
@@ -3070,7 +3200,7 @@ func _probe(url: String, method: int = HTTPClient.METHOD_HEAD) -> String:
 	add_child(probe)
 	probe.set_https_proxy(proxy_host, proxy_port)
 	probe.set_http_proxy(proxy_host, proxy_port)
-	probe.set_tls_options(TLSOptions.client_unsafe() if insecure_tls else TLSOptions.client())
+	probe.set_tls_options(_github_tls())       # csak a GitHub-címeket vizsgálja, adatot nem használ fel
 	var err := probe.request(url, HEADERS, method)
 	if err != OK:
 		probe.queue_free()
@@ -3082,6 +3212,102 @@ func _probe(url: String, method: int = HTTPClient.METHOD_HEAD) -> String:
 	if result != HTTPRequest.RESULT_SUCCESS: return "NEM ÉRHETŐ EL – " + _result_text(result)
 	if code >= 400: return "elérhető, de HTTP %d" % code
 	return "rendben (HTTP %d)" % code
+
+# ── A letöltések ellenőrzése ──────────────────────────────────
+# Minden letöltött csomagnál megnézzük, hogy annyi bájt jött-e, amennyit a GitHub (vagy a szerver) mond.
+# Ha a kiadásban van SHA256SUMS.txt melléklet (a `sha256sum` kimenete: „<64 hexa>  <fájlnév>” soronként),
+# a csomag SHA-256-ját is összevetjük vele; ha nincs ilyen melléklet, ezt csendben kihagyjuk.
+# Iskolai hálózat módban (kikapcsolt tanúsítvány-ellenőrzés) viszont csak igazolt csomagot fogadunk el.
+
+const SHA_LISTA := "SHA256SUMS.txt"
+const HELY_SZORZO := 2.5            # a csomag méretének ennyiszerese kell szabadon (zip + kibontva + tartalék)
+
+# A kiadás ellenőrzőösszeg-listájának címe ("" ha nincs ilyen melléklete)
+static func _sums_url(assets: Variant) -> String:
+	if not assets is Array: return ""
+	for a in assets:
+		if a is Dictionary and str(a.get("name", "")).to_lower() == SHA_LISTA.to_lower():
+			return str(a.get("browser_download_url", ""))
+	return ""
+
+# A fájl SHA-256-a a listából ("" ha nincs benne). A név előtt „*” (bináris jel) vagy mappa is állhat.
+static func _sha_a_listabol(text: String, nev: String) -> String:
+	if nev == "": return ""
+	var re := RegEx.create_from_string("^([0-9a-fA-F]{64})\\s+\\*?(.+)$")
+	for sor in text.split("\n"):
+		var m := re.search(sor.strip_edges())
+		if m != null and m.get_string(2).strip_edges().replace("\\", "/").get_file() == nev:
+			return m.get_string(1).to_lower()
+	return ""
+
+# A letöltés előtti ellenőrzések: {"sha": várt SHA-256 ("" = nem ismert), "hiba": "" vagy a hibaüzenet}
+#   sums_url: a kiadás SHA256SUMS.txt-je ("" = nincs); nev: a letöltendő melléklet neve;
+#   meret: a várt méret (0 = nem ismert); helyek: ezeken a meghajtókon kell szabad hely; ismert: már tudott SHA-256
+func _letoltes_elokeszit(sums_url: String, nev: String, meret: int, helyek: Array, ismert: String = "") -> Dictionary:
+	var sha := ismert.strip_edges().to_lower()
+	if sha == "" and sums_url != "":
+		# a listát lehetőleg ellenőrzött kapcsolaton kérjük (iskolai hálózat módban ez az igazolás alapja)
+		var text := await _fetch_text(sums_url, true)
+		if text == "" and insecure_tls: text = await _fetch_text(sums_url)
+		if text == "":
+			return {"sha": "", "hiba": "Az ellenőrzőösszeg-listát (%s) nem sikerült letölteni. Próbáld újra!" % SHA_LISTA}
+		sha = _sha_a_listabol(text, nev)
+	if insecure_tls and sha == "":
+		# A régebbi kiadásokban még nincs SHA256SUMS.txt: ilyenkor (mint korábban) a méret-ellenőrzéssel engedjük,
+		# de szólunk, hogy ez a csomag nincs igazolva. Az új kiadásoknál már van lista, ott a SHA-256 kötelező.
+		_status("Figyelem: iskolai hálózat módban ez a csomag ellenőrzőösszeg nélkül jön (csak a méretét ellenőrzöm).", S.GOLD_LIGHT)
+		return {"sha": "", "hiba": "", "igazolatlan": true}
+	var hely := _hely_hiba(meret, helyek)
+	if hely != "": return {"sha": sha, "hiba": hely}
+	return {"sha": sha, "hiba": ""}
+
+# Szabad hely a mappa meghajtóján (ha a mappa még nincs meg, a legközelebbi létező szülőjén); -1 = nem tudjuk
+func _szabad_hely(path: String) -> int:
+	var p := path.replace("\\", "/")
+	while p != "" and not DirAccess.dir_exists_absolute(p):
+		var szulo := p.get_base_dir()
+		if szulo == p: break
+		p = szulo
+	var d := DirAccess.open(p)
+	if d == null: return -1
+	var s := d.get_space_left()
+	return s if s > 0 else -1
+
+# "" ha van elég hely (a méret HELY_SZORZO-szorosa) minden megadott helyen, különben a hibaüzenet
+func _hely_hiba(meret: int, helyek: Array) -> String:
+	if meret <= 0: return ""
+	var kell := int(meret * HELY_SZORZO)
+	for p in helyek:
+		var szabad := _szabad_hely(str(p))
+		if szabad >= 0 and szabad < kell:
+			return "Nincs elég szabad hely a lemezen: a letöltéshez és a kicsomagoláshoz kb. %s kell, de csak %s szabad (%s). Szabadíts fel helyet, és próbáld újra." \
+				% [String.humanize_size(kell), String.humanize_size(szabad), str(p)]
+	return ""
+
+# A letöltött fájl ellenőrzése: méret (ha ismert) és SHA-256 (ha ismert). "" = rendben, különben a hibaüzenet.
+# A hash-t darabonként (1 MB) számoljuk, közben a felület is frissülhet.
+func _letoltes_hiba(path: String, meret: int, sha: String) -> String:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null: return "a letöltött fájlt nem találom."
+	var hossz := f.get_length()
+	if meret > 0 and hossz != meret:
+		f.close()
+		return "a letöltés hiányos vagy sérült (%s helyett %s érkezett). Próbáld újra!" % [
+			String.humanize_size(meret), String.humanize_size(hossz)]
+	if sha == "":
+		f.close()
+		return ""
+	var hc := HashingContext.new()
+	hc.start(HashingContext.HASH_SHA256)
+	var n := 0
+	while f.get_position() < hossz:
+		hc.update(f.get_buffer(1 << 20))
+		n += 1
+		if n % 16 == 0 and is_inside_tree(): await get_tree().process_frame
+	f.close()
+	if hc.finish().hex_encode() != sha.to_lower():
+		return "a letöltött csomag ellenőrzőösszege (SHA-256) nem egyezik – sérült vagy meghamisított fájl, ezért nem telepítem. Próbáld újra!"
+	return ""
 
 # ── Letöltés és telepítés ─────────────────────────────────────
 
@@ -3107,6 +3333,18 @@ func start_update() -> void:
 			return
 		remote["url"] = str(d["url"])
 		remote["version"] = str(d.get("tag", remote["version"]))
+		remote["size"] = int(d.get("size", remote.get("size", 0)))
+		remote["sha256"] = str(d.get("sha256", "")).strip_edges().to_lower()
+	# ellenőrzőösszeg (ha a kiadásban van SHA256SUMS.txt), iskolai hálózat mód, szabad hely
+	var elo := await _letoltes_elokeszit(str(remote.get("sums", "")), str(remote.get("name", "")),
+		int(remote.get("size", 0)), [install_dir, ProjectSettings.globalize_path("user://")], str(remote.get("sha256", "")))
+	if str(elo["hiba"]) != "":
+		busy = false
+		_status(str(elo["hiba"]), S.RED)
+		_progress(0, "")
+		_refresh_labels()
+		return
+	remote["sha256"] = str(elo["sha"])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_zip_tmp()))
 	_request(str(remote["url"]), _on_downloaded, _zip_tmp())
 	set_process(true)
@@ -3114,10 +3352,13 @@ func start_update() -> void:
 const LETOLTES_ELAKAD := 45.0      # ennyi másodperc adat nélkül = megakadt a letöltés
 var _utolso_bajt := -1
 var _allo_ido := 0.0
+const SEBESSEG_ABLAK := 5000         # ms: ennyi idő mintáiból számolunk sebességet (mozgóátlag)
+var _minta: Array = []               # [idő (ms), letöltött bájt] az utolsó néhány másodpercből
 
 func _process(delta: float) -> void:
 	if not busy or http == null or http.download_file == "":
 		_utolso_bajt = -1
+		_minta.clear()
 		return
 	var total: int = http.get_body_size()
 	var got: int = http.get_downloaded_bytes()
@@ -3134,10 +3375,32 @@ func _process(delta: float) -> void:
 			var h: Callable = http.request_completed.get_connections()[0]["callable"] if not http.request_completed.get_connections().is_empty() else Callable()
 			if h.is_valid(): h.call(HTTPRequest.RESULT_TIMEOUT, 0, PackedStringArray(), PackedByteArray())
 			return
+	# sebesség az utolsó SEBESSEG_ABLAK ms alapján, és ebből a hátralévő idő
+	var most := Time.get_ticks_msec()
+	_minta.append([most, got])
+	while _minta.size() > 2 and most - int(_minta[0][0]) > SEBESSEG_ABLAK: _minta.pop_front()
+	var seb := 0.0
+	var eltelt := most - int(_minta[0][0])
+	if eltelt >= 800: seb = (got - int(_minta[0][1])) * 1000.0 / eltelt
+	var hatra := ""
+	if seb > 0.0 and total > got: hatra = _ido_szoveg((total - got) / seb)
+	var reszlet := ""
+	if seb > 0.0:
+		reszlet = " · %s/s" % String.humanize_size(int(seb))
+		if hatra != "": reszlet += " · még kb. " + hatra
 	if total > 0:
 		_progress(got * 100.0 / total, "%.1f / %.1f MB" % [got / 1048576.0, total / 1048576.0])
+		if reszlet != "": _status("Letöltés: %.1f / %.1f MB%s" % [got / 1048576.0, total / 1048576.0, reszlet])
 	elif got > 0:
 		_progress(0, "%.1f MB" % (got / 1048576.0))
+		if reszlet != "": _status("Letöltés: %.1f MB%s" % [got / 1048576.0, reszlet])
+
+# Hátralévő idő olvashatóan: „40 mp”, „3 perc 10 mp”, „1 óra 5 perc”
+static func _ido_szoveg(mp: float) -> String:
+	var s := int(ceil(mp))
+	if s < 60: return "%d mp" % maxi(s, 1)
+	if s < 3600: return "%d perc %d mp" % [s / 60, s % 60] if s < 600 else "%d perc" % int(round(s / 60.0))
+	return "%d óra %d perc" % [s / 3600, (s % 3600) / 60]
 
 func _on_downloaded(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
 	set_process(false)
@@ -3149,10 +3412,22 @@ func _on_downloaded(result: int, code: int, _h: PackedStringArray, _b: PackedByt
 		_status("A letöltés nem sikerült (%s). Próbáld újra – ha megint elakad, nyomd meg a „Hálózati vizsgálat” gombot!" % ok_szoveg, S.RED)
 		_refresh_labels()
 		return
+	# a letöltés ellenőrzése: a méret (a GitHub szerint) és – ha a kiadásban van SHA256SUMS.txt – a SHA-256
+	_progress(100, "ellenőrzés…")
+	_status("A letöltés ellenőrzése…")
+	var ell := await _letoltes_hiba(ProjectSettings.globalize_path(_zip_tmp()), int(remote.get("size", 0)), str(remote.get("sha256", "")))
+	if ell != "":
+		busy = false
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_zip_tmp()))
+		_status("A letöltés nem sikerült: " + ell, S.RED)
+		_progress(0, "")
+		_refresh_labels()
+		return
 	_progress(100, "kicsomagolás…")
 	_status("Kicsomagolás…")
 	await get_tree().process_frame
 	var err := _install(ProjectSettings.globalize_path(_zip_tmp()))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_zip_tmp()))
 	busy = false
 	if err != "":
 		_status(err, S.RED)
@@ -3160,12 +3435,12 @@ func _on_downloaded(result: int, code: int, _h: PackedStringArray, _b: PackedByt
 		installed_version = str(remote["version"])
 		installed_mode = str(remote["mode"])
 		_fix_mac_permissions()
-		_asztali_parancsikon()
-		# ha korábban törölték, újra a teljes jogú játékok közé kerül (fiók.json is jár neki)
+		_asztali_parancsikon("telepites")
+		# ha korábban törölték, újra a teljes jogú játékok közé kerül
 		if _torolt(str(game()["key"])):
 			cfg.erase_section_key("torolt", str(game()["key"]))
-			_write_game_session()
 		_save_cfg()
+		_write_game_session()        # a frissen telepített játék is megkapja a fiókot (fiók.json)
 		_status("Kész: a %s változat telepítve. Indíthatod a játékot!" % installed_version, S.GREEN)
 		_progress(100, "kész")
 		if installed_mode == "source":
@@ -3207,78 +3482,221 @@ func _import_done() -> void:
 	if auto_play: _auto_launch()
 
 # A csomag kibontása a telepítési mappába. Hibaüzenetet ad vissza ("" = rendben).
+# A csere „egyben” történik: előbb a <mappa>.uj mappába bontjuk ki, megnézzük, hogy benne van-e a játék
+# programja, és csak utána cseréljük: régi → <mappa>.regi, új → <mappa>, végül a .regi törlése. Ha bármi
+# hiba van, a régi telepítés érintetlen marad (a játék tovább indítható), az ideiglenes mappa törlődik.
 func _install(zip_path: String) -> String:
 	var marker := str(game()["marker"])
-	# a korábbi telepítés törlése (csak ha az indító hozta létre)
-	if DirAccess.dir_exists_absolute(install_dir):
-		if FileAccess.file_exists(install_dir.path_join(marker)):
-			_rm_tree(install_dir)
-		elif not _dir_empty(install_dir):
-			return "A telepítési mappa nem üres, és nem az indító hozta létre: %s" % install_dir
-	var err := _extract_zip(zip_path, install_dir)
-	if err != "": return err
-	var m := FileAccess.open(install_dir.path_join(marker), FileAccess.WRITE)
-	if m: m.store_string("ParthLauncher – ezt a mappát az indító kezeli.\n")
-	DirAccess.remove_absolute(zip_path)
+	var cel := install_dir.rstrip("/\\")
+	var uj := cel + ".uj"
+	var regi := cel + ".regi"
+	# egy korábban félbeszakadt csere maradványa: ha a régi telepítés már félre volt téve, de az új nem
+	# került a helyére, visszatesszük; a megmaradt .regi / .uj mappát töröljük
+	if not DirAccess.dir_exists_absolute(cel) and FileAccess.file_exists(regi.path_join(marker)):
+		DirAccess.rename_absolute(regi, cel)
+	for p in [uj, regi]:
+		if DirAccess.dir_exists_absolute(p) and FileAccess.file_exists(p.path_join(marker)): _rm_sajat_mappa(p, marker)
+	if DirAccess.dir_exists_absolute(uj) or DirAccess.dir_exists_absolute(regi):
+		return "A telepítés melletti „%s” vagy „%s” mappa nem az indítóé – nevezd át vagy töröld, és próbáld újra." % [uj.get_file(), regi.get_file()]
+	var regi_van := false
+	if DirAccess.dir_exists_absolute(cel):
+		if FileAccess.file_exists(cel.path_join(marker)):
+			regi_van = true
+		elif not _dir_empty(cel):
+			return "A telepítési mappa nem üres, és nem az indító hozta létre: %s" % cel
+	var err := _extract_zip(zip_path, uj)
+	if err == "" and _game_exe_in(uj) == "" and _game_project_in(uj) == "":
+		err = "A letöltött csomagban nincs meg a játék programja – nem telepítem. A régi változat megmaradt."
+	if err == "":
+		var m := FileAccess.open(uj.path_join(marker), FileAccess.WRITE)
+		if m == null: err = "Nem sikerült írni a telepítési mappába: %s" % uj
+		else:
+			m.store_string("ParthLauncher – ezt a mappát az indító kezeli.\n")
+			m.close()
+	if err != "":
+		_rm_sajat_mappa(uj, marker)
+		return err
+	if regi_van:
+		# Ha a játék fut, nem cserélünk. A futó .exe-t a Windows írásra nem engedi megnyitni (átnevezni viszont
+		# igen, ezért ezt külön nézzük); ha más program fogja valamelyik fájlját, a mappa átnevezése bukik el.
+		if _fut_a_jatek(cel) or DirAccess.rename_absolute(cel, regi) != OK:
+			_rm_sajat_mappa(uj, marker)
+			return "A játék most nem frissíthető, mert a fájljai használatban vannak – valószínűleg még fut. " \
+				+ "Zárd be a játékot, és próbáld újra. (A régi változat megmaradt.)"
+	elif DirAccess.dir_exists_absolute(cel):
+		DirAccess.remove_absolute(cel)          # üres mappa: egyszerűen a helyére kerül az új
+	if DirAccess.rename_absolute(uj, cel) != OK:
+		if regi_van: DirAccess.rename_absolute(regi, cel)       # vissza a régit
+		_rm_sajat_mappa(uj, marker)
+		return "Az új változatot nem sikerült a helyére tenni (%s). A régi változat megmaradt." % cel
+	if regi_van:
+		# ha valami mégis bent maradt (pl. víruskereső fogja), a marker is marad: a következő telepítés eltakarítja
+		_rm_sajat_mappa(regi, marker)
 	return ""
 
+# Windows: fut-e a mappában lévő játék? A futó program fájlját nem lehet írásra megnyitni.
+func _fut_a_jatek(dir_path: String) -> bool:
+	if OS.get_name() != "Windows": return false
+	var exe := _game_exe_in(dir_path)
+	if exe == "": return false
+	var f := FileAccess.open(exe, FileAccess.READ_WRITE)
+	if f == null: return true
+	f.close()
+	return false
+
+# Az indító saját (.uj / .regi) mappájának törlése úgy, hogy a marker-fájl az utolsó legyen: ha valami
+# bent ragad, a mappa továbbra is az indítóénak látszik, és később eltakarítható.
+func _rm_sajat_mappa(path: String, marker: String) -> void:
+	var d := DirAccess.open(path)
+	if d == null: return
+	d.include_hidden = true
+	for sub in d.get_directories():
+		if d.is_link(sub): DirAccess.remove_absolute(path.path_join(sub))
+		else: _rm_tree_biztos(path.path_join(sub))
+	for f in d.get_files():
+		if f != marker: DirAccess.remove_absolute(path.path_join(f))
+	var maradt := DirAccess.open(path)
+	if maradt == null: return
+	maradt.include_hidden = true
+	var fajlok := Array(maradt.get_files())
+	if maradt.get_directories().is_empty() and (fajlok.is_empty() or fajlok == [marker]):
+		DirAccess.remove_absolute(path.path_join(marker))
+		DirAccess.remove_absolute(path)
+
 # Windows: az első telepítéskor parancsikon kerül az asztalra a játék .exe-jére (a játék saját ikonjával),
-# így a launcher nélkül is indítható. Csak egyszer hozzuk létre: ha a játékos törli, frissítéskor nem tesszük
-# vissza. Az asztal helyét a Windows adja meg (OneDrive-os asztalnál is jó); a nevet és az utakat kódolva adjuk
-# át (UTF-16LE, base64), így az ékezetek és az idézőjelek nem sérülnek.
-func _asztali_parancsikon() -> void:
-	if OS.get_name() != "Windows" or installed_mode == "source": return
+# így a launcher nélkül is indítható. Az asztal helyét a Windows adja meg (OneDrive-os asztalnál is jó); a nevet
+# és az utakat kódolva adjuk át (UTF-16LE, base64), így az ékezetek és az idézőjelek nem sérülnek.
+# A PowerShellt MEGVÁRJUK, és a jelet csak akkor tesszük ki, ha a .lnk tényleg ott van az asztalon.
+# A „parancsikon_<kulcs>” jel értékei:
+#   "2"  – elkészült és ellenőriztük: ha a játékos törli, nem tesszük vissza (csak a gombbal kérhető újra)
+#   true – egy régebbi indító tette ki, ellenőrzés nélkül: induláskor EGYSZER még megpróbáljuk
+#   "1"  – megpróbáltuk, de nem sikerült: induláskor nem próbálkozunk újra (telepítéskor és a gombbal igen)
+const PARANCSIKON_KESZ := "2"
+const PARANCSIKON_PROBALT := "1"
+
+# mod: "indulas" (induláskor, a telepített játékokhoz), "telepites" (letöltés után), "kezi" (a gomb).
+# Igazat ad, ha a parancsikon a végén ott van az asztalon.
+func _asztali_parancsikon(mod: String = "telepites") -> bool:
+	var feladat := _parancsikon_feladat(mod)
+	if feladat.is_empty(): return false
+	var eredmeny := _parancsikon_futtat([feladat])
+	return _parancsikon_eredmeny(feladat, eredmeny)
+
+# Mit kell tenni a kiválasztott játék parancsikonjával? {} = semmit; különben {kulcs, nev, cel, letrehoz}
+func _parancsikon_feladat(mod: String) -> Dictionary:
+	if OS.get_name() != "Windows" or installed_mode == "source": return {}
 	var g := game()
 	var kulcs := "parancsikon_" + str(g["key"])
-	var kesz := bool(cfg.get_value("state", kulcs, false))
 	var cel := _game_exe()
-	if cel == "": return
-	# ha már elkészült, csak akkor nyúlunk hozzá, ha a játék exe-je máshová került (átnevezett mappa vagy
-	# exe), és a parancsikon még az asztalon van – a játékos által törölt parancsikont nem tesszük vissza
-	if kesz and str(cfg.get_value("state", kulcs + "_cel", "")) == cel: return
-	var mappa := cel.get_base_dir().replace("/", "\\")
-	var exe := cel.replace("/", "\\")
-	var nev := str(g.get("label", str(g["name"]).capitalize()))
-	var q := func(s: String) -> String: return "'" + s.replace("'", "''") + "'"
-	var ps: String = "$l = Join-Path ([Environment]::GetFolderPath('Desktop')) " + q.call(nev + ".lnk") + "; " \
-		+ ("if (-not (Test-Path -LiteralPath $l)) { exit }; " if kesz else "") \
-		+ "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($l); " \
-		+ "$s.TargetPath = " + q.call(exe) + "; " \
-		+ "$s.WorkingDirectory = " + q.call(mappa) + "; " \
-		+ "$s.IconLocation = " + q.call(exe + ",0") + "; " \
-		+ "$s.Description = " + q.call(nev) + "; $s.Save()"
-	var encoded := Marshalls.raw_to_base64(ps.to_utf16_buffer())
-	OS.create_process("powershell.exe", ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", encoded], false)
-	cfg.set_value("state", kulcs, true)
-	cfg.set_value("state", kulcs + "_cel", cel)
+	if cel == "": return {}
+	var jel: Variant = cfg.get_value("state", kulcs, "")        # "" = még sosem próbáltuk
+	var igazolt := str(jel) == PARANCSIKON_KESZ
+	var feladat := {"kulcs": kulcs, "nev": _label_of(g), "cel": cel, "letrehoz": true}
+	if mod == "kezi": return feladat
+	if igazolt:
+		# kész: csak akkor nyúlunk hozzá, ha a játék exe-je máshová került, és a parancsikon még az asztalon
+		# van – a játékos által törölt parancsikont nem tesszük vissza
+		if str(cfg.get_value("state", kulcs + "_cel", "")) == cel: return {}
+		feladat["letrehoz"] = false
+		return feladat
+	if mod == "indulas" and str(jel) == PARANCSIKON_PROBALT: return {}
+	return feladat
 
-# Induláskor a már korábban telepített játékok is megkapják (egyszer) az asztali parancsikont –
-# különben csak a következő játékfrissítéskor kerülne ki.
+# A feladatok egyetlen (megvárt) PowerShell-futásban; az eredmény: jel kulcsa -> ott van-e a parancsikon
+func _parancsikon_futtat(feladatok: Array) -> Dictionary:
+	var q := func(s: String) -> String: return "'" + s.replace("'", "''") + "'"
+	var asztal: String = "([Environment]::GetFolderPath('Desktop'))" if proba_asztal == "" else q.call(proba_asztal)
+	var ps := "$ErrorActionPreference = 'SilentlyContinue'; $d = " + asztal + "; $w = New-Object -ComObject WScript.Shell\n"
+	for f: Dictionary in feladatok:
+		var cel := str(f["cel"])
+		var exe := cel.replace("/", "\\")
+		var nev := str(f["nev"])
+		ps += "$l = Join-Path $d " + q.call(nev + ".lnk") + "; " \
+			+ ("" if bool(f["letrehoz"]) else "if (Test-Path -LiteralPath $l) { ") \
+			+ "try { $s = $w.CreateShortcut($l); " \
+			+ "$s.TargetPath = " + q.call(exe) + "; " \
+			+ "$s.WorkingDirectory = " + q.call(cel.get_base_dir().replace("/", "\\")) + "; " \
+			+ "$s.IconLocation = " + q.call(exe + ",0") + "; " \
+			+ "$s.Description = " + q.call(nev) + "; $s.Save() } catch {}" \
+			+ ("" if bool(f["letrehoz"]) else " }") + "; " \
+			+ "if (Test-Path -LiteralPath $l) { 'VAN " + str(f["kulcs"]) + "' } else { 'NINCS " + str(f["kulcs"]) + "' }\n"
+	var ki: Array = []
+	OS.execute("powershell.exe", ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand",
+		Marshalls.raw_to_base64(ps.to_utf16_buffer())], ki, true)
+	var out := {}
+	for sor in "\n".join(PackedStringArray(ki)).split("\n"):
+		var t := sor.strip_edges()
+		if t.begins_with("VAN "): out[t.substr(4)] = true
+		elif t.begins_with("NINCS "): out[t.substr(6)] = false
+	return out
+
+# A jel beállítása a futás eredménye alapján; igazat ad, ha a parancsikon ott van
+func _parancsikon_eredmeny(feladat: Dictionary, eredmeny: Dictionary) -> bool:
+	var kulcs := str(feladat["kulcs"])
+	var van := bool(eredmeny.get(kulcs, false))
+	if van:
+		cfg.set_value("state", kulcs, PARANCSIKON_KESZ)
+		cfg.set_value("state", kulcs + "_cel", str(feladat["cel"]))
+	elif bool(feladat["letrehoz"]):
+		cfg.set_value("state", kulcs, PARANCSIKON_PROBALT)       # nem sikerült: induláskor nem erőltetjük
+	else:
+		# a már elkészült parancsikont a játékos törölte: így marad, csak az új helyet jegyezzük meg
+		cfg.set_value("state", kulcs + "_cel", str(feladat["cel"]))
+	return van
+
+# Induláskor a már korábban telepített játékok is megkapják (egyszer) az asztali parancsikont – különben csak
+# a következő játékfrissítéskor kerülne ki –, és a régebbi indító által ellenőrzés nélkül „késznek” jelölt,
+# de hiányzó parancsikont is egyszer újra megpróbáljuk. Egyetlen PowerShell-futás az összeshez.
 func _parancsikonok_a_telepitettekhez() -> void:
 	if OS.get_name() != "Windows" or OS.has_feature("editor"): return
 	var eredeti := game_idx
-	var volt := false
+	var feladatok: Array = []
 	for i in range(GAMES.size()):
 		_load_game(i)
 		if installed_version != "" and _game_installed():
-			_asztali_parancsikon()
-			volt = true
+			var f := _parancsikon_feladat("indulas")
+			if not f.is_empty(): feladatok.append(f)
 	_load_game(eredeti)
-	if volt: cfg.save(CFG_PATH)
+	if feladatok.is_empty(): return
+	var eredmeny := _parancsikon_futtat(feladatok)
+	for f: Dictionary in feladatok: _parancsikon_eredmeny(f, eredmeny)
+	cfg.save(CFG_PATH)
+
+# A játék oldalán lévő „Parancsikon az asztalra” gomb: akkor is elkészíti, ha korábban törölték
+func _parancsikon_gomb() -> void:
+	if busy or not _game_installed(): return
+	if _asztali_parancsikon("kezi"):
+		_status("A(z) %s parancsikonja az asztalon van." % _label_of(game()), S.GREEN)
+	else:
+		_status("A parancsikont nem sikerült az asztalra tenni.", S.RED)
+	cfg.save(CFG_PATH)
 
 # Egy zip kibontása a megadott mappába ("" = rendben)
+# Biztonság („zip-slip”): a csomag egyetlen fájlja sem kerülhet a célmappán kívülre – a teljes (abszolút)
+# utat, a meghajtóbetűt és a „..” részt tartalmazó bejegyzés miatt az egész csomagot elutasítjuk, még
+# mielőtt bármit kiírnánk.
 func _extract_zip(zip_path: String, dest: String) -> String:
 	var zr := ZIPReader.new()
 	if zr.open(zip_path) != OK: return "A letöltött csomagot nem sikerült megnyitni."
 	var files := zr.get_files()
-	if files.is_empty(): return "A letöltött csomag üres."
+	if files.is_empty():
+		zr.close()
+		return "A letöltött csomag üres."
 	var strip := _common_prefix(files)
-	DirAccess.make_dir_recursive_absolute(dest)
+	var gyoker := dest.replace("\\", "/").simplify_path().rstrip("/")
+	var celok := {}                      # zip-bejegyzés -> a kiírandó fájl teljes útja
 	for f in files:
 		if f.ends_with("/"): continue
 		var rel: String = f.substr(strip.length())
 		if rel == "": continue
-		var target := dest.path_join(rel)
+		var target := _zip_cel(gyoker, f, rel)
+		if target == "":
+			zr.close()
+			return "A letöltött csomag hibás (szabálytalan fájlnév: %s) – nem bontom ki." % f.left(120)
+		celok[f] = target
+	DirAccess.make_dir_recursive_absolute(dest)
+	for f in celok:
+		var target: String = celok[f]
 		DirAccess.make_dir_recursive_absolute(target.get_base_dir())
 		var out := FileAccess.open(target, FileAccess.WRITE)
 		if out == null:
@@ -3288,6 +3706,17 @@ func _extract_zip(zip_path: String, dest: String) -> String:
 		out.close()
 	zr.close()
 	return ""
+
+# Egy zip-bejegyzés célútja a gyökérmappán belül, vagy "" ha kivezetne belőle (abszolút út, meghajtó, „..”).
+static func _zip_cel(gyoker: String, bejegyzes: String, rel: String) -> String:
+	for ut in [bejegyzes, rel]:
+		var n := str(ut).replace("\\", "/")
+		if n.begins_with("/") or n.contains(":"): return ""
+		for resz in n.split("/"):
+			if resz == "..": return ""
+	var target := gyoker.path_join(rel.replace("\\", "/")).simplify_path()
+	if not target.begins_with(gyoker + "/"): return ""
+	return target
 
 # A GitHub zip-jei egy közös mappával kezdődnek (pl. "birodalom-abc1234/") – ezt vágjuk le.
 # FONTOS: a macOS-csomagban minden fájl a „…app/” mappában van – az a program maga,
@@ -3488,11 +3917,14 @@ func _find_file(dir_path: String, matcher: Callable, depth: int = 3) -> String:
 	return ""
 
 func _game_exe() -> String:
+	return _game_exe_in(install_dir)
+
+func _game_exe_in(dir_path: String) -> String:
 	if _is_mac():
-		var app := _find_app(install_dir)
+		var app := _find_app(dir_path)
 		return app.path_join("Contents/MacOS").path_join(_mac_binary(app)) if app != "" else ""
 	# A konzolos segédprogram (…console.exe) mellette van, azt nem indítjuk.
-	return _find_file(install_dir, func(f: String):
+	return _find_file(dir_path, func(f: String):
 		return f.ends_with(".exe") and not f.to_lower().contains("unins") \
 			and not f.to_lower().contains("console"))
 
@@ -3526,7 +3958,10 @@ func _fix_mac_permissions() -> void:
 	OS.execute("/usr/bin/xattr", ["-dr", "com.apple.quarantine", app])
 
 func _game_project() -> String:
-	var p := _find_file(install_dir, func(f: String): return f == "project.godot")
+	return _game_project_in(install_dir)
+
+func _game_project_in(dir_path: String) -> String:
+	var p := _find_file(dir_path, func(f: String): return f == "project.godot")
 	return p.get_base_dir() if p != "" else ""
 
 func _game_installed() -> bool:
