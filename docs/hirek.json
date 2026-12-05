@@ -1,5 +1,17 @@
 [
 	{
+		"cim": "Új játék: Mérjük Meg! – becslős kvízműsor",
+		"cimke": "Mérjük Meg!",
+		"szoveg": "Megjelent a Mérjük Meg!, egy becslős kvízműsor 3–8 versenyzőnek, a világ legfurcsább mértékegységeivel. Hány teniszlabda magas egy zsiráf? Hány tégla nehéz egy víziló? Mindenki titokban tippel, aztán a legjobbnak hitt táblára teszi a jelölőjét – pont jár a legközelebbi tippért és a jó jelölésért is. 688 kérdés, gép ellen, egy gépen többen vagy online szobakóddal, a böngészőben (parthlauncher.hu/merjuk-meg.html).",
+		"cim_en": "New game: Mérjük Meg! – an estimation quiz show",
+		"szoveg_en": "Mérjük Meg! is out: an estimation quiz show for 3–8 contestants with the weirdest units in the world. How many tennis balls tall is a giraffe? How many bricks heavy is a hippo? Everyone guesses in secret, then puts their token on the board they trust most – points for the closest guess and for a good token. 688 questions, against the computer, several players on one device or online with a room code, in the browser (parthlauncher.hu/merjuk-meg.html).",
+		"cim_de": "Neues Spiel: Mérjük Meg! – eine Schätz-Quizshow",
+		"szoveg_de": "Mérjük Meg! ist da: eine Schätz-Quizshow für 3–8 Kandidaten mit den seltsamsten Maßeinheiten der Welt. Wie viele Tennisbälle hoch ist eine Giraffe? Alle schätzen heimlich und setzen dann ihren Marker auf die Tafel, der sie am meisten trauen – Punkte gibt es für den nächsten Tipp und für einen guten Marker. 688 Fragen, gegen den Computer, zu mehreren an einem Gerät oder online per Raumcode, im Browser (parthlauncher.hu/merjuk-meg.html).",
+		"cimke_en": "Mérjük Meg!",
+		"cimke_de": "Mérjük Meg!",
+		"datum": "2026-12-05"
+	},
+	{
 		"cim": "Új játék: Égi Fosztogatók – űrkalóz-rablós lapjáték",
 		"cimke": "Égi Fosztogatók",
 		"szoveg": "Megjelent az Égi Fosztogatók, egy lapjáték 2–6 játékosnak. Űrkalózok vagytok, akik egy száguldó teherhajót fosztanak ki: a tervezés fázisban előre kijátsszátok az akcióitokat egy közös paklira, a rablás fázisban pedig a lapok sorban végrehajtódnak – és addigra a többiek lépései már összekuszálhatták a terveidet. Hat kalóz saját képességgel, őrrobot, kristályok, széf és fordulónkénti események. Játszható gép ellen, egy gépen többen vagy online szobakóddal – a ParthLauncherből, a böngészőben (parthlauncher.hu/egi-fosztogatok.html) és Androidon is.",
@@ -46,7 +58,8 @@
 		"cimke_en": "Rumos Kocka",
 		"cimke_de": "Rumos Kocka",
 		"datum": "2026-11-30"
-	},	{
+	},
+	{
 		"cim": "Új játék: Ébenkarika – rejtett árulós kártyajáték",
 		"cimke": "Ébenkarika",
 		"szoveg": "Megjelent az Ébenkarika, egy rejtett árulós kártyajáték 4–7 játékosnak. A szövetség a Hamuhegyig viszi az elveszett karikát, de köztük egy vagy két Hollóköpenyes kém rejtőzik. Minden körben csapatot választotok, szavaztok, titokban lapot tesztek be, a kör végén pedig száműzhettek valakit. Játszható gép ellen, egy gépen többen vagy online szobakóddal – a ParthLauncherből, a böngészőben (parthlauncher.hu/ebenkarika.html) és Androidon is.",
@@ -57,7 +70,8 @@
 		"cimke_en": "Ébenkarika",
 		"cimke_de": "Ébenkarika",
 		"datum": "2026-11-30"
-	},	{
+	},
+	{
 		"cim": "Heptarchia 1.99.7 – élethűbb, korhű katonák",
 		"cimke": "Heptarchia",
 		"szoveg": "A taktikai csata katonái változatosabbak: mindenki más színű, festett gyapjúruhát visel, a pajzsok festettek. A népek is jól megkülönböztethetők: a berzerker félmeztelen, medvebőr csuklyában, fejszével harcol; a thegn és a normann térdig érő láncingben, a pikt szögletes pajzzsal és festett bőrrel, a gael sáfrányszínű tunikában, mezítláb. A várakozó katonák sem állnak mereven.",
