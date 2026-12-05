@@ -206,6 +206,21 @@ func set_peer_sides(sides: Array) -> void:
 func _side_of_peer(peer: int) -> int:
 	return int(_peer_side.get(peer, -1))
 
+## Egy játékos kilépett (Net._player_left hívja, csak a házigazdán). Ha az
+## oldalát senki más nem vezeti, a gép veszi át. Igazat ad, ha átvette.
+func peer_left(peer: int) -> bool:
+	var i := _side_of_peer(peer)
+	if i < 0: return false
+	_peer_side.erase(peer)
+	# Vezeti-e még valaki ugyanezt az oldalt? (Ma minden játékosnak saját
+	# oldala van, de ha egyszer közös lesz, a társ viszi tovább.)
+	for p in _peer_side:
+		if int(_peer_side[p]) == i: return false
+	if main == null or not is_instance_valid(main) or GameState.is_out(i):
+		return false
+	main.bot_takeover(i)
+	return true
+
 func _run_cmd(owner: int, kind: String, args: Array) -> void:
 	if main == null or not is_instance_valid(main): return
 	match kind:

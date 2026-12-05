@@ -60,6 +60,17 @@ func _build() -> void:
 		func(v: bool) -> void:
 			Settings.bloom = v
 			Settings.save_options())
+	# HOZZÁFÉRHETŐSÉG: a felület mérete és a színtévesztő paletta.
+	_cycle(box, "beall_felulet_meret", Settings.UI_SCALES, Settings.ui_scale,
+		func(v: float) -> void: Settings.set_ui_scale(v),
+		func(v: float) -> String: return "%d%%" % int(round(v * 100.0)))
+	_check(box, "beall_szinteveszto", Settings.colorblind,
+		func(v: bool) -> void: Settings.set_colorblind(v))
+	# JÁTÉKSEBESSÉG: csak egyjátékos módban érvényes (hálózaton mindig 1×).
+	_cycle(box, "beall_jatek_sebesseg", Settings.GAME_SPEEDS, Settings.game_speed,
+		func(v: float) -> void: Settings.set_game_speed(v),
+		func(v: float) -> String: return ("%.1f×" % v).replace(".0×", "×"),
+		"beall_jatek_sebesseg_sugo")
 
 	box.add_child(HSeparator.new())
 	_section(box, "beall_hang")
@@ -290,6 +301,33 @@ func _fps_row(box: VBoxContainer) -> void:
 		var nxt: int = FPS_CHOICES[(i + 1) % FPS_CHOICES.size()]
 		Settings.set_fps_limit(nxt)
 		b.text = _fps_text(nxt)
+		SFX.play("click"))
+	row.add_child(b)
+	box.add_child(row)
+	_rows.append(row)
+
+# Körbeforgó választó tetszőleges értéklistához (felületméret, sebesség).
+func _cycle(box: VBoxContainer, key: String, choices: Array, value: float,
+		on_change: Callable, fmt: Callable, tooltip_key: String = "") -> void:
+	var row := HBoxContainer.new()
+	var l := Label.new()
+	l.text = Lang.t(key)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	var b := Button.new()
+	b.name = "Cycle_" + key
+	b.custom_minimum_size = Vector2(96, 26)
+	b.text = fmt.call(value)
+	if tooltip_key != "":
+		l.tooltip_text = Lang.t(tooltip_key)
+		b.tooltip_text = l.tooltip_text
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+	var allas := [maxi(choices.find(value), 0)]
+	b.pressed.connect(func() -> void:
+		allas[0] = (int(allas[0]) + 1) % choices.size()
+		var v: float = float(choices[allas[0]])
+		on_change.call(v)
+		b.text = fmt.call(v)
 		SFX.play("click"))
 	row.add_child(b)
 	box.add_child(row)

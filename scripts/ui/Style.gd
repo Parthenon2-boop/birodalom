@@ -246,13 +246,30 @@ const SIDE_ACCENTS := [
 	Color("F5DFA6"), Color("A9D0F5"), Color("E2BFA5"),
 ]
 
+# SZÍNTÉVESZTŐ PALETTA (Okabe–Ito, 2008): a nyolc színből a feketét
+# kihagyjuk (a sötét tájon elveszne). Az első a saját oldalé (kék), a
+# többi az ellenfeleké, a leginkább elütő sorrendben: céklavörös, kékeszöld,
+# narancs, rózsás bíbor, égkék, sárga.
+const CB_SAJAT := Color("0072B2")
+const CB_COLORS := [
+	Color("D55E00"), Color("009E73"), Color("E69F00"),
+	Color("CC79A7"), Color("56B4E9"), Color("F0E442"),
+]
+
 static func side_color(owner_id: int) -> Color:
+	if Settings.colorblind:
+		if owner_id == GameState.en_id: return CB_SAJAT
+		var j := owner_id - 1 if owner_id > GameState.en_id else owner_id
+		return CB_COLORS[posmod(j, CB_COLORS.size())]
 	if owner_id == GameState.en_id:
 		return nation_color(GameState.nation)
 	var i := owner_id - 1 if owner_id > GameState.en_id else owner_id
 	return SIDE_COLORS[posmod(i, SIDE_COLORS.size())]
 
 static func side_accent(owner_id: int) -> Color:
+	if Settings.colorblind:
+		# A kiemelő a csapatszín világosabb árnyalata: ugyanaz a színezet.
+		return side_color(owner_id).lerp(Color.WHITE, 0.55)
 	if owner_id == GameState.en_id:
 		return nation_accent(GameState.nation)
 	var i := owner_id - 1 if owner_id > GameState.en_id else owner_id

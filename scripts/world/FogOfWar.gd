@@ -81,3 +81,22 @@ func reveal_all() -> void:
 	if fog_img == null: return
 	fog_img.fill(Color(1, 1, 0, 1))
 	fog_tex.update(fog_img)
+
+# A felderített terület a mentéshez: cellánként egy bájt (0 vagy 1).
+func explored_bytes() -> PackedByteArray:
+	var out := PackedByteArray()
+	if fog_img == null: return out
+	out.resize(fog_w * fog_h)
+	for y in range(fog_h):
+		for x in range(fog_w):
+			out[y * fog_w + x] = 1 if fog_img.get_pixel(x, y).r > 0.5 else 0
+	return out
+
+# Betöltéskor: a mentett felderítés visszaírása (más méretű pályánál kimarad).
+func restore_explored(b: PackedByteArray) -> void:
+	if fog_img == null or b.size() != fog_w * fog_h: return
+	for y in range(fog_h):
+		for x in range(fog_w):
+			if b[y * fog_w + x] != 0:
+				fog_img.set_pixel(x, y, Color(1, 0, 0, 1))
+	fog_tex.update(fog_img)

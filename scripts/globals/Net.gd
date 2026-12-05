@@ -211,7 +211,9 @@ func _relay_room(szoba: int, gazda: int, tagok: Array, nevek: Dictionary) -> voi
 				players[int(peer)] = _new_player(str(nevek.get(peer, "")),
 					players.size(), int(peer) == gazda)
 		for kulcs in players.keys():
-			if not (kulcs in tagok): players.erase(kulcs)
+			if not (kulcs in tagok):
+				_player_left(int(kulcs))
+				players.erase(kulcs)
 		_push_lobby()
 	state_changed.emit("lobbi")
 	lobby_changed.emit()
@@ -710,8 +712,40 @@ func _on_peer_disconnected(id: int) -> void:
 		_relay_drop(id)
 		return
 	if not is_host(): return
+	_player_left(id)
 	players.erase(id)
 	_push_lobby()
+
+# JÁTSZMA KÖZBEN KILÉPETT JÁTÉKOS. Az oldala különben gazdátlan maradna:
+# az egységei állnának, a bázisa védtelen lenne. A házigazda ilyenkor a
+# gépre bízza az oldalt, és szól mindenkinek. (A közvetlen úton a
+# peer_disconnected, közvetítőn át a szoba frissített névsora jelzi.)
+func _player_left(id: int) -> void:
+	if phase != "jatek" or not is_host() or id == my_id: return
+	if not players.has(id): return
+	var nev := str((players[id] as Dictionary).get("nev", "?"))
+	if sync == null or not is_instance_valid(sync) 			or not sync.has_method("peer_left"):
+		return
+	if not sync.peer_left(id): return
+	notice("net_kilepett_gep", nev)
+	for peer in players.keys():
+		if int(peer) == my_id or int(peer) == id: continue
+		rpc_id(int(peer), "_cli_notice", "net_kilepett_gep", nev)
+
+## Rövid üzenet a játszma felületén (a helyi gépen).
+func notice(kulcs: String, arg: String = "") -> void:
+	var main := get_tree().get_first_node_in_group("main")
+	if main == null or main.hud == null: return
+	var szoveg := Lang.t(kulcs)
+	if arg != "" and szoveg.contains("%s"): szoveg = szoveg % arg
+	main.hud.show_toast(szoveg, 5.0)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _cli_notice(kulcs: String, arg: String) -> void:
+	if not _from_host(): return
+	# Csak ismert kulcs: a házigazda sem írhat tetszőleges szöveget.
+	if not (kulcs in ["net_kilepett_gep"]): return
+	notice(kulcs, arg.substr(0, 24))
 
 func _on_connected() -> void:
 	my_id = multiplayer.get_unique_id()

@@ -238,6 +238,12 @@ func _ready() -> void:
 	if GameState.oldalak.is_empty():
 		GameState.new_game(GameState.nation, GameState.start_age)
 	_start_world()
+	# Játéksebesség (csak egyjátékos módban) és a színtévesztő paletta
+	# átkapcsolása menet közben.
+	Settings.in_match = true
+	Settings.apply_game_speed()
+	_cb_last = Settings.colorblind
+	Settings.changed.connect(_on_settings_changed)
 	# Fejlesztői ellenőrzés:
 	#   godot -- --skip-menu --selftest      egyszeri átvizsgálás
 	#   godot -- --skip-menu --soak=300      300 mp játékidő gyorsítva
@@ -411,6 +417,8 @@ func _capture_after(path: String) -> void:
 	get_tree().quit()
 
 func _show_menu() -> void:
+	Settings.in_match = false
+	Settings.apply_game_speed()
 	hud.visible = false
 	var menu := preload("res://scenes/ui/Menu.tscn").instantiate()
 	menu.theme = Style.make_theme(0)
@@ -520,9 +528,15 @@ func _start_world() -> void:
 	if GameState.tutorial:
 		for i in range(1, GameState.oldalak.size()):
 			GameState.get_side(i)["waveT"] = 99999.0
+	# MENTÉSBŐL FOLYTATVA: a világ ugyanabból a magból áll fel, de a kezdő
+	# bázis és sereg helyett a mentett épületek és egységek kerülnek rá.
+	# (Régi, pályaállás nélküli mentésnél üres — ott marad a kezdőállás.)
+	var mentett: Dictionary = {} if GameState.net_client \
+		else SaveManager.take_pending_palya()
 	if not GameState.net_client:
-		_spawn_headquarters()
-		_spawn_starting_units()
+		if not SaveManager.restore_units(self, mentett):
+			_spawn_headquarters()
+			_spawn_starting_units()
 		_start_bots()
 	if Net.active():
 		_net_sides = Net.last_payload.get("sides", [])
@@ -601,6 +615,9 @@ func _start_world() -> void:
 	elif not Net.active() and not GameState.net_client:
 		replay.start_recording()
 	camera.position = _hq_pos[clampi(GameState.en_id, 0, _hq_pos.size() - 1)]
+	# A mentett köd, a városok állapota és a kamera — a rendszerek után.
+	if not mentett.is_empty():
+		SaveManager.restore_world(self, mentett)
 	if GameState.tutorial:
 		_tutorial = Tutorial.new(self)
 		add_child(_tutorial)
@@ -627,14 +644,33 @@ func _setup_replay(path: String) -> bool:
 	return true
 
 func _start_bots() -> void:
-	bot_ai.start(1)
-	for i in range(2, GameState.oldalak.size()):
+	for i in range(1, GameState.oldalak.size()):
 		var side := GameState.get_side(i)
-		if side.get("tipus", "bot") == "ember": continue
-		var b: Node = (load("res://scripts/ai/BotAI.gd") as GDScript).new()
-		b.name = "BotAI%d" % i
-		add_child(b)
-		b.start(i)
+		if side.get("tipus", "bot") == "ember":
+			# Az 1. oldal gépe a jelenetben ül, és magától is futna: ha
+			# ember (hálózati társ) vezeti, a gép nem nyúlhat bele.
+			if i == 1: bot_ai.set_process(false)
+			continue
+		_start_bot(i)
+
+func _start_bot(i: int) -> void:
+	if i == 1:
+		bot_ai.set_process(true)
+		bot_ai.start(1)
+		return
+	var b: Node = (load("res://scripts/ai/BotAI.gd") as GDScript).new()
+	b.name = "BotAI%d" % i
+	add_child(b)
+	b.start(i)
+
+## Egy játékos kilépett a hálózati játszmából: az oldalát a gép veszi át
+## (csak a házigazdán hívódik, lásd NetSync.peer_left).
+func bot_takeover(i: int) -> void:
+	var side := GameState.get_side(i)
+	if side.is_empty() or i == GameState.en_id: return
+	side["tipus"] = "bot"
+	side["helyi"] = false
+	_start_bot(i)
 
 func _spawn_headquarters() -> void:
 	# A generált víztérkép bárhol lehet, ezért a bázisokat a kívánt hely
@@ -741,6 +777,7 @@ func _process(delta: float) -> void:
 		GameState.t += delta
 		GameState.fame_tick(delta)
 		_tick_objective(delta)
+		_tick_autosave(delta)
 	# A megsemmisült — és a paptól ÁTÁLLÍTOTT — egységek kiesnek a
 	# kijelölésből: az utóbbiak már nem a mieink, nem parancsolhatunk nekik.
 	if not selected_units.is_empty():
@@ -822,6 +859,57 @@ func _tick_objective(delta: float) -> void:
 	elif _objective.failed:
 		_over_shown = true
 		hud.show_game_over(false)
+
+# --- AUTOMATIKUS MENTÉS ---
+#
+# Öt percenként (játékidőben), az ablak bezárásakor és a főmenübe lépéskor.
+# Csak egyjátékos játszmában: hálózaton a csatlakozó nem is ismeri a teljes
+# állást, a házigazda mentése pedig a többiek nélkül értelmetlen. Fej nélküli
+# futásban (önteszt, mérés) sem ment, hogy a játékos mentését ne írja felül.
+const AUTOSAVE_SEC := 300.0
+var _autosave_t := 0.0
+
+func autosave_ok() -> bool:
+	if DisplayServer.get_name() == "headless": return false
+	if GameState.net_client or Net.active(): return false
+	if GameState.replay_path != "" or GameState.over: return false
+	return not GameState.oldalak.is_empty() and not _hq_pos.is_empty()
+
+func autosave(toast: bool = true) -> bool:
+	_autosave_t = 0.0
+	if not autosave_ok(): return false
+	var ok := SaveManager.save_game()
+	if ok and toast and hud != null and hud.has_method("show_saved_note"):
+		hud.show_saved_note()
+	return ok
+
+func _tick_autosave(delta: float) -> void:
+	_autosave_t += delta
+	if _autosave_t >= AUTOSAVE_SEC:
+		autosave(true)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		autosave(false)
+	elif what == NOTIFICATION_EXIT_TREE:
+		# A játékból kilépve a menü és a következő játszma rendes tempóval indul.
+		Settings.in_match = false
+		Settings.apply_game_speed()
+
+# A színtévesztő paletta be- vagy kikapcsolásakor a már álló bábuk is
+# átszíneződnek.
+var _cb_last := false
+
+func _on_settings_changed() -> void:
+	Settings.apply_game_speed()
+	if Settings.colorblind == _cb_last: return
+	_cb_last = Settings.colorblind
+	for n in get_tree().get_nodes_in_group("units"):
+		if is_instance_valid(n) and n.has_method("refresh_team_color"):
+			n.refresh_team_color()
+	for n in get_tree().get_nodes_in_group("buildings"):
+		if is_instance_valid(n) and n.has_method("refresh_team_color"):
+			n.refresh_team_color()
 
 func spawn_projectile(from: Vector2, to_node: Node2D, damage: float,
 					  owner_id: int, lovo: Node = null,

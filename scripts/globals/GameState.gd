@@ -104,6 +104,9 @@ func new_game(nation_key: String, chosen_age: int,
 	else:
 		set_world_size(WORLD_BASE.x, WORLD_BASE.y)
 	fame = 0.0
+	# Új játszma: egy korábban betöltött, de fel nem használt pályaállás
+	# nem kerülhet rá.
+	SaveManager.pending_palya = {}
 	tutorial = false
 	net_client = false
 	replay_path = ""

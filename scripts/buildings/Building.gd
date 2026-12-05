@@ -583,6 +583,14 @@ static func pop_bonus(t: String) -> int:
 
 # Utólag megváltozott korszak (hálózati csatlakozó): a rajz és a kép is
 # az új korszaké legyen.
+# A színpaletta átváltásakor (színtévesztő mód): a zászló és a csapatsáv.
+func refresh_team_color() -> void:
+	team_color  = Style.side_color(owner_id)
+	team_accent = Style.side_accent(owner_id)
+	_art_state = ""
+	if has_art(): _update_art()
+	queue_redraw()
+
 func refresh_art() -> void:
 	_height = height_of(tipus, age)
 	_load_sprite()

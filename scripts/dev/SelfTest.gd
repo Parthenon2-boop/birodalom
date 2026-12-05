@@ -1341,6 +1341,9 @@ func _test_hud() -> void:
 	var regi := ""
 	var volt := FileAccess.file_exists(SaveManager.SAVE_PATH)
 	if volt: regi = FileAccess.get_file_as_string(SaveManager.SAVE_PATH)
+	var regi_bak := ""
+	var volt_bak := FileAccess.file_exists(SaveManager.BAK_PATH)
+	if volt_bak: regi_bak = FileAccess.get_file_as_string(SaveManager.BAK_PATH)
 	hud._on_save_pressed()
 	check("a menüből menthető a játék", SaveManager.has_save())
 	check("a mentés visszajelez", hud.menu_note.text == Lang.t("mentve"))
@@ -1363,7 +1366,27 @@ func _test_hud() -> void:
 	GameState.kills = 7
 	GameState.banned_buildings = ["barracks"]
 	GameState.get_side(0)["upg"]["weapon"] = 2
-	SaveManager.save_game()
+	# PÁLYAÁLLÁS: egy félkész épület és egy sebesült veterán, amit a
+	# mentésnek a helyén, ugyanabban az állapotban kell visszahoznia.
+	var p_epul: Node = main.spawn_building("farm", 0, main.find_land_near(
+		main._hq_pos[0] + Vector2(260, 190), 60.0), false)
+	p_epul.prog = 0.4
+	var p_egys: Node = main.spawn_unit("melee", 0, main.find_land_near(
+		main._hq_pos[0] + Vector2(-230, 170), 40.0), GameState.get_age(0))
+	p_egys.kills = 4
+	p_egys.vet = p_egys.vet_rank()
+	p_egys._apply_stats()
+	p_egys.hp = p_egys.max_hp * 0.5
+	p_egys.stance = Unit.STANCE_HOLD
+	var p_bdb := 0
+	for n in get_tree().get_nodes_in_group("buildings"):
+		if n is Building and not n.is_queued_for_deletion() and n.hp > 0.0: p_bdb += 1
+	var p_udb := 0
+	for n in get_tree().get_nodes_in_group("units"):
+		if n is Unit and not n.is_queued_for_deletion() and n.hp > 0.0: p_udb += 1
+	check("a mentés elkészül", SaveManager.save_game())
+	check("a mentés után nem marad ideiglenes fájl",
+		not FileAccess.file_exists(SaveManager.TMP_PATH))
 	# Szándékosan elrontjuk, hogy a betöltés tényleg dolgozzon.
 	GameState.pirate = false
 	GameState.set_world_size(GameState.WORLD_BASE.x, GameState.WORLD_BASE.y)
@@ -1385,6 +1408,73 @@ func _test_hud() -> void:
 	check("a fejlesztések megmaradnak", Upgrades.level(0, "weapon") == 2,
 		"%d" % Upgrades.level(0, "weapon"))
 	check("a korszak megmarad", GameState.get_side(0)["age"] == m_age)
+	var pal := SaveManager.take_pending_palya()
+	check("a mentés a pálya épületeit is viszi",
+		(pal.get("epuletek", []) as Array).size() == p_bdb,
+		"%d / %d" % [(pal.get("epuletek", []) as Array).size(), p_bdb])
+	check("a mentés a pálya egységeit is viszi",
+		(pal.get("egysegek", []) as Array).size() == p_udb,
+		"%d / %d" % [(pal.get("egysegek", []) as Array).size(), p_udb])
+	check("a mentés a felderítést is viszi", pal.has("kod"))
+	# A PÁLYAÁLLÁS VISSZARAKÁSA: a mentett bábuk a Main rendes spawn útján
+	# jönnek létre; a meglévők mellé tesszük őket, összevetjük, majd töröljük.
+	var elotte := {}
+	for n in get_tree().get_nodes_in_group("buildings"): elotte[n.get_instance_id()] = true
+	for n in get_tree().get_nodes_in_group("units"): elotte[n.get_instance_id()] = true
+	check("a mentett pálya kirakható", SaveManager.restore_units(main, pal))
+	var uj_b: Array = []
+	var uj_u: Array = []
+	for n in get_tree().get_nodes_in_group("buildings"):
+		if not elotte.has(n.get_instance_id()): uj_b.append(n)
+	for n in get_tree().get_nodes_in_group("units"):
+		if not elotte.has(n.get_instance_id()): uj_u.append(n)
+	check("minden épület visszajön", uj_b.size() == p_bdb, "%d / %d" % [uj_b.size(), p_bdb])
+	check("minden egység visszajön", uj_u.size() == p_udb, "%d / %d" % [uj_u.size(), p_udb])
+	var v_epul: Node = null
+	for n in uj_b:
+		if n.tipus == "farm" and n.global_position.distance_to(p_epul.global_position) < 1.0:
+			v_epul = n
+	check("a félkész épület félkész marad", v_epul != null
+		and is_equal_approx(float(v_epul.prog), 0.4) and int(v_epul.owner_id) == 0,
+		"%s" % (str(v_epul.prog) if v_epul != null else "nincs"))
+	var v_egys: Node = null
+	for n in uj_u:
+		if n.role == "melee" and n.global_position.distance_to(p_egys.global_position) < 1.0:
+			v_egys = n
+	check("a veterán veterán marad", v_egys != null and v_egys.kills == 4
+		and v_egys.vet == p_egys.vet and v_egys.stance == Unit.STANCE_HOLD,
+		"%s" % (str(v_egys.vet) if v_egys != null else "nincs"))
+	check("a sebesült életereje megmarad", v_egys != null
+		and absf(float(v_egys.hp) - float(p_egys.hp)) < 0.5,
+		"%.1f / %.1f" % [float(v_egys.hp) if v_egys != null else -1.0, float(p_egys.hp)])
+	for n in uj_b + uj_u: n.queue_free()
+	p_epul.queue_free()
+	p_egys.queue_free()
+	# A köd oda-vissza.
+	var kod_elotte: PackedByteArray = main.fog.explored_bytes()
+	main.fog.restore_explored(kod_elotte)
+	check("a felderítés visszaírható", main.fog.explored_bytes() == kod_elotte)
+	await _frames(2)
+	# BIZTONSÁGOS ÍRÁS: a második mentés előtt az első a .bak-ba kerül, és
+	# sérült fő fájlnál a betöltés a .bak-ra esik vissza.
+	check("az újabb mentés is elkészül", SaveManager.save_game())
+	check("az előző mentés megmarad .bak-nak",
+		FileAccess.file_exists(SaveManager.BAK_PATH))
+	var rossz := FileAccess.open(SaveManager.SAVE_PATH, FileAccess.WRITE)
+	if rossz: rossz.store_string("{ sérült"); rossz.close()
+	check("sérült mentésnél a .bak tölt be", SaveManager.load_game()
+		and GameState.kills == 7)
+	SaveManager.take_pending_palya()
+	# A régi (pályaállás nélküli, 1.1-es) mentés is betölt, kezdőállással.
+	var regi_mentes := FileAccess.open(SaveManager.SAVE_PATH, FileAccess.WRITE)
+	if regi_mentes:
+		regi_mentes.store_string(JSON.stringify({"version": "1.1",
+			"nation": GameState.nation, "start_age": GameState.start_age,
+			"sim_mag": GameState.sim_mag, "oldalak": GameState.oldalak,
+			"kills": m_kills, "en_id": GameState.en_id}))
+		regi_mentes.close()
+	check("a régi mentés is betölt", SaveManager.load_game()
+		and SaveManager.take_pending_palya().is_empty())
 	# Mindent visszaállítunk: a további szakaszok az eredeti állással futnak.
 	GameState.pirate = m_pirate
 	GameState.set_world_size(m_world.x, m_world.y)
@@ -1393,11 +1483,15 @@ func _test_hud() -> void:
 	GameState.banned_buildings = m_ban
 	GameState.get_side(0)["upg"] = m_upg
 	Upgrades.reapply(0)
+	for p in [SaveManager.SAVE_PATH, SaveManager.BAK_PATH, SaveManager.TMP_PATH]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	if volt:
 		var f := FileAccess.open(SaveManager.SAVE_PATH, FileAccess.WRITE)
 		if f: f.store_string(regi); f.close()
-	else:
-		SaveManager.delete_save()
+	if volt_bak:
+		var fb := FileAccess.open(SaveManager.BAK_PATH, FileAccess.WRITE)
+		if fb: fb.store_string(regi_bak); fb.close()
 	hud.open_game_menu(false)
 	check("a menü bezárása visszaindítja a játékot",
 		not hud.game_menu_open() and not get_tree().paused and GameState.on)
@@ -1414,6 +1508,47 @@ func _test_hud() -> void:
 		FileAccess.file_exists(Settings.PATH))
 	Settings.set_music_on(m_on)
 	Settings.set_sfx_vol(s_vol)
+	# Színtévesztő paletta, felületméret, játéksebesség.
+	var m_cb := Settings.colorblind
+	var m_scale := Settings.ui_scale
+	var m_speed := Settings.game_speed
+	Settings.set_colorblind(false)
+	var szin_ell := Style.side_color(1)
+	Settings.set_colorblind(true)
+	check("a színtévesztő paletta Okabe–Ito színt ad",
+		Style.side_color(GameState.en_id) == Style.CB_SAJAT
+		and Style.side_color(1) != szin_ell)
+	var b_szin: Node = null
+	for b in get_tree().get_nodes_in_group("buildings"):
+		if int(b.owner_id) == GameState.en_id: b_szin = b
+	check("a palettaváltás a meglévő épületet is átszínezi",
+		b_szin != null and b_szin.team_color == Style.CB_SAJAT)
+	Settings.set_colorblind(m_cb)
+	Settings.set_ui_scale(1.3)
+	check("a felületméret a legközelebbi fokozatra áll",
+		is_equal_approx(Settings.ui_scale, 1.25), "%.2f" % Settings.ui_scale)
+	Settings.set_ui_scale(m_scale)
+	Settings.set_game_speed(2.0)
+	check("a játéksebesség egyjátékos játszmában állítható",
+		is_equal_approx(Settings.game_speed, 2.0) and Settings.game_speed_allowed())
+	Settings.set_game_speed(m_speed)
+
+	# --- Kilépett hálózati játékos: a gép veszi át az oldalát ---
+	var ns: Node = (load("res://scripts/systems/NetSync.gd") as GDScript).new(main)
+	ns.set_peer_sides([{"peer": 1}, {"peer": 77}])
+	var m_tipus := str(GameState.get_side(1).get("tipus", "bot"))
+	var m_wave: float = main.bot_ai.wave_timer
+	var m_build: float = main.bot_ai.build_timer
+	GameState.get_side(1)["tipus"] = "ember"
+	main.bot_ai.set_process(false)
+	check("a kilépett játékos oldalát a gép átveszi", ns.peer_left(77)
+		and str(GameState.get_side(1)["tipus"]) == "bot"
+		and main.bot_ai.is_processing())
+	check("ugyanazt a kilépést nem kezeli kétszer", not ns.peer_left(77))
+	ns.free()
+	GameState.get_side(1)["tipus"] = m_tipus
+	main.bot_ai.wave_timer = m_wave
+	main.bot_ai.build_timer = m_build
 
 	# --- Főmenü: nem a játékbeállítással kezd ---
 	var menu: Node = (load("res://scenes/ui/Menu.tscn") as PackedScene).instantiate()

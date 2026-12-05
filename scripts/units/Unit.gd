@@ -1443,6 +1443,15 @@ func set_selected(val: bool) -> void:
 	_sel = val
 	queue_redraw()
 
+# A színpaletta átváltásakor (színtévesztő mód) a gyűrű és a figura is
+# az új csapatszínt kapja.
+func refresh_team_color() -> void:
+	team_color  = Style.side_color(owner_id)
+	team_accent = Style.side_accent(owner_id)
+	if sprite.has_method("setup"):
+		sprite.setup(role, age, owner_id)
+	queue_redraw()
+
 func is_selected() -> bool:
 	return _sel
 

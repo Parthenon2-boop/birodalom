@@ -789,6 +789,8 @@ func _on_save_pressed() -> void:
 	SFX.play("click")
 
 func _on_quit_game() -> void:
+	var main := get_tree().get_first_node_in_group("main")
+	if main != null and main.has_method("autosave"): main.autosave(false)
 	get_tree().paused = false
 	get_tree().quit()
 
@@ -831,6 +833,34 @@ func _tick_toast(delta: float) -> void:
 	_toast.modulate.a = clampf(_toast_t, 0.0, 1.0)
 	if _toast_t <= 0.0:
 		_toast.visible = false
+
+# --- Automatikus mentés jelzése ---
+#
+# Apró, halvány felirat a jobb alsó sarokban: nem takar ki semmit, és nem
+# szól bele a játékba, csak jelzi, hogy a játszma elmentődött.
+var _saved_note: Label = null
+
+func show_saved_note() -> void:
+	if _saved_note == null:
+		_saved_note = Label.new()
+		_saved_note.name = "MentveJelzes"
+		_saved_note.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		_saved_note.offset_left = -160.0
+		_saved_note.offset_right = -12.0
+		_saved_note.offset_top = -30.0
+		_saved_note.offset_bottom = -8.0
+		_saved_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_saved_note.add_theme_font_size_override("font_size", BETU_KICSI)
+		_saved_note.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+		_saved_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_saved_note)
+	_saved_note.text = Lang.t("automentes_kesz")
+	_saved_note.modulate.a = 0.85
+	_saved_note.visible = true
+	var tw := _saved_note.create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_property(_saved_note, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(func() -> void: _saved_note.visible = false)
 
 # --- Hírnév (kalózvilág) ---
 #
@@ -1465,6 +1495,9 @@ func _on_next_mission() -> void:
 	get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 func _on_back_to_menu() -> void:
+	# A félbehagyott játszma automatikusan mentődik (a véget ért nem).
+	var main := get_tree().get_first_node_in_group("main")
+	if main != null and main.has_method("autosave"): main.autosave(false)
 	GameState.on = false
 	GameState.over = false
 	Campaign.stop()

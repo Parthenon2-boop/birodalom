@@ -33,6 +33,19 @@ var day_night  : bool = true
 # (index.html 16/D). Teljes képernyős utómunka, ezért gyenge gépen
 # kikapcsolható — a takarékos fokozat magától le is veszi.
 var bloom      : bool = true
+# FELÜLET MÉRETE: 1.0 / 1.25 / 1.5 (az ablak content_scale_factor-ja) —
+# nagy felbontású vagy távolról nézett képernyőn olvashatóbb a felület.
+const UI_SCALES := [1.0, 1.25, 1.5]
+var ui_scale   : float = 1.0
+# JÁTÉKSEBESSÉG egyjátékos módban: 1× / 1,5× / 2× (Engine.time_scale).
+# Hálózati játékban és a menüben mindig 1×.
+const GAME_SPEEDS := [1.0, 1.5, 2.0]
+var game_speed : float = 1.0
+# Fut-e éppen játszma (a Main állítja) — a sebesség csak ott érvényes.
+var in_match   : bool = false
+# SZÍNTÉVESZTŐ PALETTA: az oldalak színei az Okabe–Ito palettából, amely
+# vörös-zöld és kék-sárga színtévesztéssel is megkülönböztethető marad.
+var colorblind : bool = false
 
 # --- BILLENTYŰKIOSZTÁS  (index.html 26/C) ---
 #
@@ -127,6 +140,7 @@ func _ready() -> void:
 func apply_all() -> void:
 	apply_audio()
 	apply_video()
+	apply_ui_scale()
 
 func apply_audio() -> void:
 	SFX.set_music_on(music_on)
@@ -185,6 +199,40 @@ func set_detail(v: int) -> void:
 	detail = clampi(v, 0, 2)
 	_done()
 
+func set_ui_scale(v: float) -> void:
+	ui_scale = _nearest(v, UI_SCALES)
+	apply_ui_scale()
+	_done()
+
+func apply_ui_scale() -> void:
+	if DisplayServer.get_name() == "headless": return
+	var w := get_tree().root if is_inside_tree() else null
+	if w != null: w.content_scale_factor = ui_scale
+
+func set_game_speed(v: float) -> void:
+	game_speed = _nearest(v, GAME_SPEEDS)
+	apply_game_speed()
+	_done()
+
+## Hálózati játékban (házigazdaként és csatlakozóként is) és a menüben 1×.
+func game_speed_allowed() -> bool:
+	return in_match and not Net.active() and not GameState.net_client
+
+func apply_game_speed() -> void:
+	# Fej nélküli futásban az önteszt maga állítja a tempót.
+	if DisplayServer.get_name() == "headless": return
+	Engine.time_scale = game_speed if game_speed_allowed() else 1.0
+
+func set_colorblind(on: bool) -> void:
+	colorblind = on
+	_done()
+
+static func _nearest(v: float, lista: Array) -> float:
+	var best: float = lista[0]
+	for x in lista:
+		if absf(float(x) - v) < absf(best - v): best = float(x)
+	return best
+
 # Mozognak-e a folyamatos apróságok (füst, halraj)?
 func lively() -> bool:
 	return detail >= 1
@@ -239,6 +287,8 @@ func save_options() -> void:
 		"detail": detail, "relay": relay_address,
 		"weather": weather_on, "day_night": day_night, "bloom": bloom,
 		"keys": keys,
+		"ui_scale": ui_scale, "game_speed": game_speed,
+		"colorblind": colorblind,
 		"player_name": player_name, "net_port": net_port,
 		"last_address": last_address,
 	}, "\t"))
@@ -262,6 +312,9 @@ func load_options() -> void:
 	weather_on = bool(d.get("weather", weather_on))
 	day_night  = bool(d.get("day_night", day_night))
 	bloom      = bool(d.get("bloom", bloom))
+	ui_scale   = _nearest(float(d.get("ui_scale", ui_scale)), UI_SCALES)
+	game_speed = _nearest(float(d.get("game_speed", game_speed)), GAME_SPEEDS)
+	colorblind = bool(d.get("colorblind", colorblind))
 	# A billentyűkiosztás: csak az alaptól eltérő választások vannak benne.
 	keys = {}
 	var mentett = d.get("keys", {})
