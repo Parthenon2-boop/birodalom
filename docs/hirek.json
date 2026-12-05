@@ -1,5 +1,17 @@
 [
 	{
+		"cim": "Nagy frissítés: biztonságosabb launcher, új módok és gyakorlójátékok",
+		"cimke": "Frissítés",
+		"szoveg": "Az indító mostantól csak a hibátlanul letöltött és ellenőrzött csomagot telepíti, és a régi változatot csak a sikeres kibontás után cseréli le. A letöltésnél látszik a sebesség és a hátralévő idő, és az asztali parancsikon is újra létrejön, ha eddig hiányzott. A játékok mentése sem veszhet el áramszünetnél. Újdonságok: a Birodalom a teljes pályát menti, és automatikusan is ment. A Mérjük Meg!-ben van Napi becslés, és a kérdések nem ismétlődnek. Az Égi Fosztogatókban gyakorlójáték és 13 teljesítmény vár. A Rubicon és az Ébenkarika a játék végén megmutatja, ki mit csinált valójában. Az Állati Balhéban címeket lehet szerezni a győzelmekért. Az online szobák is biztonságosabbak lettek: senki nem léphet más nevében.",
+		"cim_en": "Big update: safer launcher, new modes and practice games",
+		"cimke_en": "Update",
+		"szoveg_en": "The launcher now installs only fully downloaded, verified packages and replaces the old version only after a successful unpack. Downloads show speed and time left, and missing desktop shortcuts are recreated. Saves can no longer be lost to a power cut. New: Birodalom saves the whole map and autosaves. Mérjük Meg! has a Daily Estimate mode and no repeated questions. Égi Fosztogatók has a practice game and 13 achievements. Rubicon and Ébenkarika reveal what really happened at the end of the game. Állati Balhé has titles to earn by winning. Online rooms are safer too: nobody can move in someone else's name.",
+		"cim_de": "Großes Update: sichererer Launcher, neue Modi und Übungsspiele",
+		"cimke_de": "Update",
+		"szoveg_de": "Der Launcher installiert jetzt nur vollständig heruntergeladene, geprüfte Pakete und ersetzt die alte Version erst nach erfolgreichem Entpacken. Beim Download werden Geschwindigkeit und Restzeit angezeigt, und fehlende Desktop-Verknüpfungen werden neu angelegt. Spielstände gehen bei einem Stromausfall nicht mehr verloren. Neu: Birodalom speichert die ganze Karte und speichert automatisch. Mérjük Meg! hat einen Tagesschätzung-Modus und keine Fragenwiederholungen. Égi Fosztogatók bietet ein Übungsspiel und 13 Erfolge. Rubicon und Ébenkarika zeigen am Spielende, was wirklich geschah. In Állati Balhé gibt es Titel für Siege. Online-Räume sind sicherer: Niemand kann im Namen eines anderen ziehen.",
+		"datum": "2026-12-05"
+	},
+	{
 		"cim": "Új játék: Mérjük Meg! – becslős kvízműsor",
 		"cimke": "Mérjük Meg!",
 		"szoveg": "Megjelent a Mérjük Meg!, egy becslős kvízműsor 3–8 versenyzőnek, a világ legfurcsább mértékegységeivel. Hány teniszlabda magas egy zsiráf? Hány tégla nehéz egy víziló? Mindenki titokban tippel, aztán a legjobbnak hitt táblára teszi a jelölőjét – pont jár a legközelebbi tippért és a jó jelölésért is. 688 kérdés, gép ellen, egy gépen többen vagy online szobakóddal, a böngészőben (parthlauncher.hu/merjuk-meg.html).",
