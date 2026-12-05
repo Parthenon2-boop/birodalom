@@ -2,7 +2,7 @@
 
 Valós idejű stratégiai játék 1400–1945 között, **Godot 4.7.2, GDScript, GL Compatibility**.
 A projekt egy HTML5/Canvas játék (`index.html`) portjaként indult, de mára jóval túlnőtte az
-eredeti tervet. Az első, „építsd fel elölről” specifikáció a `docs/eredeti_port_terv.md` fájlban
+eredeti tervet. Az első, „építsd fel elölről” specifikáció a `tervek/promo-belso/eredeti_port_terv.md` fájlban
 van — **csak történeti anyag**, a benne lévő kód és táblák elavultak. Mindig a valódi forrás a mérvadó.
 
 ## Fő jellemzők
@@ -35,7 +35,7 @@ van — **csak történeti anyag**, a benne lévő kód és táblák elavultak. 
 | `assets/shaders/` | víz, köd és utófeldolgozás shaderek |
 | `launcher/` | **ParthLauncher**: önálló Godot-projekt, közös indító és frissítő a Birodalomhoz, a Heptarchiához és a Kard és Mágiához (fiók, vásárolt DLC-k letöltése) |
 | `server/supabase/` | a fiókrendszer (Supabase adatbázis + Edge Functions, Gumroad-ping) beállítása |
-| `docs/` | `hirek.json` (a launcher hírfolyama), promóciós szövegek, az eredeti terv |
+| `docs/` | a honlap (parthlauncher.hu) és a `hirek.json` (a launcher hírfolyama); a belső promóciós szövegek és az eredeti terv a `tervek/promo-belso/` mappában vannak |
 | `.github/workflows/` | `kiadas.yml` (`v*` címkére Windows + macOS build és GitHub-kiadás), `boritok.yml` |
 
 ## Szabályok és buktatók

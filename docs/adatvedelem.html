@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adatvédelmi tájékoztató | ParthLauncher</title>
+<meta name="description" content="Adatvédelmi tájékoztató: milyen adatokat kezel a ParthLauncher-fiók, a weboldal és a játékok, ki fér hozzájuk, meddig őrizzük, és hogyan törölheted a fiókodat.">
+<link rel="icon" href="ikon.png" type="image/png">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="canonical" href="https://parthlauncher.hu/adatvedelem.html">
+<link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/adatvedelem.html">
+<link rel="alternate" hreflang="en" href="https://parthlauncher.hu/adatvedelem.html?lang=en">
+<link rel="alternate" hreflang="de" href="https://parthlauncher.hu/adatvedelem.html?lang=de">
+<link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/adatvedelem.html">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+	html, body { cursor: url(kurzor/nyil_32.png) 1 1, auto; cursor: -webkit-image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; cursor: image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; }
+	a, button, [role=button], label, select, summary, .btn { cursor: url(kurzor/kard_32.png) 1 1, pointer; cursor: -webkit-image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; cursor: image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; }
+	:root { --bg: #1d1510; --bg2: #271c14; --panel: #2f2219; --line: #6b4f2a;
+		--gold: #d9a441; --gold-2: #f0cf85; --text: #eadcbc; --muted: #b7a37f; --red: #b0382a; }
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.6 "EB Garamond", Georgia, serif;
+		background-image: radial-gradient(ellipse at top, #3a2818 0%, var(--bg) 60%); background-attachment: fixed; }
+	a { color: var(--gold-2); }
+	h1, h2, h3 { font-family: Cinzel, Georgia, serif; margin: 0; letter-spacing: .03em; }
+	.wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+	header { border-bottom: 1px solid var(--line); background: rgba(20,14,10,.75); position: sticky; top: 0; z-index: 5; }
+	header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+	.logo { font-family: Cinzel, serif; font-size: 21px; color: var(--gold); text-decoration: none; }
+	nav a { color: var(--muted); text-decoration: none; margin-left: 16px; font-size: 16px; }
+	nav a:hover { color: var(--gold-2); }
+	.langs { display: inline-flex; gap: 4px; margin-left: 14px; }
+	.langs button { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 5px; padding: 2px 7px; font: 13px "EB Garamond", serif; }
+	.langs button.on { color: var(--bg); background: var(--gold); border-color: var(--gold); }
+	main { padding: 40px 0 30px; }
+	main h1 { font-size: clamp(30px, 5vw, 44px); color: var(--gold); margin-bottom: 6px; }
+	main h2 { color: var(--gold); font-size: 22px; margin: 30px 0 8px; }
+	.sub { color: var(--muted); margin: 0 0 10px; }
+	.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-top: 10px; }
+	dl.adat { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 6px 16px; margin: 0; }
+	dl.adat dt { color: var(--muted); }
+	dl.adat dd { margin: 0; overflow-wrap: anywhere; }
+	@media (max-width: 560px) { dl.adat { grid-template-columns: 1fr; } dl.adat dd { margin-bottom: 8px; } nav a { margin-left: 10px; } }
+	footer { border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 15px; text-align: center; }
+	footer p { margin: 6px 0; }
+	footer p a { color: var(--muted); }
+	footer p a:hover { color: var(--gold-2); }
+</style>
+</head>
+<body>
+<header>
+	<div class="wrap">
+		<a class="logo" href="./">ParthLauncher</a>
+		<nav>
+			<a href="./" data-i18n="nav.home">Főoldal</a>
+			<a href="./#jatekok" data-i18n="nav.games">Játékok</a>
+			<a href="fiok.html" data-i18n="nav.account">Fiók / belépés</a>
+			<span class="langs" id="langs"></span>
+		</nav>
+	</div>
+</header>
+
+<main class="wrap">
+	<article data-nyelv="hu" lang="hu">
+		<h1>Adatvédelmi tájékoztató</h1>
+		<p class="sub">Hatályos: 2026. december 5. · A parthlauncher.hu weboldalra, a ParthLauncher játékindítóra, a ParthLauncher-fiókra és a játékok online funkcióira vonatkozik.</p>
+
+		<h2>1. Ki kezeli az adataidat?</h2>
+		<p>Adatkezelő: <b>[ÜZEMELTETŐ NEVE]</b> (magánszemély, hobbi játékfejlesztő), e-mail: <b>[KAPCSOLATI E-MAIL]</b>. Adatvédelmi kérdésben ide, vagy a főoldal <a href="./#tamogatas">„Írj nekünk” űrlapján</a> keresztül írhatsz. További adatok az <a href="impresszum.html">impresszumban</a>.</p>
+		<p>Röviden: a weboldal nem használ követő sütiket, reklámot vagy látogatottságmérőt. Adatot csak akkor kezelünk, ha fiókot hozol létre, vásárolsz, a fiókoddal játszol, vagy írsz nekünk.</p>
+
+		<h2>2. Milyen adatokat kezelünk, miért és milyen jogalapon?</h2>
+		<div class="card"><dl class="adat">
+			<dt>Fiók</dt><dd>E-mail-cím, fióknév, jelszó (csak a Supabase által titkosított lenyomata), a regisztráció, a megerősítés és az utolsó belépés ideje. <i>Cél:</i> a fiók működtetése, belépés, jelszó-visszaállítás, a megerősítő és jelszólevelek kiküldése. <i>Jogalap:</i> szerződés teljesítése (GDPR 6. cikk (1) b)).</dd>
+			<dt>Vásárlások, kiegészítők</dt><dd>A Gumroadtól kapott adatok: a vásárláskor megadott e-mail-cím, a megvett termék (Heptarchia-kiegészítő vagy Kard és Mágia érme), a vásárlás és a licenckulcs azonosítója, visszatérítés esetén ennek ténye; ebből tartjuk nyilván, mely kiegészítők tartoznak a fiókodhoz, és mennyi az érmeegyenleged. A kiegészítők gépre szóló igazolásához a launcher elküldi a gép egy azonosítóját; ezt csak az aláírt igazolásba írjuk, nem tároljuk. <i>Jogalap:</i> szerződés teljesítése (6. cikk (1) b)), illetve a jogszabályi kötelezettségek teljesítése (6. cikk (1) c)).</dd>
+			<dt>Játékidő-mérés</dt><dd>Ha a ParthLauncherből, belépve indítasz egy játékot, a fiókodhoz rögzítjük: melyik játék, mikor indult, mikor jelzett utoljára, mikor ért véget, a gép operációs rendszerének neve (pl. Windows), valamint egy véletlen munkamenetkulcs lenyomata. Ebből látszik, ki mennyit játszott és ki játszik éppen. Csak az üzemeltető látja. <i>Cél:</i> a szolgáltatás fejlesztése, hibakeresés, visszaélések kiszűrése. <i>Jogalap:</i> jogos érdek (6. cikk (1) f)) – ez ellen bármikor tiltakozhatsz.</dd>
+			<dt>Felhőmentések</dt><dd>Ha egy játék felhőmentést használ (pl. Kard és Mágia, Heptarchia, Birodalom), a mentésfájl neve, mérete, módosítási ideje és tömörített tartalma a fiókodhoz kötve tárolódik, hogy más gépen is folytathasd. <i>Jogalap:</i> szerződés teljesítése (6. cikk (1) b)).</dd>
+			<dt>Ranglista</dt><dd>A Kard és Mágia napi kihívásában a pontszámod, a hősöd, a meddig jutottál és a fióknevet a többi belépett játékos is látja (az e-mail-címedet soha). <i>Jogalap:</i> szerződés teljesítése (6. cikk (1) b)).</dd>
+			<dt>Böngészős Heptarchia</dt><dd>A játékcsomag letöltésekor naplózzuk a fiókot, az időpontot, a kérő oldalt és a verziót (a letöltési korlát miatt). <i>Jogalap:</i> jogos érdek (6. cikk (1) f)).</dd>
+			<dt>Online szobák</dt><dd>Az online játékokban (pl. Állati Balhé, Ébenkarika, Rumos Kocka, Rubicon, Égi Fosztogatók, Mérjük Meg!, Heptarchia, Birodalom) a játéküzenetek és a fióknév a szobában lévő többi játékoshoz jutnak el a Supabase valós idejű csatornáin; ezeket nem tároljuk tartósan. A Birodalom szobakódos módja közvetlen (WebRTC) kapcsolatot épít, ehhez a játékosok gépei egymás IP-címét is megkapják. <i>Jogalap:</i> szerződés teljesítése (6. cikk (1) b)).</dd>
+			<dt>Üzenetek nekünk</dt><dd>Az „Írj nekünk” űrlapon (vagy a launcherből, játékból) küldött üzenet: e-mail-cím, név (ha megadod), téma, szöveg, és hogy honnan küldted. <i>Cél:</i> válasz és ügyintézés. <i>Jogalap:</i> jogos érdek (6. cikk (1) f)), illetve vásárlási ügyben szerződés teljesítése.</dd>
+			<dt>A böngésződben</dt><dd>A weboldal a böngésző helyi tárolójában (localStorage) a választott nyelvet (<code>parth_lang</code>) és – ha belépsz – a Supabase munkamenetét tartja. Ezek nem követő sütik, és nem kerülnek harmadik félhez. A böngészős játékok a beállításaikat és a mentéseiket szintén helyben tárolják.</dd>
+			<dt>Szervernaplók</dt><dd>A weboldal megnyitásakor a tárhelyszolgáltató (GitHub) technikai okból naplózhatja az IP-címet és a böngésző adatait; a főoldal a játékverziók kiírásához a GitHub nyilvános felületét (api.github.com), a fiókoldal a Supabase programkönyvtárát a jsDelivr tartalomszolgáltatóról (cdn.jsdelivr.net) tölti be. Ezekhez a kérésekhez a böngésződ az IP-címedet is elküldi.</dd>
+		</dl></div>
+
+		<h2>3. Kik férnek hozzá? (adatfeldolgozók, címzettek)</h2>
+		<div class="card"><dl class="adat">
+			<dt>Supabase Inc.</dt><dd>Adatbázis, belépés, e-mail-küldés, szerverfüggvények, valós idejű csatornák (supabase.com).</dd>
+			<dt>Gumroad, Inc.</dt><dd>A kiegészítők és érmék értékesítése és a fizetés (gumroad.com, USA). A Gumroad a vásárlásról értesít minket; a fizetési adataidat mi nem kapjuk meg. A vásárlásnál a Gumroad saját adatvédelmi tájékoztatója is érvényes.</dd>
+			<dt>GitHub, Inc.</dt><dd>A weboldal tárhelye (GitHub Pages) és a letölthető fájlok (GitHub Releases), USA.</dd>
+			<dt>jsDelivr</dt><dd>Nyílt forráskódú programkönyvtárak kiszolgálása (csak a fiók- és adminoldalon).</dd>
+		</dl></div>
+		<p>A felsoroltak egy része az Európai Unión kívül (főként az USA-ban) is kezelhet adatot; ilyenkor a szolgáltatók által alkalmazott garanciák (pl. az Európai Bizottság általános szerződési feltételei vagy az EU–USA adatvédelmi keret) érvényesek. Adatot nem adunk el, és reklámcélra nem használunk.</p>
+
+		<h2>4. Meddig őrizzük?</h2>
+		<p>A fiókhoz kötött adatokat (fiók, kiegészítők, érmék, játékidő, felhőmentések, ranglista, naplók) a fiók törléséig. Az üzeneteket az ügy intézéséhez szükséges ideig, legkésőbb a fiók törléséig. A vásárlási adatokat addig, amíg a kiegészítőhöz való jogosultságot igazolni kell, illetve ameddig jogszabály előírja. A felhőmentést a játékból is törölheted.</p>
+
+		<h2>5. A jogaid</h2>
+		<p>Kérheted, hogy tájékoztassunk a rólad kezelt adatokról és másolatot adjunk róluk (hozzáférés), hogy helyesbítsük vagy töröljük őket, hogy korlátozzuk a kezelésüket, hogy géppel olvasható formában kiadjuk őket (adathordozhatóság), és tiltakozhatsz a jogos érdeken alapuló kezelés ellen. Kérésedre legkésőbb egy hónapon belül válaszolunk. Ha úgy érzed, megsértettük a jogaidat, panaszt tehetsz a Nemzeti Adatvédelmi és Információszabadság Hatóságnál (NAIH, 1055 Budapest, Falk Miksa utca 9–11., <a href="https://naih.hu" rel="noopener">naih.hu</a>) vagy a lakóhelyed szerinti adatvédelmi hatóságnál, illetve bírósághoz fordulhatsz.</p>
+
+		<h2>6. Hogyan törölheted a fiókodat?</h2>
+		<p>Írj a <b>[KAPCSOLATI E-MAIL]</b> címre a fiókodhoz tartozó e-mail-címről, vagy küldj üzenetet a főoldal <a href="./#tamogatas">„Írj nekünk” űrlapján</a> („Fiók és bejelentkezés” téma) ugyanazzal az e-mail-címmel. A fiókot és a hozzá tartozó összes adatot (fióknév, kiegészítők és érmék nyilvántartása, játékidő, felhőmentések, ranglista, üzenetek) legkésőbb egy hónapon belül véglegesen töröljük, és erről válaszlevélben értesítünk. Vigyázat: a törléssel a megvásárolt kiegészítőkhöz és érmékhez való hozzáférés is megszűnik.</p>
+	</article>
+
+	<article data-nyelv="en" lang="en" hidden>
+		<h1>Privacy policy</h1>
+		<p class="sub">Effective: 5 December 2026 · Covers the parthlauncher.hu website, the ParthLauncher game launcher, the ParthLauncher account and the online features of the games.</p>
+
+		<h2>1. Who is the controller?</h2>
+		<p>Controller: <b>[ÜZEMELTETŐ NEVE]</b> (private individual, hobby game developer), e-mail: <b>[KAPCSOLATI E-MAIL]</b>. For privacy questions write there, or use the <a href="./#tamogatas">“Contact us” form</a> on the home page. More in the <a href="impresszum.html">legal notice</a>.</p>
+		<p>In short: the website uses no tracking cookies, ads or analytics. We only process data when you create an account, buy something, play with your account or write to us.</p>
+
+		<h2>2. What data, why, and on what legal basis?</h2>
+		<div class="card"><dl class="adat">
+			<dt>Account</dt><dd>E-mail address, account name, password (only as a hash kept by Supabase), time of registration, confirmation and last sign-in. <i>Purpose:</i> running the account, sign-in, password reset, sending confirmation and password e-mails. <i>Legal basis:</i> performance of a contract (GDPR Art. 6(1)(b)).</dd>
+			<dt>Purchases, add-ons</dt><dd>Data received from Gumroad: the e-mail address given at purchase, the product (Heptarchia add-on or Kard és Mágia coins), the sale and licence key identifiers and, if refunded, that fact; we use them to record which add-ons belong to your account and your coin balance. For the device-bound add-on certificate the launcher sends an identifier of the computer; it is only written into the signed certificate, not stored. <i>Legal basis:</i> contract (Art. 6(1)(b)) and legal obligations (Art. 6(1)(c)).</dd>
+			<dt>Playtime</dt><dd>When you start a game from the ParthLauncher while signed in, we record for your account: which game, when it started, its last heartbeat, when it ended, the name of the operating system (e.g. Windows) and the hash of a random session key. This shows who played how much and who is playing right now. Only the operator sees it. <i>Purpose:</i> improving the service, debugging, preventing abuse. <i>Legal basis:</i> legitimate interest (Art. 6(1)(f)) – you can object at any time.</dd>
+			<dt>Cloud saves</dt><dd>If a game uses cloud saves (e.g. Kard és Mágia, Heptarchia, Birodalom), the save file's name, size, modification time and compressed content are stored with your account so you can continue on another computer. <i>Legal basis:</i> contract (Art. 6(1)(b)).</dd>
+			<dt>Leaderboard</dt><dd>In the Kard és Mágia daily challenge, other signed-in players see your account name, score, hero and how far you got (never your e-mail address). <i>Legal basis:</i> contract (Art. 6(1)(b)).</dd>
+			<dt>Heptarchia in the browser</dt><dd>When the game package is downloaded we log the account, time, requesting site and version (for the download limit). <i>Legal basis:</i> legitimate interest (Art. 6(1)(f)).</dd>
+			<dt>Online rooms</dt><dd>In online games (e.g. Állati Balhé, Ébenkarika, Rumos Kocka, Rubicon, Égi Fosztogatók, Mérjük Meg!, Heptarchia, Birodalom) game messages and your account name reach the other players in the room via Supabase realtime channels; they are not stored permanently. Birodalom's room-code mode builds a direct (WebRTC) connection, so the players' computers also learn each other's IP addresses. <i>Legal basis:</i> contract (Art. 6(1)(b)).</dd>
+			<dt>Messages to us</dt><dd>Messages sent with the “Contact us” form (or from the launcher or a game): e-mail address, name (if given), topic, text and where it was sent from. <i>Purpose:</i> replying and handling your request. <i>Legal basis:</i> legitimate interest (Art. 6(1)(f)), or contract for purchase issues.</dd>
+			<dt>In your browser</dt><dd>The website keeps the chosen language (<code>parth_lang</code>) and, if you sign in, the Supabase session in the browser's local storage. These are not tracking cookies and are not shared with third parties. The browser games also store their settings and saves locally.</dd>
+			<dt>Server logs</dt><dd>When you open the website, the host (GitHub) may log your IP address and browser data for technical reasons; the home page uses GitHub's public API (api.github.com) to show game versions, and the account page loads the Supabase library from the jsDelivr CDN (cdn.jsdelivr.net). Your browser sends your IP address with these requests.</dd>
+		</dl></div>
+
+		<h2>3. Who has access? (processors, recipients)</h2>
+		<div class="card"><dl class="adat">
+			<dt>Supabase Inc.</dt><dd>Database, sign-in, e-mail sending, server functions, realtime channels (supabase.com).</dd>
+			<dt>Gumroad, Inc.</dt><dd>Sale of add-ons and coins, and payment (gumroad.com, USA). Gumroad notifies us of the purchase; we never receive your payment details. Gumroad's own privacy policy also applies to the purchase.</dd>
+			<dt>GitHub, Inc.</dt><dd>Hosting of the website (GitHub Pages) and the downloadable files (GitHub Releases), USA.</dd>
+			<dt>jsDelivr</dt><dd>Delivery of open-source libraries (account and admin pages only).</dd>
+		</dl></div>
+		<p>Some of these providers may process data outside the European Union (mainly in the USA); in that case the safeguards they apply (e.g. the European Commission's standard contractual clauses or the EU–US Data Privacy Framework) apply. We do not sell data or use it for advertising.</p>
+
+		<h2>4. How long do we keep it?</h2>
+		<p>Account-related data (account, add-ons, coins, playtime, cloud saves, leaderboard, logs) until the account is deleted. Messages as long as needed to handle the request, at the latest until the account is deleted. Purchase data as long as the entitlement to the add-on has to be proven, or as long as the law requires. You can also delete cloud saves from within the game.</p>
+
+		<h2>5. Your rights</h2>
+		<p>You can ask for information about and a copy of the data we hold about you (access), for its correction or erasure, for restriction of processing, for receiving it in a machine-readable format (portability), and you can object to processing based on legitimate interest. We reply within one month. If you think your rights were violated, you can lodge a complaint with the Hungarian data protection authority (NAIH, 1055 Budapest, Falk Miksa utca 9–11, <a href="https://naih.hu" rel="noopener">naih.hu</a>) or the authority of your country of residence, or go to court.</p>
+
+		<h2>6. How to delete your account</h2>
+		<p>Write to <b>[KAPCSOLATI E-MAIL]</b> from the e-mail address of your account, or send a message with the <a href="./#tamogatas">“Contact us” form</a> on the home page (topic “Account and sign-in”) using the same address. We permanently delete the account and all related data (account name, records of add-ons and coins, playtime, cloud saves, leaderboard, messages) within one month and confirm it by e-mail. Note: deleting the account also removes access to purchased add-ons and coins.</p>
+	</article>
+
+	<article data-nyelv="de" lang="de" hidden>
+		<h1>Datenschutzerklärung</h1>
+		<p class="sub">Gültig ab: 5. Dezember 2026 · Gilt für die Website parthlauncher.hu, den Spiele-Launcher ParthLauncher, das ParthLauncher-Konto und die Online-Funktionen der Spiele.</p>
+
+		<h2>1. Wer ist verantwortlich?</h2>
+		<p>Verantwortlicher: <b>[ÜZEMELTETŐ NEVE]</b> (Privatperson, Hobby-Spieleentwickler), E-Mail: <b>[KAPCSOLATI E-MAIL]</b>. Bei Datenschutzfragen schreib dorthin oder nutze das Formular <a href="./#tamogatas">„Schreib uns“</a> auf der Startseite. Mehr im <a href="impresszum.html">Impressum</a>.</p>
+		<p>Kurz gesagt: Die Website verwendet keine Tracking-Cookies, keine Werbung und keine Reichweitenmessung. Daten verarbeiten wir nur, wenn du ein Konto anlegst, etwas kaufst, mit deinem Konto spielst oder uns schreibst.</p>
+
+		<h2>2. Welche Daten, wozu und auf welcher Rechtsgrundlage?</h2>
+		<div class="card"><dl class="adat">
+			<dt>Konto</dt><dd>E-Mail-Adresse, Kontoname, Passwort (nur als von Supabase gespeicherter Hash), Zeitpunkt der Registrierung, Bestätigung und letzten Anmeldung. <i>Zweck:</i> Betrieb des Kontos, Anmeldung, Passwort-Zurücksetzung, Versand von Bestätigungs- und Passwort-E-Mails. <i>Rechtsgrundlage:</i> Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).</dd>
+			<dt>Käufe, Erweiterungen</dt><dd>Von Gumroad übermittelte Daten: die beim Kauf angegebene E-Mail-Adresse, das Produkt (Heptarchia-Erweiterung oder Münzen für Kard és Mágia), Kennungen von Verkauf und Lizenzschlüssel sowie ggf. eine Erstattung; daraus führen wir, welche Erweiterungen zu deinem Konto gehören und wie hoch dein Münzguthaben ist. Für das gerätegebundene Erweiterungs-Zertifikat sendet der Launcher eine Kennung des Rechners; sie wird nur in das signierte Zertifikat geschrieben, nicht gespeichert. <i>Rechtsgrundlage:</i> Vertrag (lit. b) und rechtliche Pflichten (lit. c).</dd>
+			<dt>Spielzeit</dt><dd>Startest du ein Spiel angemeldet aus dem ParthLauncher, speichern wir zu deinem Konto: welches Spiel, Start, letztes Lebenszeichen, Ende, den Namen des Betriebssystems (z. B. Windows) und den Hash eines zufälligen Sitzungsschlüssels. Daraus ist ersichtlich, wer wie viel spielt und wer gerade spielt. Nur der Betreiber sieht das. <i>Zweck:</i> Verbesserung des Dienstes, Fehlersuche, Missbrauchsabwehr. <i>Rechtsgrundlage:</i> berechtigtes Interesse (lit. f) – du kannst jederzeit widersprechen.</dd>
+			<dt>Cloud-Speicherstände</dt><dd>Nutzt ein Spiel Cloud-Speicherstände (z. B. Kard és Mágia, Heptarchia, Birodalom), werden Name, Größe, Änderungszeit und komprimierter Inhalt der Speicherdatei mit deinem Konto gespeichert, damit du auf einem anderen Rechner weiterspielen kannst. <i>Rechtsgrundlage:</i> Vertrag (lit. b).</dd>
+			<dt>Rangliste</dt><dd>Bei der täglichen Herausforderung in Kard és Mágia sehen andere angemeldete Spieler deinen Kontonamen, Punktestand, Helden und wie weit du gekommen bist (nie deine E-Mail-Adresse). <i>Rechtsgrundlage:</i> Vertrag (lit. b).</dd>
+			<dt>Heptarchia im Browser</dt><dd>Beim Herunterladen des Spielpakets protokollieren wir Konto, Zeitpunkt, anfragende Seite und Version (für das Download-Limit). <i>Rechtsgrundlage:</i> berechtigtes Interesse (lit. f).</dd>
+			<dt>Online-Räume</dt><dd>In Online-Spielen (z. B. Állati Balhé, Ébenkarika, Rumos Kocka, Rubicon, Égi Fosztogatók, Mérjük Meg!, Heptarchia, Birodalom) gelangen Spielnachrichten und dein Kontoname über Supabase-Echtzeitkanäle zu den anderen Spielern im Raum; sie werden nicht dauerhaft gespeichert. Der Raumcode-Modus von Birodalom baut eine direkte (WebRTC-)Verbindung auf, dabei erfahren die Rechner der Spieler auch gegenseitig ihre IP-Adressen. <i>Rechtsgrundlage:</i> Vertrag (lit. b).</dd>
+			<dt>Nachrichten an uns</dt><dd>Über das Kontaktformular (oder aus Launcher bzw. Spiel) gesendete Nachrichten: E-Mail-Adresse, Name (falls angegeben), Thema, Text und Herkunft. <i>Zweck:</i> Antwort und Bearbeitung. <i>Rechtsgrundlage:</i> berechtigtes Interesse (lit. f), bei Kaufanliegen Vertrag.</dd>
+			<dt>In deinem Browser</dt><dd>Die Website speichert die gewählte Sprache (<code>parth_lang</code>) und – wenn du dich anmeldest – die Supabase-Sitzung im lokalen Speicher des Browsers. Das sind keine Tracking-Cookies und sie werden nicht an Dritte weitergegeben. Die Browserspiele speichern ihre Einstellungen und Spielstände ebenfalls lokal.</dd>
+			<dt>Server-Protokolle</dt><dd>Beim Aufruf der Website kann der Hoster (GitHub) aus technischen Gründen IP-Adresse und Browserdaten protokollieren; die Startseite nutzt die öffentliche GitHub-API (api.github.com) für die Spielversionen, die Kontoseite lädt die Supabase-Bibliothek vom jsDelivr-CDN (cdn.jsdelivr.net). Dein Browser sendet dabei deine IP-Adresse mit.</dd>
+		</dl></div>
+
+		<h2>3. Wer hat Zugriff? (Auftragsverarbeiter, Empfänger)</h2>
+		<div class="card"><dl class="adat">
+			<dt>Supabase Inc.</dt><dd>Datenbank, Anmeldung, E-Mail-Versand, Serverfunktionen, Echtzeitkanäle (supabase.com).</dd>
+			<dt>Gumroad, Inc.</dt><dd>Verkauf von Erweiterungen und Münzen sowie Zahlung (gumroad.com, USA). Gumroad benachrichtigt uns über den Kauf; deine Zahlungsdaten erhalten wir nie. Für den Kauf gilt zusätzlich die Datenschutzerklärung von Gumroad.</dd>
+			<dt>GitHub, Inc.</dt><dd>Hosting der Website (GitHub Pages) und der Downloads (GitHub Releases), USA.</dd>
+			<dt>jsDelivr</dt><dd>Auslieferung von Open-Source-Bibliotheken (nur Konto- und Adminseite).</dd>
+		</dl></div>
+		<p>Einige dieser Anbieter können Daten außerhalb der Europäischen Union (vor allem in den USA) verarbeiten; dann gelten die von ihnen eingesetzten Garantien (z. B. Standardvertragsklauseln der EU-Kommission oder das EU-US Data Privacy Framework). Wir verkaufen keine Daten und nutzen sie nicht für Werbung.</p>
+
+		<h2>4. Wie lange speichern wir?</h2>
+		<p>Kontobezogene Daten (Konto, Erweiterungen, Münzen, Spielzeit, Cloud-Speicherstände, Rangliste, Protokolle) bis zur Löschung des Kontos. Nachrichten so lange, wie es die Bearbeitung erfordert, höchstens bis zur Löschung des Kontos. Kaufdaten, solange die Berechtigung zur Erweiterung nachgewiesen werden muss bzw. wie gesetzlich vorgeschrieben. Cloud-Speicherstände kannst du auch im Spiel löschen.</p>
+
+		<h2>5. Deine Rechte</h2>
+		<p>Du kannst Auskunft über die zu dir gespeicherten Daten und eine Kopie verlangen, ihre Berichtigung oder Löschung, die Einschränkung der Verarbeitung und die Herausgabe in maschinenlesbarer Form (Datenübertragbarkeit); der Verarbeitung aufgrund berechtigten Interesses kannst du widersprechen. Wir antworten innerhalb eines Monats. Meinst du, dass deine Rechte verletzt wurden, kannst du dich bei der ungarischen Datenschutzbehörde (NAIH, 1055 Budapest, Falk Miksa utca 9–11, <a href="https://naih.hu" rel="noopener">naih.hu</a>) oder der Behörde deines Wohnsitzlandes beschweren oder ein Gericht anrufen.</p>
+
+		<h2>6. Konto löschen</h2>
+		<p>Schreib an <b>[KAPCSOLATI E-MAIL]</b> von der E-Mail-Adresse deines Kontos oder sende über das Formular <a href="./#tamogatas">„Schreib uns“</a> der Startseite (Thema „Konto und Anmeldung“) mit derselben Adresse eine Nachricht. Wir löschen das Konto und alle zugehörigen Daten (Kontoname, Erweiterungen und Münzen, Spielzeit, Cloud-Speicherstände, Rangliste, Nachrichten) innerhalb eines Monats endgültig und bestätigen es per E-Mail. Achtung: Mit der Löschung entfällt auch der Zugriff auf gekaufte Erweiterungen und Münzen.</p>
+	</article>
+</main>
+
+
+<footer><div class="wrap">
+	<p>ParthLauncher · <a href="heptarchia.html">Heptarchia</a> · <a href="birodalom.html">Birodalom</a> · <a href="kard-es-magia.html">Kard és Mágia</a> · <a href="allati-balhe.html">Állati Balhé</a> · <a href="ebenkarika.html">Ébenkarika</a> · <a href="rumos-kocka.html">Rumos Kocka</a> · <a href="rubicon.html">Rubicon</a> · <a href="egi-fosztogatok.html">Égi Fosztogatók</a> · <a href="merjuk-meg.html">Mérjük Meg!</a></p>
+	<p><a href="impresszum.html" data-i18n="legal.imp">Impresszum</a> · <a href="adatvedelem.html" data-i18n="legal.priv">Adatvédelem</a> · <a href="./#tamogatas" data-i18n="legal.contact">Kapcsolat</a></p>
+</div></footer>
+
+<script>
+	const LANGS = { hu: "Magyar", en: "English", de: "Deutsch" };
+	const I18N = {
+		hu: {},
+		en: { "nav.home": "Home", "nav.games": "Games", "nav.account": "Account / sign in", "legal.imp": "Legal notice", "legal.priv": "Privacy policy", "legal.contact": "Contact" },
+		de: { "nav.home": "Startseite", "nav.games": "Spiele", "nav.account": "Konto / Anmelden", "legal.imp": "Impressum", "legal.priv": "Datenschutz", "legal.contact": "Kontakt" },
+	};
+	const META = {
+		hu: ["Adatvédelmi tájékoztató | ParthLauncher", "Adatvédelmi tájékoztató: milyen adatokat kezel a ParthLauncher-fiók, a weboldal és a játékok, ki fér hozzájuk, meddig őrizzük, és hogyan törölheted a fiókodat."],
+		en: ["Privacy policy | ParthLauncher", "Privacy policy: what data the ParthLauncher account, the website and the games process, who can access it, how long it is kept and how to delete your account."],
+		de: ["Datenschutzerklärung | ParthLauncher", "Datenschutzerklärung: welche Daten das ParthLauncher-Konto, die Website und die Spiele verarbeiten, wer Zugriff hat, wie lange sie gespeichert werden und wie du dein Konto löschst."],
+	};
+	let lang = "hu";
+	try { lang = localStorage.getItem("parth_lang") || ""; } catch (e) { lang = ""; }
+	const urlLang = new URLSearchParams(location.search).get("lang");
+	if (LANGS[urlLang]) lang = urlLang;
+	if (!LANGS[lang]) { const n = (navigator.language || "hu").slice(0, 2).toLowerCase(); lang = LANGS[n] ? n : "en"; }
+	const HU_TEXT = new Map();
+	document.querySelectorAll("[data-i18n]").forEach(el => HU_TEXT.set(el, el.innerHTML));
+	function applyLang() {
+		document.documentElement.lang = lang;
+		const kan = document.querySelector('link[rel="canonical"]');
+		if (kan) { kan.dataset.alap = kan.dataset.alap || kan.getAttribute("href"); kan.setAttribute("href", lang !== "hu" && urlLang === lang ? kan.dataset.alap + "?lang=" + lang : kan.dataset.alap); }
+		document.title = META[lang][0];
+		const md = document.querySelector('meta[name="description"]');
+		if (md) md.setAttribute("content", META[lang][1]);
+		document.querySelectorAll("[data-i18n]").forEach(el => {
+			const v = lang === "hu" ? HU_TEXT.get(el) : (I18N[lang] || {})[el.dataset.i18n];
+			if (v != null) el.innerHTML = v;
+		});
+		document.querySelectorAll("[data-nyelv]").forEach(el => { el.hidden = el.dataset.nyelv !== lang; });
+		document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+		try { localStorage.setItem("parth_lang", lang); } catch (e) {}
+	}
+	document.getElementById("langs").innerHTML = Object.keys(LANGS)
+		.map(k => `<button type="button" data-lang="${k}" title="${LANGS[k]}">${k.toUpperCase()}</button>`).join("");
+	document.querySelectorAll("#langs button").forEach(b => b.onclick = () => { lang = b.dataset.lang; applyLang(); });
+	applyLang();
+</script>
+</body>
+</html>

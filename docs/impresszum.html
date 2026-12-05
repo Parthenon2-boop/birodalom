@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impresszum | ParthLauncher</title>
+<meta name="description" content="A ParthLauncher weboldal (parthlauncher.hu) impresszuma: üzemeltető, kapcsolat, tárhelyszolgáltató és fizetési szolgáltató.">
+<link rel="icon" href="ikon.png" type="image/png">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="canonical" href="https://parthlauncher.hu/impresszum.html">
+<link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/impresszum.html">
+<link rel="alternate" hreflang="en" href="https://parthlauncher.hu/impresszum.html?lang=en">
+<link rel="alternate" hreflang="de" href="https://parthlauncher.hu/impresszum.html?lang=de">
+<link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/impresszum.html">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+	html, body { cursor: url(kurzor/nyil_32.png) 1 1, auto; cursor: -webkit-image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; cursor: image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; }
+	a, button, [role=button], label, select, summary, .btn { cursor: url(kurzor/kard_32.png) 1 1, pointer; cursor: -webkit-image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; cursor: image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; }
+	:root { --bg: #1d1510; --bg2: #271c14; --panel: #2f2219; --line: #6b4f2a;
+		--gold: #d9a441; --gold-2: #f0cf85; --text: #eadcbc; --muted: #b7a37f; --red: #b0382a; }
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.6 "EB Garamond", Georgia, serif;
+		background-image: radial-gradient(ellipse at top, #3a2818 0%, var(--bg) 60%); background-attachment: fixed; }
+	a { color: var(--gold-2); }
+	h1, h2, h3 { font-family: Cinzel, Georgia, serif; margin: 0; letter-spacing: .03em; }
+	.wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+	header { border-bottom: 1px solid var(--line); background: rgba(20,14,10,.75); position: sticky; top: 0; z-index: 5; }
+	header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+	.logo { font-family: Cinzel, serif; font-size: 21px; color: var(--gold); text-decoration: none; }
+	nav a { color: var(--muted); text-decoration: none; margin-left: 16px; font-size: 16px; }
+	nav a:hover { color: var(--gold-2); }
+	.langs { display: inline-flex; gap: 4px; margin-left: 14px; }
+	.langs button { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 5px; padding: 2px 7px; font: 13px "EB Garamond", serif; }
+	.langs button.on { color: var(--bg); background: var(--gold); border-color: var(--gold); }
+	main { padding: 40px 0 30px; }
+	main h1 { font-size: clamp(30px, 5vw, 44px); color: var(--gold); margin-bottom: 6px; }
+	main h2 { color: var(--gold); font-size: 22px; margin: 30px 0 8px; }
+	.sub { color: var(--muted); margin: 0 0 10px; }
+	.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-top: 10px; }
+	dl.adat { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 6px 16px; margin: 0; }
+	dl.adat dt { color: var(--muted); }
+	dl.adat dd { margin: 0; overflow-wrap: anywhere; }
+	@media (max-width: 560px) { dl.adat { grid-template-columns: 1fr; } dl.adat dd { margin-bottom: 8px; } nav a { margin-left: 10px; } }
+	footer { border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 15px; text-align: center; }
+	footer p { margin: 6px 0; }
+	footer p a { color: var(--muted); }
+	footer p a:hover { color: var(--gold-2); }
+</style>
+</head>
+<body>
+<header>
+	<div class="wrap">
+		<a class="logo" href="./">ParthLauncher</a>
+		<nav>
+			<a href="./" data-i18n="nav.home">Főoldal</a>
+			<a href="./#jatekok" data-i18n="nav.games">Játékok</a>
+			<a href="fiok.html" data-i18n="nav.account">Fiók / belépés</a>
+			<span class="langs" id="langs"></span>
+		</nav>
+	</div>
+</header>
+
+<main class="wrap">
+	<article data-nyelv="hu" lang="hu">
+		<h1>Impresszum</h1>
+		<p class="sub">A parthlauncher.hu weboldal és a ParthLauncher játékindító adatai.</p>
+
+		<h2>Üzemeltető</h2>
+		<div class="card"><dl class="adat">
+			<dt>Név</dt><dd>[ÜZEMELTETŐ NEVE] (magánszemély, hobbi játékfejlesztő)</dd>
+			<dt>E-mail</dt><dd>[KAPCSOLATI E-MAIL]</dd>
+			<dt>Kapcsolatfelvétel</dt><dd>e-mailben, vagy a főoldal <a href="./#tamogatas">„Írj nekünk” űrlapján</a></dd>
+			<dt>Weboldal</dt><dd>https://parthlauncher.hu</dd>
+		</dl></div>
+
+		<h2>Tárhelyszolgáltató</h2>
+		<div class="card"><dl class="adat">
+			<dt>Név</dt><dd>GitHub, Inc. (GitHub Pages)</dd>
+			<dt>Cím</dt><dd>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA</dd>
+			<dt>Elérhetőség</dt><dd><a href="https://support.github.com/" rel="noopener">support.github.com</a></dd>
+		</dl></div>
+		<p class="sub" style="margin-top:10px">A letölthető játékfájlok (telepítő, játékcsomagok) szintén a GitHubon, a kiadások (Releases) között vannak.</p>
+
+		<h2>Fiók és online szolgáltatások</h2>
+		<p>A fiókrendszert, a vásárolt kiegészítők nyilvántartását és az online szobákat a Supabase Inc. (supabase.com) felhőszolgáltatása működteti. Részletek az <a href="adatvedelem.html">adatvédelmi tájékoztatóban</a>.</p>
+
+		<h2>Fizetés</h2>
+		<p>Minden játék ingyenes. A fizetős kiegészítőket (Heptarchia-kiegészítők, Kard és Mágia érmék) a <b>Gumroad</b> (Gumroad, Inc., USA, gumroad.com) oldalán lehet megvásárolni; a fizetést teljes egészében a Gumroad intézi, ott érvényesek a Gumroad vásárlási feltételei. A weboldal és a ParthLauncher nem használ Stripe-ot vagy más saját fizetési rendszert, és bankkártyaadat hozzánk nem jut el.</p>
+
+		<h2>Szerzői jog</h2>
+		<p>A weboldal szövegei, képei és videói, valamint a játékok a fejlesztő szellemi tulajdonát képezik, kivéve, ha másként jelöljük. A betűtípusok (Cinzel, EB Garamond, Nunito) a SIL Open Font License alatt állnak, és helyben, erről a tárhelyről töltődnek be.</p>
+	</article>
+
+	<article data-nyelv="en" lang="en" hidden>
+		<h1>Legal notice</h1>
+		<p class="sub">Information about the parthlauncher.hu website and the ParthLauncher game launcher.</p>
+
+		<h2>Operator</h2>
+		<div class="card"><dl class="adat">
+			<dt>Name</dt><dd>[ÜZEMELTETŐ NEVE] (private individual, hobby game developer)</dd>
+			<dt>E-mail</dt><dd>[KAPCSOLATI E-MAIL]</dd>
+			<dt>Contact</dt><dd>by e-mail, or with the <a href="./#tamogatas">“Contact us” form</a> on the home page</dd>
+			<dt>Website</dt><dd>https://parthlauncher.hu</dd>
+		</dl></div>
+
+		<h2>Hosting provider</h2>
+		<div class="card"><dl class="adat">
+			<dt>Name</dt><dd>GitHub, Inc. (GitHub Pages)</dd>
+			<dt>Address</dt><dd>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA</dd>
+			<dt>Contact</dt><dd><a href="https://support.github.com/" rel="noopener">support.github.com</a></dd>
+		</dl></div>
+		<p class="sub" style="margin-top:10px">The downloadable game files (installer, game packages) are also hosted on GitHub, under Releases.</p>
+
+		<h2>Account and online services</h2>
+		<p>The account system, the records of purchased add-ons and the online rooms run on the cloud service of Supabase Inc. (supabase.com). See the <a href="adatvedelem.html">privacy policy</a> for details.</p>
+
+		<h2>Payments</h2>
+		<p>All games are free. Paid add-ons (Heptarchia add-ons, Kard és Mágia coins) are sold on <b>Gumroad</b> (Gumroad, Inc., USA, gumroad.com); Gumroad handles the whole payment and its terms of purchase apply. This website and the ParthLauncher do not use Stripe or any payment system of their own, and no card data ever reaches us.</p>
+
+		<h2>Copyright</h2>
+		<p>Unless stated otherwise, the texts, images and videos of this website and the games are the intellectual property of the developer. The fonts (Cinzel, EB Garamond, Nunito) are licensed under the SIL Open Font License and are served locally from this website.</p>
+	</article>
+
+	<article data-nyelv="de" lang="de" hidden>
+		<h1>Impressum</h1>
+		<p class="sub">Angaben zur Website parthlauncher.hu und zum Spiele-Launcher ParthLauncher.</p>
+
+		<h2>Betreiber</h2>
+		<div class="card"><dl class="adat">
+			<dt>Name</dt><dd>[ÜZEMELTETŐ NEVE] (Privatperson, Hobby-Spieleentwickler)</dd>
+			<dt>E-Mail</dt><dd>[KAPCSOLATI E-MAIL]</dd>
+			<dt>Kontakt</dt><dd>per E-Mail oder über das <a href="./#tamogatas">Kontaktformular</a> auf der Startseite</dd>
+			<dt>Website</dt><dd>https://parthlauncher.hu</dd>
+		</dl></div>
+
+		<h2>Hosting</h2>
+		<div class="card"><dl class="adat">
+			<dt>Name</dt><dd>GitHub, Inc. (GitHub Pages)</dd>
+			<dt>Anschrift</dt><dd>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA</dd>
+			<dt>Kontakt</dt><dd><a href="https://support.github.com/" rel="noopener">support.github.com</a></dd>
+		</dl></div>
+		<p class="sub" style="margin-top:10px">Auch die herunterladbaren Spieldateien (Installer, Spielpakete) liegen bei GitHub unter „Releases“.</p>
+
+		<h2>Konto und Online-Dienste</h2>
+		<p>Das Kontosystem, die Verwaltung gekaufter Erweiterungen und die Online-Räume laufen über den Cloud-Dienst der Supabase Inc. (supabase.com). Einzelheiten in der <a href="adatvedelem.html">Datenschutzerklärung</a>.</p>
+
+		<h2>Zahlungen</h2>
+		<p>Alle Spiele sind kostenlos. Kostenpflichtige Erweiterungen (Heptarchia-Erweiterungen, Münzen für Kard és Mágia) werden über <b>Gumroad</b> (Gumroad, Inc., USA, gumroad.com) verkauft; Gumroad wickelt die gesamte Zahlung ab, es gelten die Kaufbedingungen von Gumroad. Diese Website und der ParthLauncher nutzen weder Stripe noch ein eigenes Zahlungssystem, und Kartendaten erreichen uns nie.</p>
+
+		<h2>Urheberrecht</h2>
+		<p>Soweit nicht anders angegeben, sind die Texte, Bilder und Videos dieser Website sowie die Spiele geistiges Eigentum des Entwicklers. Die Schriften (Cinzel, EB Garamond, Nunito) stehen unter der SIL Open Font License und werden lokal von dieser Website geladen.</p>
+	</article>
+</main>
+
+<footer><div class="wrap">
+	<p>ParthLauncher · <a href="heptarchia.html">Heptarchia</a> · <a href="birodalom.html">Birodalom</a> · <a href="kard-es-magia.html">Kard és Mágia</a> · <a href="allati-balhe.html">Állati Balhé</a> · <a href="ebenkarika.html">Ébenkarika</a> · <a href="rumos-kocka.html">Rumos Kocka</a> · <a href="rubicon.html">Rubicon</a> · <a href="egi-fosztogatok.html">Égi Fosztogatók</a> · <a href="merjuk-meg.html">Mérjük Meg!</a></p>
+	<p><a href="impresszum.html" data-i18n="legal.imp">Impresszum</a> · <a href="adatvedelem.html" data-i18n="legal.priv">Adatvédelem</a> · <a href="./#tamogatas" data-i18n="legal.contact">Kapcsolat</a></p>
+</div></footer>
+
+<script>
+	const LANGS = { hu: "Magyar", en: "English", de: "Deutsch" };
+	const I18N = {
+		hu: {},
+		en: { "nav.home": "Home", "nav.games": "Games", "nav.account": "Account / sign in", "legal.imp": "Legal notice", "legal.priv": "Privacy policy", "legal.contact": "Contact" },
+		de: { "nav.home": "Startseite", "nav.games": "Spiele", "nav.account": "Konto / Anmelden", "legal.imp": "Impressum", "legal.priv": "Datenschutz", "legal.contact": "Kontakt" },
+	};
+	const META = {
+		hu: ["Impresszum | ParthLauncher", "A ParthLauncher weboldal (parthlauncher.hu) impresszuma: üzemeltető, kapcsolat, tárhelyszolgáltató és fizetési szolgáltató."],
+		en: ["Legal notice | ParthLauncher", "Legal notice of the ParthLauncher website (parthlauncher.hu): operator, contact, hosting provider and payment provider."],
+		de: ["Impressum | ParthLauncher", "Impressum der ParthLauncher-Website (parthlauncher.hu): Betreiber, Kontakt, Hosting und Zahlungsanbieter."],
+	};
+	let lang = "hu";
+	try { lang = localStorage.getItem("parth_lang") || ""; } catch (e) { lang = ""; }
+	const urlLang = new URLSearchParams(location.search).get("lang");
+	if (LANGS[urlLang]) lang = urlLang;
+	if (!LANGS[lang]) { const n = (navigator.language || "hu").slice(0, 2).toLowerCase(); lang = LANGS[n] ? n : "en"; }
+	const HU_TEXT = new Map();
+	document.querySelectorAll("[data-i18n]").forEach(el => HU_TEXT.set(el, el.innerHTML));
+	function applyLang() {
+		document.documentElement.lang = lang;
+		const kan = document.querySelector('link[rel="canonical"]');
+		if (kan) { kan.dataset.alap = kan.dataset.alap || kan.getAttribute("href"); kan.setAttribute("href", lang !== "hu" && urlLang === lang ? kan.dataset.alap + "?lang=" + lang : kan.dataset.alap); }
+		document.title = META[lang][0];
+		const md = document.querySelector('meta[name="description"]');
+		if (md) md.setAttribute("content", META[lang][1]);
+		document.querySelectorAll("[data-i18n]").forEach(el => {
+			const v = lang === "hu" ? HU_TEXT.get(el) : (I18N[lang] || {})[el.dataset.i18n];
+			if (v != null) el.innerHTML = v;
+		});
+		document.querySelectorAll("[data-nyelv]").forEach(el => { el.hidden = el.dataset.nyelv !== lang; });
+		document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+		try { localStorage.setItem("parth_lang", lang); } catch (e) {}
+	}
+	document.getElementById("langs").innerHTML = Object.keys(LANGS)
+		.map(k => `<button type="button" data-lang="${k}" title="${LANGS[k]}">${k.toUpperCase()}</button>`).join("");
+	document.querySelectorAll("#langs button").forEach(b => b.onclick = () => { lang = b.dataset.lang; applyLang(); });
+	applyLang();
+</script>
+</body>
+</html>

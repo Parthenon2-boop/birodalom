@@ -7,7 +7,7 @@
 <meta name="description" content="Rubicon: ingyenes rejtett szerepes politikai játék 5–10 játékosnak. Róma, Kr. e. 49: az optimaták a köztársaságot védik, köztük Caesar titkos hívei rejtőznek – és maga Caesar. Gép ellen, egy gépen vagy online, böngészőben, telefonon, Windowson és macOS-en.">
 <link rel="icon" href="ikon.png" type="image/png">
 <link rel="canonical" href="https://parthlauncher.hu/rubicon.html">
-<link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/rubicon.html?lang=hu">
+<link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/rubicon.html">
 <link rel="alternate" hreflang="en" href="https://parthlauncher.hu/rubicon.html?lang=en">
 <link rel="alternate" hreflang="de" href="https://parthlauncher.hu/rubicon.html?lang=de">
 <link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/rubicon.html">
@@ -19,8 +19,7 @@
 <meta property="og:url" content="https://parthlauncher.hu/rubicon.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://parthlauncher.hu/kepek/borito_rubicon.jpg?v=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 	html, body { cursor: url(kurzor/nyil_32.png) 1 1, auto; cursor: -webkit-image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; cursor: image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; }
 	a, button, [role=button], label, select, summary, .btn, input[type=submit], input[type=button], input[type=checkbox] { cursor: url(kurzor/kard_32.png) 1 1, pointer; cursor: -webkit-image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; cursor: image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; }
@@ -82,6 +81,7 @@
 	.faq dt { color: var(--gold-2); font-weight: 600; margin-top: 14px; }
 	.faq dd { margin: 4px 0 0; }
 	footer { border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 15px; text-align: center; }
+	footer p { margin: 6px 0; } footer p a { color: var(--muted); } footer p a:hover { color: var(--gold-2); }
 		.platformok { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 16px; } .plat { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; color: inherit; text-decoration: none; font-size: 15px; transition: border-color .15s, transform .15s; } .plat:hover, .plat:focus-visible { border-color: currentColor; transform: translateY(-1px); } .plat svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 	.cta { text-align: center; padding: 30px 0 40px; }
 	@media (max-width: 560px) { .btn { width: 100%; } nav a, nav details.lenyilo { margin-left: 10px; } }
@@ -227,13 +227,17 @@
 	<nav class="platformok" aria-label="Rubicon">
 		<a class="plat" href="https://github.com/Parthenon2-boop/rubicon/releases/latest" target="_blank" rel="noopener" title="Rubicon – GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg>GitHub</a>
 		<a class="plat" href="https://www.facebook.com/profile.php?id=61594544291572" target="_blank" rel="noopener" title="ParthLauncher – Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V21"/><path d="M6 10.5h8"/></svg>Facebook</a>
-	</nav>	ParthLauncher · Birodalom · Heptarchia · Kard és Mágia · Állati Balhé · Ébenkarika · Rumos Kocka · Rubicon</div></footer>
+	</nav>
+	<p>ParthLauncher · <a href="heptarchia.html">Heptarchia</a> · <a href="birodalom.html">Birodalom</a> · <a href="kard-es-magia.html">Kard és Mágia</a> · <a href="allati-balhe.html">Állati Balhé</a> · <a href="ebenkarika.html">Ébenkarika</a> · <a href="rumos-kocka.html">Rumos Kocka</a> · <a href="rubicon.html">Rubicon</a> · <a href="egi-fosztogatok.html">Égi Fosztogatók</a> · <a href="merjuk-meg.html">Mérjük Meg!</a></p>
+	<p><a href="impresszum.html" data-i18n="legal.imp">Impresszum</a> · <a href="adatvedelem.html" data-i18n="legal.priv">Adatvédelem</a> · <a href="./#tamogatas" data-i18n="legal.contact">Kapcsolat</a></p>
+</div></footer>
 
 <script>
 	const LANGS = { hu: "Magyar", en: "English", de: "Deutsch" };
 	const I18N = {
 		hu: {},
 		en: {
+			"legal.imp": "Legal notice", "legal.priv": "Privacy policy", "legal.contact": "Contact",
 			"nav.home": "Home", "nav.download": "Download", "nav.games": "Games", "nav.allgames": "All games", "nav.account": "Account / sign in",
 			"lead": "A hidden-role political game for 5–10 players. Rome, 49 BC: Caesar’s legions stand on the bank of the Rubicon. The optimates of the Senate defend the Republic – but Caesar’s secret followers sit among them, and one of them is Caesar himself. Whom do you trust?",
 			"cta.play": "▶ Play now", "cta.apk": "Android (APK)", "cta.launcher": "Windows / macOS (ParthLauncher)",
@@ -264,6 +268,7 @@
 			"cta.play2": "▶ Play in the browser", "cta2sub": "No install, starts instantly.",
 		},
 		de: {
+			"legal.imp": "Impressum", "legal.priv": "Datenschutz", "legal.contact": "Kontakt",
 			"nav.home": "Startseite", "nav.download": "Download", "nav.games": "Spiele", "nav.allgames": "Alle Spiele", "nav.account": "Konto / Anmelden",
 			"lead": "Ein politisches Spiel mit geheimen Rollen für 5–10 Spieler. Rom, 49 v. Chr.: Caesars Legionen stehen am Ufer des Rubikon. Die Optimaten des Senats verteidigen die Republik – doch unter ihnen sitzen Caesars heimliche Anhänger, und einer von ihnen ist Caesar selbst. Wem vertraust du?",
 			"cta.play": "▶ Jetzt spielen", "cta.apk": "Android (APK)", "cta.launcher": "Windows / macOS (ParthLauncher)",
@@ -308,6 +313,8 @@
 	document.querySelectorAll("[data-i18n]").forEach(el => HU_TEXT.set(el, el.innerHTML));
 	function applyLang() {
 		document.documentElement.lang = lang;
+		const kan = document.querySelector('link[rel="canonical"]');
+		if (kan) { kan.dataset.alap = kan.dataset.alap || kan.getAttribute("href"); kan.setAttribute("href", lang !== "hu" && urlLang === lang ? kan.dataset.alap + "?lang=" + lang : kan.dataset.alap); }
 		document.title = META[lang][0];
 		const md = document.querySelector('meta[name="description"]');
 		if (md) md.setAttribute("content", META[lang][1]);
@@ -346,15 +353,53 @@
 	"@type": "VideoGame",
 	"name": "Rubicon",
 	"description": "Rejtett szerepes politikai játék 5–10 játékosnak: Róma, Kr. e. 49, a szenátusban Caesar titkos hívei rejtőznek. Gép ellen, egy gépen vagy online.",
-	"genre": ["Social deduction", "Party", "Political"],
-	"gamePlatform": ["Web browser", "Android", "Windows", "macOS"],
+	"genre": [
+		"Social deduction",
+		"Party",
+		"Political"
+	],
+	"gamePlatform": [
+		"Web browser",
+		"Android",
+		"Windows",
+		"macOS"
+	],
 	"operatingSystem": "Web, Android, Windows, macOS",
-	"inLanguage": ["hu", "en"],
-	"playMode": ["SinglePlayer", "MultiPlayer"],
+	"inLanguage": [
+		"hu",
+		"en"
+	],
+	"playMode": [
+		"SinglePlayer",
+		"MultiPlayer"
+	],
 	"applicationCategory": "Game",
 	"image": "https://parthlauncher.hu/kepek/borito_rubicon.jpg?v=1",
 	"url": "https://parthlauncher.hu/rubicon.html",
-	"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
+	"offers": {
+		"@type": "Offer",
+		"price": "0",
+		"priceCurrency": "USD",
+		"availability": "https://schema.org/InStock"
+	},
+	"numberOfPlayers": {
+		"@type": "QuantitativeValue",
+		"minValue": 5,
+		"maxValue": 10
+	},
+	"screenshot": [
+		"https://parthlauncher.hu/kepek/rubicon.jpg"
+	],
+	"author": {
+		"@type": "Organization",
+		"name": "ParthLauncher",
+		"url": "https://parthlauncher.hu/"
+	},
+	"publisher": {
+		"@type": "Organization",
+		"name": "ParthLauncher",
+		"url": "https://parthlauncher.hu/"
+	}
 }
 </script>
 <script>

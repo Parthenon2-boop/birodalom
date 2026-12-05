@@ -7,7 +7,7 @@
 <meta name="description" content="Heptarchia: ingyenes angolszász nagystratégia 790-től. Vezesd Wessexet, Merciát vagy Northumbriát, hívd össze a Witant, építsd az egyházat, toborozz a lakosságból, és állj ellen a vikingeknek – a csatákat és ostromokat magad vezényled. Windows és macOS.">
 <link rel="icon" href="ikon.png" type="image/png">
 <link rel="canonical" href="https://parthlauncher.hu/heptarchia.html">
-<link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/heptarchia.html?lang=hu">
+<link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/heptarchia.html">
 <link rel="alternate" hreflang="en" href="https://parthlauncher.hu/heptarchia.html?lang=en">
 <link rel="alternate" hreflang="de" href="https://parthlauncher.hu/heptarchia.html?lang=de">
 <link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/heptarchia.html">
@@ -19,9 +19,7 @@
 <meta property="og:url" content="https://parthlauncher.hu/heptarchia.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://parthlauncher.hu/kepek/hep_wessex.jpg?v=5">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 	html, body { cursor: url(kurzor/nyil_32.png) 1 1, auto; cursor: -webkit-image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; cursor: image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; }
 	a, button, [role=button], label, select, summary, .btn, input[type=submit], input[type=button], input[type=checkbox] { cursor: url(kurzor/kard_32.png) 1 1, pointer; cursor: -webkit-image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; cursor: image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; }
@@ -62,7 +60,9 @@
 	.video video:hover, .video video:focus-visible { border-color: var(--gold); }
 	.faq dt { color: var(--gold-2); font-weight: 600; margin-top: 14px; }
 	.faq dd { margin: 4px 0 0; }
+	ul.kovetelmenyek { margin: 6px 0 0; padding-left: 22px; } ul.kovetelmenyek li { margin: 4px 0; }
 	footer { border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 15px; text-align: center; }
+	footer p { margin: 6px 0; } footer p a { color: var(--muted); } footer p a:hover { color: var(--gold-2); }
 		.platformok { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 16px; } .plat { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; color: inherit; text-decoration: none; font-size: 15px; transition: border-color .15s, transform .15s; } .plat:hover, .plat:focus-visible { border-color: currentColor; transform: translateY(-1px); } .plat svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 	.cta { text-align: center; padding: 30px 0 40px; }
 	.hirek { display: flex; flex-direction: column; gap: 14px; }
@@ -206,6 +206,18 @@
 		</div>
 	</section>
 
+	<section id="rendszerkovetelmenyek">
+		<div class="wrap">
+			<h2 data-i18n="req.title">Rendszerkövetelmények</h2>
+			<ul class="kovetelmenyek">
+				<li data-i18n="req.win"><b>Windows:</b> Windows 10 vagy 11, 64 bites</li>
+				<li data-i18n="req.mac"><b>macOS:</b> 11 (Big Sur) vagy újabb, Intel és Apple Silicon</li>
+				<li data-i18n="req.gpu"><b>Videókártya:</b> OpenGL 3.3-at támogató (a játék a Godot GL Compatibility megjelenítőjét használja, így integrált grafikán is fut)</li>
+				<li data-i18n="req.web"><b>Böngésző:</b> friss Chrome, Edge vagy Firefox (a böngészős változathoz)</li>
+			</ul>
+		</div>
+	</section>
+
 	<section>
 		<div class="wrap">
 			<h2 data-i18n="faq.title">Gyakori kérdések</h2>
@@ -237,7 +249,10 @@
 		<a class="plat" href="https://gamejolt.com/games/heptarchia/1102464" target="_blank" rel="noopener" title="Heptarchia – Game Jolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Game Jolt</a>
 		<a class="plat" href="https://github.com/Parthenon2-boop/birodalom/releases/latest" target="_blank" rel="noopener" title="ParthLauncher – GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg>GitHub</a>
 		<a class="plat" href="https://www.facebook.com/profile.php?id=61594544291572" target="_blank" rel="noopener" title="ParthLauncher – Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V21"/><path d="M6 10.5h8"/></svg>Facebook</a>
-	</nav>	ParthLauncher · Birodalom · Heptarchia · Kard és Mágia</div></footer>
+	</nav>
+	<p>ParthLauncher · <a href="heptarchia.html">Heptarchia</a> · <a href="birodalom.html">Birodalom</a> · <a href="kard-es-magia.html">Kard és Mágia</a> · <a href="allati-balhe.html">Állati Balhé</a> · <a href="ebenkarika.html">Ébenkarika</a> · <a href="rumos-kocka.html">Rumos Kocka</a> · <a href="rubicon.html">Rubicon</a> · <a href="egi-fosztogatok.html">Égi Fosztogatók</a> · <a href="merjuk-meg.html">Mérjük Meg!</a></p>
+	<p><a href="impresszum.html" data-i18n="legal.imp">Impresszum</a> · <a href="adatvedelem.html" data-i18n="legal.priv">Adatvédelem</a> · <a href="./#tamogatas" data-i18n="legal.contact">Kapcsolat</a></p>
+</div></footer>
 
 <script src="jatek_hirek.js"></script>
 <script>
@@ -245,6 +260,7 @@
 	const I18N = {
 		hu: {},
 		en: {
+			"legal.imp": "Legal notice", "legal.priv": "Privacy policy", "legal.contact": "Contact", "req.title": "System requirements", "req.win": "<b>Windows:</b> Windows 10 or 11, 64-bit", "req.mac": "<b>macOS:</b> 11 (Big Sur) or later, Intel and Apple Silicon", "req.gpu": "<b>Graphics:</b> OpenGL 3.3 capable (the game uses Godot’s GL Compatibility renderer, so integrated graphics are fine)", "req.web": "<b>Browser:</b> a recent Chrome, Edge or Firefox (for the browser version)",
 			"nav.home": "Home", "nav.download": "Download", "nav.games": "Games", "nav.allgames": "All games", "nav.dlc": "Add-ons", "nav.account": "Account / sign in",
 			"lead": "Anglo-Saxon grand strategy from 790. Seven kingdoms, one island, and ships closing in from the sea. Lead Wessex, Mercia or Northumbria – or the Scots, Picts and Irish – and decide what the chronicles will say about you.",
 			"video.title": "Trailer", "video.label": "Heptarchia – trailer video", "intro.label": "Heptarchia – the game's intro", "intro.cap": "The game's intro (just under three minutes, English voice and subtitles): King Alfred looks back – Lindisfarne in 793, the Great Heathen Army, the marshes of Athelney, the victory at Edington and the fortified burhs.",
@@ -290,6 +306,7 @@
 			"cta2": "Download the ParthLauncher", "cta2sub": "The launcher installs and updates Heptarchia.",
 		},
 		de: {
+			"legal.imp": "Impressum", "legal.priv": "Datenschutz", "legal.contact": "Kontakt", "req.title": "Systemanforderungen", "req.win": "<b>Windows:</b> Windows 10 oder 11, 64 Bit", "req.mac": "<b>macOS:</b> 11 (Big Sur) oder neuer, Intel und Apple Silicon", "req.gpu": "<b>Grafik:</b> OpenGL 3.3-fähig (das Spiel nutzt den GL-Compatibility-Renderer von Godot, integrierte Grafik genügt)", "req.web": "<b>Browser:</b> ein aktueller Chrome, Edge oder Firefox (für die Browserversion)",
 			"nav.home": "Startseite", "nav.download": "Download", "nav.games": "Spiele", "nav.allgames": "Alle Spiele", "nav.dlc": "Erweiterungen", "nav.account": "Konto / Anmelden",
 			"lead": "Angelsächsische Großstrategie ab 790. Sieben Königreiche, eine Insel und Schiffe, die sich vom Meer her nähern. Führe Wessex, Mercia oder Northumbria – oder die Schotten, Pikten und Iren – und entscheide, was die Chroniken über dich schreiben.",
 			"video.title": "Trailer", "video.label": "Heptarchia – Trailer-Video", "intro.label": "Heptarchia – das Intro des Spiels", "intro.cap": "Das Intro des Spiels (knapp drei Minuten, deutsche Stimme und Untertitel): König Alfred blickt zurück – Lindisfarne 793, das Große Heidnische Heer, die Sümpfe von Athelney, der Sieg bei Edington und die befestigten Burhs.",
@@ -357,6 +374,8 @@
 			if (v != null) el.setAttribute("alt", v);
 		});
 		document.documentElement.lang = lang;
+		const kan = document.querySelector('link[rel="canonical"]');
+		if (kan) { kan.dataset.alap = kan.dataset.alap || kan.getAttribute("href"); kan.setAttribute("href", lang !== "hu" && urlLang === lang ? kan.dataset.alap + "?lang=" + lang : kan.dataset.alap); }
 		document.title = META[lang][0];
 		const md = document.querySelector('meta[name="description"]');
 		if (md) md.setAttribute("content", META[lang][1]);
@@ -398,14 +417,57 @@
 	"@type": "VideoGame",
 	"name": "Heptarchia",
 	"description": "Angolszász nagystratégia 790-től: Wessex, Mercia, Northumbria, a Witan, az egyház, a lakosság és a vikingek érkezése.",
-	"genre": ["Strategy", "Grand strategy", "Turn-based strategy", "Real-time tactics"],
-	"gamePlatform": ["PC", "Windows", "macOS"],
-	"operatingSystem": "Windows, macOS",
-	"inLanguage": ["hu", "en", "de"],
+	"genre": [
+		"Strategy",
+		"Grand strategy",
+		"Turn-based strategy",
+		"Real-time tactics"
+	],
+	"gamePlatform": [
+		"PC",
+		"Windows",
+		"macOS",
+		"Web browser"
+	],
+	"operatingSystem": "Windows, macOS, Web",
+	"inLanguage": [
+		"hu",
+		"en",
+		"de"
+	],
 	"applicationCategory": "Game",
 	"image": "https://parthlauncher.hu/kepek/hep_wessex.jpg?v=5",
 	"url": "https://parthlauncher.hu/heptarchia.html",
-	"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
+	"offers": {
+		"@type": "Offer",
+		"price": "0",
+		"priceCurrency": "USD",
+		"availability": "https://schema.org/InStock"
+	},
+	"playMode": [
+		"SinglePlayer",
+		"MultiPlayer"
+	],
+	"screenshot": [
+		"https://parthlauncher.hu/kepek/hep_wessex.jpg",
+		"https://parthlauncher.hu/kepek/hep_anglia.jpg",
+		"https://parthlauncher.hu/kepek/hep_csata_les.jpg",
+		"https://parthlauncher.hu/kepek/hep_csata_lovagroham.jpg",
+		"https://parthlauncher.hu/kepek/hep_csata_pajzsfal.jpg",
+		"https://parthlauncher.hu/kepek/hep_ostrom_falon.jpg",
+		"https://parthlauncher.hu/kepek/hep_ostrom_kos.jpg",
+		"https://parthlauncher.hu/kepek/hep_rusz.jpg"
+	],
+	"author": {
+		"@type": "Organization",
+		"name": "ParthLauncher",
+		"url": "https://parthlauncher.hu/"
+	},
+	"publisher": {
+		"@type": "Organization",
+		"name": "ParthLauncher",
+		"url": "https://parthlauncher.hu/"
+	}
 }
 </script>
 <script>

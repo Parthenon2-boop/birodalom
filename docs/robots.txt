@@ -1,3 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /fiok.html
+Disallow: /megerosites.html
 Sitemap: https://parthlauncher.hu/sitemap.xml

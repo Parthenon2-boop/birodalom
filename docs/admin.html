@@ -7,9 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="ikon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 	html, body { cursor: url(kurzor/nyil_32.png) 1 1, auto; cursor: -webkit-image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; cursor: image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; }
 	a, button, [role=button], label, select, summary, .btn, input[type=submit], input[type=button], input[type=checkbox] { cursor: url(kurzor/kard_32.png) 1 1, pointer; cursor: -webkit-image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; cursor: image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; }
@@ -90,6 +88,8 @@
 	.play-row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid rgba(107,79,42,.4); }
 	.play-row:last-child { border-bottom: 0; }
 	[hidden] { display: none !important; }
+	footer.lab { border-top: 1px solid var(--line); margin-top: 30px; padding: 22px 16px 40px; color: var(--muted); font-size: 15px; text-align: center; }
+	footer.lab p { margin: 6px 0; } footer.lab a { color: var(--muted); } footer.lab a:hover { color: var(--gold-2); }
 </style>
 </head>
 <body>
@@ -196,6 +196,7 @@
 		</div>
 	</section>
 </main>
+<footer class="lab"><p><a href="impresszum.html">Impresszum</a> · <a href="adatvedelem.html">Adatvédelem</a> · <a href="./#tamogatas">Kapcsolat</a></p></footer>
 
 <!-- ── egy fiók kezelése ── -->
 <dialog id="dlg">
@@ -262,7 +263,7 @@
 	</form>
 </dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0"></script>
 <script>
 "use strict";
 (() => {

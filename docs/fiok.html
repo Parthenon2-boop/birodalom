@@ -7,9 +7,7 @@
 <meta name="description" content="ParthLauncher-fiók: belépés, regisztráció, elfelejtett jelszó, a játékaid és kiegészítőid.">
 <link rel="icon" href="ikon.png" type="image/png">
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 	html, body { cursor: url(kurzor/nyil_32.png) 1 1, auto; cursor: -webkit-image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; cursor: image-set(url(kurzor/nyil_32.png) 1x, url(kurzor/nyil_64.png) 2x) 1 1, auto; }
 	a, button, [role=button], label, select, summary, .btn, input[type=submit], input[type=button], input[type=checkbox] { cursor: url(kurzor/kard_32.png) 1 1, pointer; cursor: -webkit-image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; cursor: image-set(url(kurzor/kard_32.png) 1x, url(kurzor/kard_64.png) 2x) 1 1, pointer; }
@@ -95,6 +93,8 @@
 	.lenyilo-menu a { display: block; padding: 8px 12px; border-radius: 5px; color: var(--text, #eadcbc) !important; text-decoration: none; font-size: 16px; margin: 0 !important; white-space: nowrap; }
 	.lenyilo-menu a:hover { background: rgba(217,164,65,.12); color: var(--gold-2, #f0cf85) !important; }
 	.lenyilo-menu a:last-child { border-top: 1px solid var(--line, #6b4f2a); border-radius: 0 0 5px 5px; margin-top: 4px !important; color: var(--muted, #b7a37f) !important; }
+	footer.lab { border-top: 1px solid var(--line); margin-top: 30px; padding: 22px 16px 40px; color: var(--muted); font-size: 15px; text-align: center; }
+	footer.lab p { margin: 6px 0; } footer.lab a { color: var(--muted); } footer.lab a:hover { color: var(--gold-2); }
 </style>
 </head>
 <body>
@@ -139,6 +139,7 @@
 			<label><span data-i18n="f.email">E-mail-cím</span><input type="email" name="email" autocomplete="email" required></label>
 			<label><span data-i18n="f.pw">Jelszó (legalább 8 karakter)</span><input type="password" name="pw" autocomplete="new-password" minlength="8" required></label>
 			<label><span data-i18n="f.pw2">Jelszó még egyszer</span><input type="password" name="pw2" autocomplete="new-password" minlength="8" required></label>
+			<p class="hint" data-i18n="reg.legal">A regisztrációval megadott adataid kezeléséről az <a href="adatvedelem.html">adatvédelmi tájékoztatóban</a> olvashatsz. Üzemeltető: <a href="impresszum.html">impresszum</a>.</p>
 			<button class="main" type="submit" data-i18n="tab.reg">Regisztráció</button>
 			<p class="msg" role="status"></p>
 		</form>
@@ -197,6 +198,7 @@
 			<div class="row"><span data-i18n="set.email">E-mail-cím</span><span id="setEmail"></span></div>
 			<div class="row"><span data-i18n="set.since">Regisztráció</span><span id="setSince"></span></div>
 			<p class="hint" style="margin-top:10px" data-i18n="set.hint">A fióknév és az e-mail-cím nem módosítható. Ha mégis szükséges, írj nekünk.</p>
+			<p class="hint" style="margin-top:6px" data-i18n="set.delete">A fiókod és a hozzá tartozó összes adat törlését e-mailben vagy a főoldal <a href="./#tamogatas">Kapcsolat űrlapján</a> kérheted – részletek az <a href="adatvedelem.html">adatvédelmi tájékoztatóban</a>.</p>
 			<p class="hint" style="margin-top:6px" data-i18n="set.playtime">A ParthLauncher a fiókodhoz rögzíti, melyik játékkal mikor és mennyi ideig játszol (ha a launcherből, belépve indítod). Ezt csak az üzemeltető látja.</p>
 			<div class="dl-row" style="margin-top:14px">
 				<button class="ghost" type="button" data-view="pw" data-i18n="menu.pw">🔑 Jelszó módosítása</button>
@@ -218,8 +220,12 @@
 		</form>
 	</div>
 </main>
+<footer class="lab">
+	<p>ParthLauncher · <a href="heptarchia.html">Heptarchia</a> · <a href="birodalom.html">Birodalom</a> · <a href="kard-es-magia.html">Kard és Mágia</a> · <a href="allati-balhe.html">Állati Balhé</a> · <a href="ebenkarika.html">Ébenkarika</a> · <a href="rumos-kocka.html">Rumos Kocka</a> · <a href="rubicon.html">Rubicon</a> · <a href="egi-fosztogatok.html">Égi Fosztogatók</a> · <a href="merjuk-meg.html">Mérjük Meg!</a></p>
+	<p><a href="impresszum.html" data-i18n="legal.imp">Impresszum</a> · <a href="adatvedelem.html" data-i18n="legal.priv">Adatvédelem</a> · <a href="./#tamogatas" data-i18n="legal.contact">Kapcsolat</a></p>
+</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0"></script>
 <script>
 	const URL_ = "https://gxvepswtairfqvosdcpb.supabase.co";
 	// nyilvános (anon) kulcs – a böngészőbe szánták, a jogosultságokat a szerver szabályai védik
@@ -234,6 +240,7 @@
 	const I18N = {
 		hu: {},
 		en: {
+			"legal.imp": "Legal notice", "legal.priv": "Privacy policy", "legal.contact": "Contact", "reg.legal": "How we handle the data you give at sign-up is described in the <a href=\"adatvedelem.html\">privacy policy</a>. Operator: <a href=\"impresszum.html\">legal notice</a>.", "set.delete": "You can ask for your account and all its data to be deleted by e-mail or with the <a href=\"./#tamogatas\">contact form</a> on the home page – details in the <a href=\"adatvedelem.html\">privacy policy</a>.",
 			"nav.home": "Home", "nav.download": "Download", "nav.games": "Games", "nav.allgames": "All games", "title": "Account",
 			"tab.login": "Sign in", "tab.reg": "Sign up", "tab.forgot": "Forgot password",
 			"login.hint": "Sign in with your ParthLauncher account to see your games and the add-ons you bought.",
@@ -281,6 +288,7 @@
 			"e.net": "Could not reach the server. Are you online?", "e.other": "It did not work. Please try again later.",
 		},
 		de: {
+			"legal.imp": "Impressum", "legal.priv": "Datenschutz", "legal.contact": "Kontakt", "reg.legal": "Wie wir die bei der Registrierung angegebenen Daten verarbeiten, steht in der <a href=\"adatvedelem.html\">Datenschutzerklärung</a>. Betreiber: <a href=\"impresszum.html\">Impressum</a>.", "set.delete": "Die Löschung deines Kontos und aller zugehörigen Daten kannst du per E-Mail oder über das <a href=\"./#tamogatas\">Kontaktformular</a> der Startseite beantragen – Einzelheiten in der <a href=\"adatvedelem.html\">Datenschutzerklärung</a>.",
 			"nav.home": "Startseite", "nav.download": "Download", "nav.games": "Spiele", "nav.allgames": "Alle Spiele", "title": "Konto",
 			"tab.login": "Anmelden", "tab.reg": "Registrieren", "tab.forgot": "Passwort vergessen",
 			"login.hint": "Melde dich mit deinem ParthLauncher-Konto an, um deine Spiele und gekauften Erweiterungen zu sehen.",

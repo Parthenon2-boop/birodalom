@@ -2,28 +2,28 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 	<url>
 		<loc>https://parthlauncher.hu/</loc>
-		<lastmod>2026-09-26</lastmod>
-		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/?lang=hu"/>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/?lang=en"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/?lang=de"/>
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/"/>
 		<changefreq>weekly</changefreq>
 		<priority>1.0</priority>
 	</url>
-	<url><loc>https://parthlauncher.hu/fiok.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 	<url>
 		<loc>https://parthlauncher.hu/heptarchia.html</loc>
-		<lastmod>2026-09-26</lastmod>
-		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/heptarchia.html?lang=hu"/>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/heptarchia.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/heptarchia.html?lang=en"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/heptarchia.html?lang=de"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/heptarchia.html"/>
 		<changefreq>weekly</changefreq>
 		<priority>0.9</priority>
 	</url>
 	<url>
 		<loc>https://parthlauncher.hu/birodalom.html</loc>
-		<lastmod>2026-09-26</lastmod>
-		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/birodalom.html?lang=hu"/>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/birodalom.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/birodalom.html?lang=en"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/birodalom.html?lang=de"/>
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/birodalom.html"/>
@@ -32,8 +32,8 @@
 	</url>
 	<url>
 		<loc>https://parthlauncher.hu/kard-es-magia.html</loc>
-		<lastmod>2026-09-26</lastmod>
-		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/kard-es-magia.html?lang=hu"/>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/kard-es-magia.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/kard-es-magia.html?lang=en"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/kard-es-magia.html?lang=de"/>
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/kard-es-magia.html"/>
@@ -42,8 +42,8 @@
 	</url>
 	<url>
 		<loc>https://parthlauncher.hu/allati-balhe.html</loc>
-		<lastmod>2026-09-26</lastmod>
-		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/allati-balhe.html?lang=hu"/>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/allati-balhe.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/allati-balhe.html?lang=en"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/allati-balhe.html?lang=de"/>
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/allati-balhe.html"/>
@@ -52,8 +52,8 @@
 	</url>
 	<url>
 		<loc>https://parthlauncher.hu/ebenkarika.html</loc>
-		<lastmod>2026-11-30</lastmod>
-		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/ebenkarika.html?lang=hu"/>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/ebenkarika.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/ebenkarika.html?lang=en"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/ebenkarika.html?lang=de"/>
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/ebenkarika.html"/>
@@ -62,8 +62,8 @@
 	</url>
 	<url>
 		<loc>https://parthlauncher.hu/rumos-kocka.html</loc>
-		<lastmod>2026-11-30</lastmod>
-		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/rumos-kocka.html?lang=hu"/>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/rumos-kocka.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/rumos-kocka.html?lang=en"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/rumos-kocka.html?lang=de"/>
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/rumos-kocka.html"/>
@@ -72,8 +72,8 @@
 	</url>
 	<url>
 		<loc>https://parthlauncher.hu/rubicon.html</loc>
-		<lastmod>2026-12-04</lastmod>
-		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/rubicon.html?lang=hu"/>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/rubicon.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/rubicon.html?lang=en"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/rubicon.html?lang=de"/>
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/rubicon.html"/>
@@ -82,8 +82,8 @@
 	</url>
 	<url>
 		<loc>https://parthlauncher.hu/egi-fosztogatok.html</loc>
-		<lastmod>2026-12-04</lastmod>
-		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/egi-fosztogatok.html?lang=hu"/>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/egi-fosztogatok.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/egi-fosztogatok.html?lang=en"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/egi-fosztogatok.html?lang=de"/>
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/egi-fosztogatok.html"/>
@@ -93,12 +93,38 @@
 	<url>
 		<loc>https://parthlauncher.hu/merjuk-meg.html</loc>
 		<lastmod>2026-12-05</lastmod>
-		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/merjuk-meg.html?lang=hu"/>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/merjuk-meg.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/merjuk-meg.html?lang=en"/>
 		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/merjuk-meg.html?lang=de"/>
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/merjuk-meg.html"/>
 		<changefreq>weekly</changefreq>
 		<priority>0.9</priority>
 	</url>
+	<url>
+		<loc>https://parthlauncher.hu/impresszum.html</loc>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/impresszum.html"/>
+		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/impresszum.html?lang=en"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/impresszum.html?lang=de"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/impresszum.html"/>
+		<changefreq>yearly</changefreq>
+		<priority>0.3</priority>
+	</url>
+	<url>
+		<loc>https://parthlauncher.hu/adatvedelem.html</loc>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="hu" href="https://parthlauncher.hu/adatvedelem.html"/>
+		<xhtml:link rel="alternate" hreflang="en" href="https://parthlauncher.hu/adatvedelem.html?lang=en"/>
+		<xhtml:link rel="alternate" hreflang="de" href="https://parthlauncher.hu/adatvedelem.html?lang=de"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://parthlauncher.hu/adatvedelem.html"/>
+		<changefreq>yearly</changefreq>
+		<priority>0.3</priority>
+	</url>
 	<url><loc>https://parthlauncher.hu/jatek/heptarchia/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+	<url><loc>https://parthlauncher.hu/jatek/allati-balhe/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+	<url><loc>https://parthlauncher.hu/jatek/ebenkarika/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+	<url><loc>https://parthlauncher.hu/jatek/rumos-kocka/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+	<url><loc>https://parthlauncher.hu/jatek/rubicon/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+	<url><loc>https://parthlauncher.hu/jatek/egi-fosztogatok/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+	<url><loc>https://parthlauncher.hu/jatek/merjuk-meg/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
